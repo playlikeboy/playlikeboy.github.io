@@ -47,7 +47,7 @@ export const claims: Claim[] = [
     ],
   },
   {
-    claim: "Pull requests in review at Kmesh, Jaeger, Lexical, Radix UI and others",
+    claim: "Pull requests in review at OneBusAway, Stratus, Better Auth, Kmesh, Jaeger, Lexical, Radix UI and others",
     where: "Resume, portfolio, GitHub README",
     kind: "public record",
     sources: [
