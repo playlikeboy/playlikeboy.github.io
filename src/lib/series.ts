@@ -28,13 +28,35 @@ function toPatch(c: Contribution, state: PatchState): Patch {
   };
 }
 
-// Strongest first: the fix a reviewer will recognise, then the bug fixes, then the rest.
-const MERGED_ORDER = [20778, 23775, 1577, 5331, 5387, 3040, 1587, 1594];
+// Strongest first: the fixes a reviewer will recognise, then the rest grouped by
+// org (OneBusAway first, newest first within an org), then work from my old
+// account last.
+const MERGED_ORDER = [
+  "OneBusAway/maglev#2237",
+  "OneBusAway/go-gtfs#74",
+  "OneBusAway/watchdog#423",
+  "preactjs/preact#5387",
+  "codex-team/editor.js#3049",
+  "WordPress/openverse#5862",
+  "WordPress/openverse#5850",
+  "pingdotgg/t3code#23775",
+];
+const LEAD_ORG = "OneBusAway";
+const org = (repo: string) => repo.split("/")[0];
+// Orgs in the order their newest merged PR appears in the data (newest first).
+const orgOrder = [...new Set(mergedContributions.map((c) => org(c.repo)).filter((o) => o !== LEAD_ORG))];
+function rank(c: Contribution): [number, number, string] {
+  const featured = MERGED_ORDER.indexOf(`${c.repo}#${c.number}`);
+  if (featured >= 0) return [0, featured, ""];
+  if (c.formerAccount) return [3, 0, c.date];
+  if (org(c.repo) === LEAD_ORG) return [1, 0, c.date];
+  return [2, orgOrder.indexOf(org(c.repo)), c.date];
+}
 export const mergedPatches = [...mergedContributions]
   .sort((a, b) => {
-    const ia = MERGED_ORDER.indexOf(a.number);
-    const ib = MERGED_ORDER.indexOf(b.number);
-    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    const [ta, oa, da] = rank(a);
+    const [tb, ob, db] = rank(b);
+    return ta - tb || oa - ob || db.localeCompare(da);
   })
   .map((c) => toPatch(c, "merged"));
 export const reviewPatches = openContributions.map((c) => toPatch(c, "in review"));

@@ -4,9 +4,10 @@ import { DATA } from "@/data/resume";
 import { roles } from "@/data/roles";
 import { Ext, MailHead, Page, State, ThreadHeading, Trailer } from "@/components/mail";
 import { communityPatches, mergedPatches, reviewPatches, seriesStats, type Patch } from "@/lib/series";
+import { CONTRIBUTIONS_REFRESHED, queuedNotes } from "@/data/contributions";
 
 const description =
-  "Shaswat Raj, software engineer (BIT Mesra '28). Tech Lead of Bitotsav '26, Joint Secretary of ACM BIT Mesra, founder of CampusLoop, IndexFast, RUXs and ScriptlyStore. Merged fixes in Google's gemini-cli, T3 Code, MoFA, Preact and Editor.js. Open to SDE, FDE and DevOps roles.";
+  "CS undergrad at BIT Mesra. 68 merged PRs in others' open-source projects in the last year, 26 in OneBusAway; contributing to Kiwix/openZIM and CNCF (Jaeger, Kmesh). I also build and run my own products.";
 
 export const metadata: Metadata = {
   title: { absolute: "Shaswat Raj — fixes in code I don't maintain" },
@@ -24,7 +25,13 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Shaswat Raj — fixes in code I don't maintain", description, creator: "@SH20RAJ" },
 };
 
-const UPDATED = "21 Nov 2026";
+// "2026-12-04" -> "4 Dec 2026", from the date the contributions data was last refreshed.
+const UPDATED = new Date(`${CONTRIBUTIONS_REFRESHED}T00:00:00Z`).toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 function PatchRow({ patch, n, of }: { patch: Patch; n: number; of: number }) {
   const bug = patch.bug;
@@ -185,7 +192,7 @@ export default function Home() {
         <MailHead
           fields={[
             ["From", <>Shaswat Raj &lt;<Ext href="mailto:sh20raj@gmail.com">sh20raj@gmail.com</Ext>&gt;</>],
-            ["To", "you, hiring for SDE · Forward-Deployed · DevOps roles"],
+            ["To", "maintainers and mentors (OneBusAway, Kiwix, CNCF) · hiring teams"],
             ["Date", UPDATED],
           ]}
         />
@@ -201,9 +208,8 @@ export default function Home() {
             from a 605-tool site that served 4.3M requests in 30 days to subscription billing for neighbourhood vendors.
           </p>
           <p>
-            This series is the part strangers checked: bugs I found in other people&apos;s code, reproduced, and fixed until their maintainers
-            merged the patch. Google&apos;s gemini-cli, T3 Code, MoFA, Preact (twice) and Editor.js have merged mine; Kmesh and Jaeger are
-            reviewing Go fixes for a CNI crash and bad sampling config.
+            68 patches merged in projects I don&apos;t maintain in the last year, 26 of them across six OneBusAway repos (GTFS parsing,
+            realtime feeds, alerting). In review: a Svelte runtime fix, an approved Jaeger sampling fix, Kiwix&apos;s mwoffliner, Kmesh.
           </p>
         </div>
 
@@ -262,6 +268,11 @@ export default function Home() {
           </li>
         ))}
       </ul>
+      {queuedNotes.map((q) => (
+        <p key={q.repo} className="mt-1 font-mono text-[0.8125rem] text-muted-foreground">
+          {q.repo}: {q.count} {q.note}.
+        </p>
+      ))}
 
       <ThreadHeading id="systems">
         <span className="font-normal text-muted-foreground">[PATCH 0/{systems.length}] </span>systems I led, founded and run

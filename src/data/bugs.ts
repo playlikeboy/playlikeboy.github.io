@@ -1,7 +1,7 @@
 // Bugs I found in other people's projects: reproduced, filed upstream, and
 // (where possible) fixed. Every entry links to a public issue, PR or commit.
 // Only describe what the issue and PR themselves say; no extra claims.
-// Last checked: 2026-11-11.
+// Last checked: 2026-12-04.
 
 export type BugStatus = "fixed (merged)" | "fix in review" | "fix ready" | "reported";
 
@@ -19,6 +19,24 @@ export interface Bug {
 }
 
 export const bugs: Bug[] = [
+  {
+    project: "oras-project/oras",
+    language: "Go",
+    title: "backup/restore: a referrer of one repository is restored into every repository sharing the subject digest",
+    symptom: "oras backup --include-referrers counted referrers on the shared OCI layout instead of the source repository, so after a restore a signature attached to one repository showed up on every repository holding the same manifest digest.",
+    issueUrl: "https://github.com/oras-project/oras/issues/2478",
+    status: "reported",
+    date: "2026-12-03",
+  },
+  {
+    project: "openzim/python-scraperlib",
+    language: "Python",
+    title: "Metadata accepts empty BytesIO/file values although empty is not allowed",
+    symptom: "Metadata.get_binary_from() checked the stream object instead of the bytes it read, so an empty BytesIO or file passed and wrote an empty metadata entry into the ZIM, while empty bytes were rejected.",
+    issueUrl: "https://github.com/openzim/python-scraperlib/issues/422",
+    status: "reported",
+    date: "2026-12-03",
+  },
   {
     project: "kmesh-net/kmesh",
     language: "Go",

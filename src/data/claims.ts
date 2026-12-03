@@ -2,7 +2,9 @@
 // "public record" = a reviewer can verify it on GitHub/npm without trusting me.
 // "self-reported" = my own post or dashboard screenshot; the link shows it, but
 // the underlying data is mine.
-// Rendered at /proof and published as /claims.json. Last checked: 2026-11-11.
+// Rendered at /proof and published as /claims.json. Last checked: 2026-12-04 (CLAIMS_CHECKED).
+
+export const CLAIMS_CHECKED = "2026-12-04";
 
 export type ClaimKind = "public record" | "self-reported";
 
@@ -16,11 +18,36 @@ export interface Claim {
 
 export const claims: Claim[] = [
   {
+    claim: "68 merged PRs in other people's open-source projects in the last 12 months",
+    where: "Portfolio, resume, GitHub README",
+    kind: "public record",
+    sources: [
+      {
+        label: "Merged PRs by @playlikeboy since 2025-12-04",
+        url: "https://github.com/search?q=is%3Apr+is%3Amerged+author%3Aplaylikeboy+merged%3A%3E%3D2025-12-04+-user%3Aplaylikeboy+-user%3ASH20RAJ+-user%3Ash20raj-backup+-user%3Acampusloop-space+-user%3Aacm-bitmesra+-user%3Astack-shade+-user%3Aplaylikemen+-user%3Aplaylikeboy-archive+-user%3AcraftLayer-studio+-user%3ASopKit&type=pullrequests",
+      },
+      { label: "List on this site", url: "/#series" },
+    ],
+    note: "Counted 2026-12-04. Excludes my own orgs and accounts: playlikeboy, SH20RAJ, sh20raj-backup, campusloop-space, acm-bitmesra, stack-shade, playlikemen, playlikeboy-archive, craftLayer-studio, SopKit. Work from my old @SH20RAJ account (gemini-cli, MoFA) is not in this count.",
+  },
+  {
+    claim: "26 merged PRs across six OneBusAway repos",
+    where: "Portfolio, resume, GitHub README",
+    kind: "public record",
+    sources: [
+      {
+        label: "Merged PRs by @playlikeboy in OneBusAway",
+        url: "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Aplaylikeboy+org%3AOneBusAway",
+      },
+    ],
+    note: "go-gtfs 7, sidecar 6, watchdog 5, wayfinder 4, vehicle-positions 3, maglev 1 (as of 2026-12-04).",
+  },
+  {
     claim: "Merged fix in google-gemini/gemini-cli (#20778)",
     where: "Resume, portfolio, GitHub README",
     kind: "public record",
     sources: [
-      { label: "Pull request", url: "https://github.com/google-gemini/gemini-cli/commit/f11bd3d0797f1626929b9d095efcb5816c18900c" },
+      { label: "Pull request", url: "https://github.com/google-gemini/gemini-cli/pull/20778" },
       { label: "Merged commit", url: "https://github.com/google-gemini/gemini-cli/commit/f11bd3d0797f1626929b9d095efcb5816c18900c" },
     ],
     note: "Authored as @SH20RAJ, my previous account; GitHub shows the PR author as \"ghost\". The commit carries my name.",
@@ -47,16 +74,16 @@ export const claims: Claim[] = [
     ],
   },
   {
-    claim: "Pull requests in review at OneBusAway, Stratus, Better Auth, Kmesh, Jaeger, Lexical, Radix UI and others",
+    claim: "Pull requests in review at Svelte, Jaeger, Kiwix (mwoffliner), Kmesh, OneBusAway, Better Auth, Lexical, Radix UI and others",
     where: "Resume, portfolio, GitHub README",
     kind: "public record",
     sources: [
       { label: "Open PRs by @playlikeboy", url: "https://github.com/search?q=author%3Aplaylikeboy+is%3Apr+is%3Aopen&type=pullrequests" },
-      { label: "List on this site", url: "/#open-source" },
+      { label: "List on this site", url: "/#review" },
     ],
   },
   {
-    claim: "Upstream bugs reproduced and filed (Kmesh, Jaeger, drizzle-orm, JSON Schema)",
+    claim: "Upstream bugs reproduced and filed (Kmesh, Jaeger, ORAS, openZIM, drizzle-orm, JSON Schema)",
     where: "Portfolio, GitHub README",
     kind: "public record",
     sources: [

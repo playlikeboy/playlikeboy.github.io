@@ -21,6 +21,9 @@ export const viewport: Viewport = {
   ],
 };
 
+const SITE_DESCRIPTION =
+  "CS undergrad at BIT Mesra. 68 merged PRs in others' open-source projects in the last year, 26 in OneBusAway; contributing to Kiwix/openZIM and CNCF (Jaeger, Kmesh). I also build and run my own products.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(DATA.url),
   title: {
@@ -28,7 +31,7 @@ export const metadata: Metadata = {
     template: `%s | ${DATA.name}`,
   },
   description:
-    "Software engineer and CS undergrad at BIT Mesra. Merged pull requests in OneBusAway, Google's gemini-cli, T3 Code, Preact, Editor.js and Openverse. Builds and runs full products: web systems, developer tooling, and AI.",
+    SITE_DESCRIPTION,
   authors: [{ name: DATA.name, url: DATA.url }],
   creator: DATA.name,
   icons: {
@@ -43,7 +46,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Shaswat Raj — Software Engineer & Open-Source Builder",
     description:
-      "Software engineer and CS undergrad at BIT Mesra. Merged pull requests in OneBusAway, Google's gemini-cli, T3 Code, Preact, Editor.js and Openverse. Builds and runs full products: web systems, developer tooling, and AI.",
+      SITE_DESCRIPTION,
     url: DATA.url,
     siteName: "Shaswat Raj Portfolio",
     locale: "en_US",
@@ -75,7 +78,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Shaswat Raj — Software Engineer & Open-Source Builder",
     description:
-      "Software engineer and CS undergrad at BIT Mesra. Merged pull requests in OneBusAway, Google's gemini-cli, T3 Code, Preact, Editor.js and Openverse. Builds and runs full products: web systems, developer tooling, and AI.",
+      SITE_DESCRIPTION,
     creator: "@SH20RAJ",
     images: ["/og.png"],
   },
@@ -97,20 +100,26 @@ export default function RootLayout({
       name: "Shaswat Raj",
       alternateName: "SH20RAJ",
       url: "https://playlikeboy.github.io/",
-      image: DATA.avatarUrl,
+      image: "https://playlikeboy.github.io/profile.jpg",
       jobTitle: "Software Engineer",
       description:
-        "Software engineer and CS undergrad at BIT Mesra. Merged pull requests in OneBusAway, Google's gemini-cli, T3 Code, Preact, Editor.js and Openverse. Builds and runs full products: web systems, developer tooling, and AI.",
+        SITE_DESCRIPTION,
       email: "sh20raj@gmail.com",
       nationality: "Indian",
       affiliation: {
         "@type": "CollegeOrUniversity",
         name: "Birla Institute of Technology, Mesra",
       },
-      seeks: {
-        "@type": "Demand",
-        name: "Software engineering, forward deployed engineering and DevOps internships and new-grad roles",
-      },
+      seeks: [
+        {
+          "@type": "Demand",
+          name: "Google Summer of Code 2027 / LFX Mentorship",
+        },
+        {
+          "@type": "Demand",
+          name: "Software engineering, forward deployed engineering and DevOps internships and new-grad roles",
+        },
+      ],
       knowsAbout: [
         "Next.js",
         "React",

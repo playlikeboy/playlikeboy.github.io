@@ -30,12 +30,10 @@ export const DATA = {
   description:
     "Software engineer and open-source builder.",
   summary:
-    "I'm Shaswat Raj, a software engineer and open-source contributor. I build full products end-to-end: AI agents, dev tools, MCP servers, and large-scale web systems. My strength is taking a rough idea to a working system quickly — backend, frontend, deployment, and iteration.\n\nMerged pull requests in Google's gemini-cli, T3 Code, Preact and Editor.js, with more in review at Jaeger, Kmesh, Lexical and Radix UI. I've shipped systems that handled real load at scale, from 5,000-participant cultural fests to million-request browser tool platforms.",
+    "I'm Shaswat Raj, a CS undergrad at BIT Mesra. In the last year I've had 68 patches merged in open-source projects I don't maintain, 26 of them across six OneBusAway repos: GTFS parsing, realtime vehicle feeds and alerting, mostly in Go. Preact, Editor.js, Openverse and T3 Code have merged fixes of mine too, and I have changes in review at Svelte, Jaeger, Kiwix's mwoffliner and Kmesh.\n\nI also build and run my own products end to end, from a 605-tool browser site that served 4.3M requests in 30 days to the platform that ran a 5,000-participant college festival.",
   avatarUrl: "https://gitlab.com/uploads/-/system/user/avatar/7770239/avatar.png",
   skills: [
-    "UI/UX Design",
-    "Landing Pages",
-    "Animations",
+    "Go",
     "Next.js",
     "React",
     "TypeScript",
@@ -46,9 +44,6 @@ export const DATA = {
     "PostgreSQL",
     "MongoDB",
     "AI/ML APIs",
-    "OpenAI",
-    "Claude",
-    "Gemini",
     "Cloudflare",
     "Vercel",
     "Docker",
@@ -183,8 +178,8 @@ export const DATA = {
       end: "Present",
       location: "Remote",
       description:
-        "Merged pull requests in Google's gemini-cli, T3 Code, Preact and Editor.js. Changes in review at Jaeger, Kmesh, Lexical and Radix UI. Maintainer of SopKit and SopPlayer.",
-      href: "/#open-source",
+        "68 merged pull requests in others' projects in the last year, 26 of them across six OneBusAway repos (GTFS parsing, realtime feeds, alerting). Also merged in Preact, Editor.js, Openverse and T3 Code; in review at Svelte, Jaeger, Kiwix's mwoffliner and Kmesh. Maintainer of SopKit and SopPlayer.",
+      href: "/#series",
       badges: ["TypeScript", "Go", "Code review"],
       logoUrl: "",
     },

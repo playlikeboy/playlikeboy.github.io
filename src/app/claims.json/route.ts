@@ -1,4 +1,4 @@
-import { claims } from "@/data/claims";
+import { CLAIMS_CHECKED, claims } from "@/data/claims";
 import { DATA } from "@/data/resume";
 
 export const dynamic = "force-static";
@@ -8,7 +8,7 @@ export function GET() {
   return Response.json({
     person: DATA.name,
     url: DATA.url,
-    updated: "2026-11-11",
+    updated: CLAIMS_CHECKED,
     claims: claims.map((c) => ({ ...c, sources: c.sources.map((s) => ({ ...s, url: absolute(s.url) })) })),
   });
 }

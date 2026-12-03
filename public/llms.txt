@@ -1,12 +1,15 @@
 # Shaswat Raj
 
-Software engineer and B.Tech Computer Science student at BIT Mesra, India (graduating 2028). Open to SDE, forward deployed engineer and DevOps/platform internships and new-grad roles.
+CS undergrad at BIT Mesra, India (B.Tech CSE, graduating 2028). 68 merged PRs in others' open-source projects in the last year, 26 in OneBusAway; contributing to Kiwix/openZIM and CNCF (Jaeger, Kmesh). I also build and run my own products. Looking for Google Summer of Code 2027 / LFX Mentorship, and SDE, forward deployed engineer and DevOps/platform internships and new-grad roles.
 
 ## Summary
 
-- Merged pull requests in google-gemini/gemini-cli (#20778), preactjs/preact (#5331), codex-team/editor.js (#3040) and mofa-org/mofa (#1577, #1587, #1594); more in review at Jaeger, Kmesh, Lexical and Radix UI.
+- 68 patches merged in projects I don't maintain in the last year (2025-12-04 to 2026-12-04), 26 of them across six OneBusAway repos: go-gtfs (7), sidecar (6), watchdog (5), wayfinder (4), vehicle-positions (3), maglev (1). The work covers GTFS parsing, realtime feeds and alerting.
+- Also merged: preactjs/preact (#5331, #5387), codex-team/editor.js (#3040, #3048, #3049), WordPress/openverse (#5850, #5862), pingdotgg/t3code (#23775).
+- In review: a Svelte runtime fix (sveltejs/svelte#19558), an approved Jaeger sampling fix (jaegertracing/jaeger#10024), Kiwix's mwoffliner (openzim/mwoffliner#3015), Kmesh (kmesh-net/kmesh#1977, #1983, #1987, #1989).
 - Tech lead for Bitotsav '26, a festival platform for about 5,000 participants.
 - Built and runs SopKit, 605+ client-side browser tools (4.3M+ requests in 30 days).
+- Every claim with its source: https://playlikeboy.github.io/proof
 
 ## Products I founded and run
 

@@ -14,7 +14,9 @@
 // Refresh with:
 //   gh search prs --author playlikeboy --merged
 //   gh search prs --author playlikeboy --state open
-// Last refreshed: 2026-11-30.
+// Last refreshed: 2026-12-04 (keep CONTRIBUTIONS_REFRESHED below in sync).
+
+export const CONTRIBUTIONS_REFRESHED = "2026-12-04";
 
 export interface Contribution {
   repo: string;
@@ -28,6 +30,118 @@ export interface Contribution {
 }
 
 export const mergedContributions: Contribution[] = [
+  {
+    repo: "OneBusAway/sidecar",
+    number: 161,
+    title: "surveys: reject a numeric question_id at 2^53, which float64 cannot pin down",
+    url: "https://github.com/OneBusAway/sidecar/pull/161",
+    date: "2026-12-03",
+  },
+  {
+    repo: "OneBusAway/go-gtfs",
+    number: 87,
+    title: "Sort realtime vehicles by ID",
+    url: "https://github.com/OneBusAway/go-gtfs/pull/87",
+    date: "2026-12-03",
+  },
+  {
+    repo: "OneBusAway/watchdog",
+    number: 530,
+    title: "fix(gtfs): accept H:MM:SS stop times in the schedule compiler",
+    url: "https://github.com/OneBusAway/watchdog/pull/530",
+    date: "2026-12-03",
+  },
+  {
+    repo: "OneBusAway/vehicle-positions",
+    number: 884,
+    title: "fix: hide Go struct names in the JSON errors of locations, refresh and users",
+    url: "https://github.com/OneBusAway/vehicle-positions/pull/884",
+    date: "2026-12-03",
+  },
+  {
+    repo: "OneBusAway/sidecar",
+    number: 160,
+    title: "Admin UI: don't show 'pending' progress for a push that finished before counting",
+    url: "https://github.com/OneBusAway/sidecar/pull/160",
+    date: "2026-12-03",
+  },
+  {
+    repo: "OneBusAway/go-gtfs",
+    number: 85,
+    title: "Trim spaces in calendar dates",
+    url: "https://github.com/OneBusAway/go-gtfs/pull/85",
+    date: "2026-12-03",
+  },
+  {
+    repo: "OneBusAway/watchdog",
+    number: 503,
+    title: "fix(metrics): retire per-vehicle series when the agency or server is renamed",
+    url: "https://github.com/OneBusAway/watchdog/pull/503",
+    date: "2026-12-01",
+  },
+  {
+    repo: "OneBusAway/vehicle-positions",
+    number: 839,
+    title: "fix(rider): give the bearing of the shape's run where it repeats an end point",
+    url: "https://github.com/OneBusAway/vehicle-positions/pull/839",
+    date: "2026-12-01",
+  },
+  {
+    repo: "OneBusAway/go-gtfs",
+    number: 80,
+    title: "Trim spaces in enum cells",
+    url: "https://github.com/OneBusAway/go-gtfs/pull/80",
+    date: "2026-12-01",
+  },
+  {
+    repo: "OneBusAway/watchdog",
+    number: 502,
+    title: "fix(metrics): URL-escape the API key in the agency-mode metrics request",
+    url: "https://github.com/OneBusAway/watchdog/pull/502",
+    date: "2026-12-01",
+  },
+  {
+    repo: "OneBusAway/vehicle-positions",
+    number: 837,
+    title: "fix: keep the newer report when an older one finishes after it",
+    url: "https://github.com/OneBusAway/vehicle-positions/pull/837",
+    date: "2026-12-01",
+  },
+  {
+    repo: "OneBusAway/wayfinder",
+    number: 747,
+    title: "fix(alerts): sanitize alert link URLs and react to locale updates",
+    url: "https://github.com/OneBusAway/wayfinder/pull/747",
+    date: "2026-12-01",
+  },
+  {
+    repo: "stratus-emulator/stratus",
+    number: 37,
+    title: "feat(sqs): implement message move tasks (StartMessageMoveTask, ListMessageMoveTasks, CancelMessageMoveTask)",
+    url: "https://github.com/stratus-emulator/stratus/pull/37",
+    date: "2026-11-30",
+  },
+  {
+    repo: "stratus-emulator/stratus",
+    number: 36,
+    title: "s3: implement Put/Get/DeleteObjectTagging",
+    url: "https://github.com/stratus-emulator/stratus/pull/36",
+    date: "2026-11-30",
+  },
+  {
+    repo: "OneBusAway/go-gtfs",
+    number: 79,
+    title: "Trim spaces in stop_sequence and route_sort_order",
+    url: "https://github.com/OneBusAway/go-gtfs/pull/79",
+    date: "2026-11-30",
+  },
+  {
+    repo: "stratus-emulator/stratus",
+    number: 35,
+    title: "kinesis: implement StartStreamEncryption and StopStreamEncryption",
+    url: "https://github.com/stratus-emulator/stratus/pull/35",
+    date: "2026-11-30",
+  },
   {
     repo: "codex-team/editor.js",
     number: 3049,
@@ -452,32 +566,25 @@ export const communityContributions: Contribution[] = [
 
 export const openContributions: Contribution[] = [
   {
-    repo: "OneBusAway/go-gtfs",
-    number: 79,
-    title: "Trim spaces in stop_sequence and route_sort_order",
-    url: "https://github.com/OneBusAway/go-gtfs/pull/79",
-    date: "2026-11-30",
+    repo: "sveltejs/svelte",
+    number: 19558,
+    title: "fix: read outro parameters with the values from before the removal",
+    url: "https://github.com/sveltejs/svelte/pull/19558",
+    date: "2026-12-03",
   },
   {
-    repo: "OneBusAway/wayfinder",
-    number: 783,
-    title: "fix(i18n): treat region-tagged RTL locales as RTL",
-    url: "https://github.com/OneBusAway/wayfinder/pull/783",
-    date: "2026-11-29",
+    repo: "codex-team/editor.js",
+    number: 3072,
+    title: "fix(tools): validate every Tool when an internal Tool name is overridden",
+    url: "https://github.com/codex-team/editor.js/pull/3072",
+    date: "2026-12-01",
   },
   {
-    repo: "OneBusAway/wayfinder",
-    number: 781,
-    title: "fix(schedule): map schedule-for-stop SDK errors through callOBA",
-    url: "https://github.com/OneBusAway/wayfinder/pull/781",
-    date: "2026-11-29",
-  },
-  {
-    repo: "stratus-emulator/stratus",
-    number: 37,
-    title: "feat(sqs): implement message move tasks (StartMessageMoveTask, ListMessageMoveTasks, CancelMessageMoveTask)",
-    url: "https://github.com/stratus-emulator/stratus/pull/37",
-    date: "2026-11-28",
+    repo: "openzim/mwoffliner",
+    number: 3015,
+    title: "Recognise Kartographer maplinks with a localized Special namespace",
+    url: "https://github.com/openzim/mwoffliner/pull/3015",
+    date: "2026-12-01",
   },
   {
     repo: "pacocartones/free-llm-api-hub",
@@ -508,52 +615,10 @@ export const openContributions: Contribution[] = [
     date: "2026-11-27",
   },
   {
-    repo: "stratus-emulator/stratus",
-    number: 36,
-    title: "s3: implement Put/Get/DeleteObjectTagging",
-    url: "https://github.com/stratus-emulator/stratus/pull/36",
-    date: "2026-11-27",
-  },
-  {
-    repo: "OneBusAway/wayfinder",
-    number: 755,
-    title: "fix(search): skip upstream calls when search query is blank",
-    url: "https://github.com/OneBusAway/wayfinder/pull/755",
-    date: "2026-11-27",
-  },
-  {
-    repo: "stratus-emulator/stratus",
-    number: 35,
-    title: "kinesis: implement StartStreamEncryption and StopStreamEncryption",
-    url: "https://github.com/stratus-emulator/stratus/pull/35",
-    date: "2026-11-27",
-  },
-  {
-    repo: "OneBusAway/wayfinder",
-    number: 754,
-    title: "fix(otp): enforce strict numeric HH:mm format in validateTimeInput",
-    url: "https://github.com/OneBusAway/wayfinder/pull/754",
-    date: "2026-11-27",
-  },
-  {
-    repo: "OneBusAway/wayfinder",
-    number: 753,
-    title: "fix(surveys): omit blank userId params and guard non-array survey payloads",
-    url: "https://github.com/OneBusAway/wayfinder/pull/753",
-    date: "2026-11-26",
-  },
-  {
     repo: "OneBusAway/wayfinder",
     number: 751,
     title: "fix(alerts): check upstream HTTP status and validate multi-period GTFS-RT alerts",
     url: "https://github.com/OneBusAway/wayfinder/pull/751",
-    date: "2026-11-26",
-  },
-  {
-    repo: "OneBusAway/wayfinder",
-    number: 750,
-    title: "fix(service-alerts): clamp stale page state and label pagination controls",
-    url: "https://github.com/OneBusAway/wayfinder/pull/750",
     date: "2026-11-26",
   },
   {
@@ -568,20 +633,6 @@ export const openContributions: Contribution[] = [
     number: 748,
     title: "fix(geocoder): guard queryPrediction entries, missing Bing addresses, and HTTP errors",
     url: "https://github.com/OneBusAway/wayfinder/pull/748",
-    date: "2026-11-26",
-  },
-  {
-    repo: "OneBusAway/wayfinder",
-    number: 747,
-    title: "fix(alerts): sanitize alert link URLs and react to locale updates",
-    url: "https://github.com/OneBusAway/wayfinder/pull/747",
-    date: "2026-11-26",
-  },
-  {
-    repo: "yairbarak22/TutorAI",
-    number: 24,
-    title: "fix(llm): friendly error message and demo fallback on API budget limit",
-    url: "https://github.com/yairbarak22/TutorAI/pull/24",
     date: "2026-11-26",
   },
   {
@@ -730,5 +781,15 @@ export const openContributions: Contribution[] = [
     title: "[lexical-markdown] Bug Fix: Preserve NodeState, mode and detail of text nodes with tabs on import",
     url: "https://github.com/meta/lexical/pull/9447",
     date: "2026-10-22",
+  },
+];
+
+// Open PRs left off the list above on purpose. OneBusAway/wayfinder asked for
+// a pause on new PRs (2026-11-27), so only three of its open fixes are listed.
+export const queuedNotes: { repo: string; count: number; note: string }[] = [
+  {
+    repo: "OneBusAway/wayfinder",
+    count: 6,
+    note: "further fixes queued; paused at maintainer request",
   },
 ];
