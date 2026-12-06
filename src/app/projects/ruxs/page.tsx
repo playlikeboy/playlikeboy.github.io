@@ -1,11 +1,12 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { CaseStudy, caseStudyMetadata } from "../case-study";
 import { State } from "@/components/mail";
 
 export const metadata: Metadata = caseStudyMetadata(
   "ruxs",
-  "RUXs: neighbourhood subscriptions",
-  "RUXs gives tiffin and water-can vendors one web app in place of WhatsApp chats and a paper ledger, with household, merchant and admin surfaces on Cloudflare Workers.",
+  "RUXs: the operating layer for everyday household life",
+  "Dual-sided platform for recurring neighbourhood tiffins, 20L returnable water cans, milk, and local services — built with integer-paise append-only ledgers, IST cutoffs, Postgres vendor-type triggers, and Cloudflare Hyperdrive.",
 );
 
 export default function RuxsCaseStudy() {
@@ -15,19 +16,21 @@ export default function RuxsCaseStudy() {
       fields={[
         ["Date", "2026 – present"],
         ["Status", <span key="s"><State state="live" /> ruxs.in</span>],
-        ["Stack", "Next.js 16, Cloudflare Workers (OpenNext), PostgreSQL, Drizzle, Bun, Playwright"],
+        ["Stack", "Next.js 16, Cloudflare Workers (OpenNext), Hyperdrive Postgres, Drizzle ORM, Bun, Capacitor Android, Playwright"],
         ["Role", "Founder; sole engineer"],
       ]}
       lede={
         <p>
-          In Indian neighbourhoods, daily tiffin, milk and 20-litre water cans run on WhatsApp messages and a paper
-          ledger (a <em>khata</em>). RUXs puts that routine in one web app: households skip or confirm a day, the vendor
-          gets a locked count at the cutoff, and both sides see the same ledger and one bill a month.
+          In Indian neighbourhoods, daily tiffins, milk, and 20-litre returnable water cans run on WhatsApp chats and
+          paper <em>khata</em> notebooks. RUXs turns that routine into four focused surfaces — public discovery,
+          household subscriptions (<code>/app</code> + passwordless <code>/c/[token]</code>), merchant operations (
+          <code>/merchant-panel</code>), and admin (<code>/admin</code>) — backed by strict integer-paise accounting.
         </p>
       }
       trailers={[
         ["Live", "https://ruxs.in"],
         ["Code", "https://github.com/playlikeboy/ruxs", "playlikeboy/ruxs"],
+        ["Deep-dive", "/blog/append-only-paise-ledgers-in-ruxs", "Append-only paise ledgers & IST cutoffs"],
       ]}
     >
       <h2>The problem</h2>
@@ -39,18 +42,25 @@ export default function RuxsCaseStudy() {
       <h2>What I built</h2>
       <ul>
         <li>
-          Four route groups in one Next.js app: a public site, the household app, a merchant panel and an admin console,
-          each with its own access rules.
+          <strong>Four isolated surfaces + Android wrapper:</strong> static edge-cached public site, household app (
+          <code>/app</code> + private link <code>/c/[token]</code>), merchant ops portal (morning run sheets, kitchen
+          counts, returnable can deposits, monthly billing), admin console, and a Capacitor Android wrapper.
         </li>
         <li>
-          Daily skip-or-confirm with a cutoff that locks the kitchen count, a driver run sheet, a shared ledger and a
-          monthly UPI bill.
+          <strong>Append-only integer-paise ledger:</strong> money never uses floats or mutable balances; every
+          delivery, late fee, deposit, and Razorpay webhook write carries a unique idempotency key inside{" "}
+          <code>ledger_entries</code>.
         </li>
         <li>
-          A wider marketplace on the same core: local stores, children&apos;s classes and kits, fitness and
-          physiotherapy. Each vendor type turns on only the workflows it needs.
+          <strong>IST daily cutoff state machine &amp; SQL triggers:</strong> at cutoff, one idempotent{" "}
+          <code>INSERT ... SELECT</code> freezes kitchen counts while post-cutoff skips adjust ledger charges separately;
+          PostgreSQL triggers enforce polymorphic <code>vendor_type</code> isolation across verticals (tiffin, water,
+          milk, fitness, physio, stores, kids).
         </li>
-        <li>A per-minute Worker cron for scheduled jobs, and Playwright end-to-end tests over the main flows.</li>
+        <li>
+          Per-request Cloudflare Hyperdrive PostgreSQL pooling (<code>maxUses: 1</code>), Worker cron ticks, and
+          Playwright end-to-end tests. See <Link href="/blog/append-only-paise-ledgers-in-ruxs" className="a-link">the ledger architecture write-up</Link>.
+        </li>
       </ul>
 
       <h2>Decisions</h2>

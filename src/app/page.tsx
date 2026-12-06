@@ -2,12 +2,13 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { DATA } from "@/data/resume";
 import { roles } from "@/data/roles";
+import { getBlogPosts } from "@/data/blog";
 import { Ext, MailHead, Page, State, ThreadHeading, Trailer } from "@/components/mail";
 import { communityPatches, mergedPatches, reviewPatches, seriesStats, type Patch } from "@/lib/series";
 import { CONTRIBUTIONS_REFRESHED, queuedNotes } from "@/data/contributions";
 
 const description =
-  "CS undergrad at BIT Mesra. 68 merged PRs in others' open-source projects in the last year, 26 in OneBusAway; contributing to Kiwix/openZIM and CNCF (Jaeger, Kmesh). I also build and run my own products.";
+  "CS undergrad at BIT Mesra. 73 merged PRs in others' open-source projects in the last year, 30 across OneBusAway; contributing to Kiwix/openZIM and CNCF (Jaeger, Kmesh, ORAS). Building CampusLoop, RUXs, SketchFlow, Daksha and RAJ.";
 
 export const metadata: Metadata = {
   title: { absolute: "Shaswat Raj — fixes in code I don't maintain" },
@@ -114,15 +115,38 @@ function Diffstat() {
 }
 
 const founded = [
-  ["SopKit", "/projects/sopkit"],
   ["CampusLoop", "/projects/campusloop"],
-  ["IndexFast", "/projects/indexfast"],
   ["RUXs", "/projects/ruxs"],
+  ["SopKit", "/projects/sopkit"],
+  ["IndexFast", "/projects/indexfast"],
   ["ScriptlyStore", "/projects/scriptly"],
+  ["SketchFlow", "/projects/sketchflow"],
   ["Daksha", "/projects/daksha"],
+  ["RAJ", "/projects/raj"],
 ] as const;
 
 const systems = [
+  {
+    name: "CampusLoop",
+    subject: "verified student social app across 1,442 Indian colleges (current venture)",
+    body: "College-email gated network across 1,442 seeded Indian colleges with five surfaces: Home (ranked campus feed, anonymous confessions, polls, stories), Events (fests and hackathons), Learn (free courses, notes and branch PYQs), Chat (DMs and batch groups), and You (streaks, Loop Points, Secret Crush). Built on Next.js 16, Neon Postgres, Drizzle, Upstash Redis, Hexclave OAuth/OIDC, Cloudflare Workers (OpenNext, R2/D1 caches, 5-min Worker cron) and three Android beta builds (Expo, Capacitor, TWA).",
+    links: [
+      ["Case-study", "/projects/campusloop"],
+      ["Live", "https://campusloop.space"],
+      ["Code", "https://github.com/playlikeboy/campusloop"],
+    ],
+  },
+  {
+    name: "RUXs",
+    subject: "operating layer for everyday household services (current venture)",
+    body: "Dual-sided platform replacing WhatsApp threads and paper khata notebooks for recurring tiffins, 20L returnable water cans, milk and local stores. Separates public discovery, household subscriptions (/app + passwordless /c/[token]), merchant morning run sheets & billing (/merchant-panel), admin console and Capacitor Android wrapper—enforcing integer-paise append-only ledgers with idempotency keys, IST daily cutoffs, Postgres vendor-type triggers and Hyperdrive pooling on Cloudflare Workers.",
+    links: [
+      ["Case-study", "/projects/ruxs"],
+      ["Deep-dive", "/blog/append-only-paise-ledgers-in-ruxs"],
+      ["Live", "https://ruxs.in"],
+      ["Code", "https://github.com/playlikeboy/ruxs"],
+    ],
+  },
   {
     name: "Bitotsav '26",
     subject: "festival platform for ~5,000 participants, run live",
@@ -140,26 +164,6 @@ const systems = [
       ["Live", "https://sopkit.github.io"],
       ["Source", "https://www.linkedin.com/posts/sh20raj_indiedev-seo-growthhacking-activity-7392263918737498112-Adp_"],
       ["Case-study", "/projects/sopkit"],
-    ],
-  },
-  {
-    name: "CampusLoop",
-    subject: "student network gated by college email",
-    body: "Sign-up accepts the email domains of 1,350+ Indian colleges. Feeds, marketplace, polls and time capsules on Next.js, PostgreSQL and Cloudflare Workers.",
-    links: [
-      ["Case-study", "/projects/campusloop"],
-      ["Live", "https://campusloop.space"],
-      ["Code", "https://github.com/playlikeboy/campusloop"],
-    ],
-  },
-  {
-    name: "RUXs",
-    subject: "daily tiffin and water-can subscriptions for neighbourhood vendors",
-    body: "Replaces a vendor's WhatsApp chats and paper ledger: skip-or-confirm with a locked cutoff count, driver run sheets, a shared ledger and one monthly UPI bill.",
-    links: [
-      ["Case-study", "/projects/ruxs"],
-      ["Live", "https://ruxs.in"],
-      ["Code", "https://github.com/playlikeboy/ruxs"],
     ],
   },
   {
@@ -184,8 +188,45 @@ const systems = [
   },
 ] as const;
 
-export default function Home() {
+const sideProjects = [
+  {
+    name: "SketchFlow",
+    subject: "Excalidraw + BlockNote synced to your own GitHub repo via Git Trees",
+    body: "Local-first diagramming and notes where Postgres stores zero private content. Keystrokes write to user-partitioned IndexedDB in 0ms; saves build atomic multi-file Git Data API Trees/Commits against your own repo while a runtime contrast engine keeps strokes legible across dark and light canvases without wiping undo history.",
+    links: [
+      ["Case-study", "/projects/sketchflow"],
+      ["Deep-dive", "/blog/local-first-excalidraw-git-tree-sync"],
+      ["Live", "https://sketchflow.space"],
+      ["Code", "https://github.com/playlikeboy/sketchflow"],
+    ],
+  },
+  {
+    name: "Daksha (formerly Debo)",
+    subject: "a friendly assistant that remembers your life",
+    body: "Journal by text, voice or video, then ask questions about your own life and get source-linked answers (or honest gaps when nothing matches). Includes LiveKit voice calls, connected apps with explicit approval, Hono API, Expo/React Native Android build, Playwright browser worker and Neon Postgres.",
+    links: [
+      ["Case-study", "/projects/daksha"],
+      ["Live", "https://daksha.life"],
+      ["Code", "https://github.com/playlikeboy/daksha"],
+    ],
+  },
+  {
+    name: "RAJ — Calcutta 1940",
+    subject: "36-mission open-world 3D game in the browser (Three.js r187)",
+    body: "Third-person open-world crime story across 15 historical 1940 Calcutta districts, the Hooghly pontoon bridge and the Sundarbans. Built from scratch in Three.js, postprocessing/n8ao and esbuild on Cloudflare Workers with period vehicles, drivable trams, monsoon weather and desktop/touch controls.",
+    links: [
+      ["Case-study", "/projects/raj"],
+      ["Play", "https://raj.campusloop.space"],
+      ["Code", "https://github.com/playlikeboy/RAJ"],
+    ],
+  },
+] as const;
+
+export default async function Home() {
   const of = mergedPatches.length;
+  const posts = (await getBlogPosts()).sort(
+    (a, b) => new Date(b.metadata.publishedAt).getTime() - new Date(a.metadata.publishedAt).getTime(),
+  );
   return (
     <Page>
       <article aria-labelledby="subject">
@@ -208,8 +249,14 @@ export default function Home() {
             from a 605-tool site that served 4.3M requests in 30 days to subscription billing for neighbourhood vendors.
           </p>
           <p>
-            68 patches merged in projects I don&apos;t maintain in the last year, 26 of them across six OneBusAway repos (GTFS parsing,
-            realtime feeds, alerting). In review: a Svelte runtime fix, an approved Jaeger sampling fix, Kiwix&apos;s mwoffliner, Kmesh.
+            73 patches merged in projects I don&apos;t maintain in the last year, 30 of them across six OneBusAway repos (GTFS parsing,
+            realtime feeds, alerting). In review: an approved Jaeger sampling fix, ORAS backup referrer isolation, Kmesh DNS/CNI fixes,
+            a Svelte runtime fix, and Kiwix / openZIM. Alongside open source I&apos;m building{" "}
+            <Link href="/projects/campusloop" className="a-link">CampusLoop</Link> and{" "}
+            <Link href="/projects/ruxs" className="a-link">RUXs</Link>, plus side projects like{" "}
+            <Link href="/projects/sketchflow" className="a-link">SketchFlow</Link>,{" "}
+            <Link href="/projects/daksha" className="a-link">Daksha</Link> and{" "}
+            <Link href="/projects/raj" className="a-link">RAJ</Link>.
           </p>
         </div>
 
@@ -228,6 +275,10 @@ export default function Home() {
           </Trailer>
           <Trailer k="Attachment">
             <a href="/resume.pdf" className="a-link">resume.pdf</a> (1 page) · <Link href="/resume" className="a-link">read online</Link>
+          </Trailer>
+          <Trailer k="Support">
+            <Ext href="https://razorpay.me/@iamsh">razorpay.me/@iamsh</Ext> (INR) ·{" "}
+            <Ext href="https://paypal.me/sh20raj">paypal.me/sh20raj</Ext> (international)
           </Trailer>
         </div>
 
@@ -275,7 +326,7 @@ export default function Home() {
       ))}
 
       <ThreadHeading id="systems">
-        <span className="font-normal text-muted-foreground">[PATCH 0/{systems.length}] </span>systems I led, founded and run
+        <span className="font-normal text-muted-foreground">[PATCH 0/{systems.length}] </span>ventures and systems I led, founded and run
       </ThreadHeading>
       <div className="divide-y divide-border border-y border-border">
         {systems.map((s) => (
@@ -299,6 +350,47 @@ export default function Home() {
           </article>
         ))}
       </div>
+
+      <ThreadHeading id="side-projects" aside={`${sideProjects.length} live`}>
+        <span className="font-normal text-muted-foreground">Re: </span>side projects
+      </ThreadHeading>
+      <div className="divide-y divide-border border-y border-border">
+        {sideProjects.map((s) => (
+          <article key={s.name} className="py-4">
+            <h3 className="text-[length:var(--step-1)]">
+              {s.name}: <span className="font-normal">{s.subject}</span>
+            </h3>
+            <p className="mt-1.5 max-w-measure text-[0.9375rem]">{s.body}</p>
+            <p className="trailer mt-2 flex flex-wrap gap-x-4">
+              {s.links.map(([k, href]) => (
+                <span key={href}>
+                  <b>{k}:</b>{" "}
+                  {href.startsWith("/") ? (
+                    <Link href={href} className="a-link">{href}</Link>
+                  ) : (
+                    <Ext href={href}>{href.replace(/^https:\/\/(www\.)?/, "").split("/")[0]}</Ext>
+                  )}
+                </span>
+              ))}
+            </p>
+          </article>
+        ))}
+      </div>
+
+      <ThreadHeading id="writing" aside={`${posts.length} articles`}>
+        <span className="font-normal text-muted-foreground">Re: </span>engineering deep dives &amp; notes
+      </ThreadHeading>
+      <ul className="divide-y divide-border border-y border-border">
+        {posts.map((post) => (
+          <li key={post.slug} className="py-3">
+            <Link href={`/blog/${post.slug}`} className="group grid grid-cols-[1fr_auto] items-baseline gap-4">
+              <span className="font-mono text-[0.875rem] font-semibold group-hover:text-link">{post.metadata.title}</span>
+              <time className="font-mono text-[0.75rem] text-muted-foreground">{post.metadata.publishedAt}</time>
+            </Link>
+            <p className="mt-1 max-w-measure text-[0.9375rem] text-muted-foreground">{post.metadata.summary}</p>
+          </li>
+        ))}
+      </ul>
 
       <ThreadHeading id="roles">
         <span className="font-normal text-muted-foreground">Re: </span>which role are you hiring for?

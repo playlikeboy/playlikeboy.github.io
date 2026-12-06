@@ -1,7 +1,7 @@
 // Bugs I found in other people's projects: reproduced, filed upstream, and
 // (where possible) fixed. Every entry links to a public issue, PR or commit.
 // Only describe what the issue and PR themselves say; no extra claims.
-// Last checked: 2026-12-04.
+// Last checked: 2026-12-06.
 
 export type BugStatus = "fixed (merged)" | "fix in review" | "fix ready" | "reported";
 
@@ -24,8 +24,11 @@ export const bugs: Bug[] = [
     language: "Go",
     title: "backup/restore: a referrer of one repository is restored into every repository sharing the subject digest",
     symptom: "oras backup --include-referrers counted referrers on the shared OCI layout instead of the source repository, so after a restore a signature attached to one repository showed up on every repository holding the same manifest digest.",
+    fix: "Record each repository's referrers separately instead of reading them from the shared layout.",
     issueUrl: "https://github.com/oras-project/oras/issues/2478",
-    status: "reported",
+    fixUrl: "https://github.com/oras-project/oras/pull/2484",
+    fixLabel: "PR #2484",
+    status: "fix in review",
     date: "2026-12-03",
   },
   {
@@ -33,9 +36,63 @@ export const bugs: Bug[] = [
     language: "Python",
     title: "Metadata accepts empty BytesIO/file values although empty is not allowed",
     symptom: "Metadata.get_binary_from() checked the stream object instead of the bytes it read, so an empty BytesIO or file passed and wrote an empty metadata entry into the ZIM, while empty bytes were rejected.",
+    fix: "Validate emptiness against the read byte buffer instead of truthiness of the stream wrapper.",
     issueUrl: "https://github.com/openzim/python-scraperlib/issues/422",
+    fixUrl: "https://github.com/openzim/python-scraperlib/pull/425",
+    fixLabel: "PR #425",
+    status: "fix in review",
+    date: "2026-12-03",
+  },
+  {
+    project: "openzim/mwoffliner",
+    language: "TypeScript",
+    title: "Kartographer map markers lose their geo: link on non-English wikis",
+    symptom: "Non-English wikis localize the Special: namespace in Kartographer links, so mwoffliner stripped or failed to rewrite geo: links for map markers.",
+    fix: "Accept localized Special namespace segments when rewriting Kartographer maplinks.",
+    issueUrl: "https://github.com/openzim/mwoffliner/issues/3014",
+    fixUrl: "https://github.com/openzim/mwoffliner/pull/3015",
+    fixLabel: "PR #3015",
+    status: "fix in review",
+    date: "2026-12-01",
+  },
+  {
+    project: "traceroot-ai/traceroot",
+    language: "Python",
+    title: "OTLP bytesValue span/log attributes dropped at ingest",
+    symptom: "extract_attribute_value handled string, int, double and bool AnyValue variants but had no bytesValue branch, silently dropping binary OTLP attributes.",
+    fix: "Decode and retain OTLP bytesValue attributes during ingestion.",
+    issueUrl: "https://github.com/traceroot-ai/traceroot/issues/3012",
+    fixUrl: "https://github.com/traceroot-ai/traceroot/pull/3013",
+    fixLabel: "PR #3013",
+    status: "fix in review",
+    date: "2026-11-12",
+  },
+  {
+    project: "OneBusAway/maglev",
+    language: "Go",
+    title: "trip-details and arrival-and-departure-for-stop return 404 when DST skips local midnight",
+    symptom: "Requests for a valid serviceDate return 404 on spring-forward days where local midnight does not exist.",
+    issueUrl: "https://github.com/OneBusAway/maglev/issues/2331",
+    status: "reported",
+    date: "2026-12-04",
+  },
+  {
+    project: "OneBusAway/watchdog",
+    language: "Go",
+    title: "Schedule compiler rejects GTFS-Flex stop_times rows",
+    symptom: "Valid feeds containing GTFS-Flex pickup/drop-off window rows fail schedule compilation instead of tolerating or handling flex rows.",
+    issueUrl: "https://github.com/OneBusAway/watchdog/issues/531",
     status: "reported",
     date: "2026-12-03",
+  },
+  {
+    project: "OneBusAway/go-gtfs",
+    language: "Go",
+    title: "Interpolation treats a 00:00:00 timepoint as a missing time",
+    symptom: "Midnight timepoints represented as zero durations are misclassified as missing and overwritten during stop-time interpolation.",
+    issueUrl: "https://github.com/OneBusAway/go-gtfs/issues/77",
+    status: "reported",
+    date: "2026-11-29",
   },
   {
     project: "kmesh-net/kmesh",

@@ -5,7 +5,7 @@ import { State } from "@/components/mail";
 export const metadata: Metadata = caseStudyMetadata(
   "campusloop",
   "CampusLoop: a student network gated by college email",
-  "CampusLoop is a student-only network: sign-up accepts the email domains of 1,350+ Indian colleges. Feeds, marketplace, polls and time capsules on Next.js, PostgreSQL and Cloudflare Workers.",
+  "The social app for Indian college students across 1,442 colleges: campus feed, confessions, events, free courses and PYQs, batch chat, and Android beta builds on Next.js 16, Neon Postgres, and Cloudflare Workers.",
 );
 
 export default function CampusLoopCaseStudy() {
@@ -14,13 +14,15 @@ export default function CampusLoopCaseStudy() {
       subject="CampusLoop: a student network gated by college email"
       fields={[
         ["Date", "2026 – present"],
-        ["Status", <span key="s"><State state="live" /> campusloop.space</span>],
-        ["Stack", "Next.js, TypeScript, PostgreSQL, Cloudflare Workers, WebSockets, PWA"],
+        ["Status", <span key="s"><State state="live" /> campusloop.space (Web + Android beta)</span>],
+        ["Stack", "Next.js 16, React 19, Neon Postgres, Drizzle ORM, Upstash Redis, Hexclave, Cloudflare Workers (OpenNext), Expo / Capacitor"],
       ]}
       lede={
         <p>
-          A social network where only students can get in: you sign up with your college email, and the sign-up accepts the
-          email domains of 1,350+ Indian colleges. Inside are campus feeds, a student marketplace, polls and time capsules.
+          The social app for Indian college students where only verified students get in: sign-up accepts the institutional
+          email domains of 1,442 Indian colleges. Inside are five surfaces — Home feed/confessions/polls/stories, Events,
+          Learn (free courses &amp; previous-year papers), Chat, and You (streaks, Loop Points, Secret Crush) — plus three
+          Android beta channels.
         </p>
       }
       trailers={[
@@ -38,12 +40,24 @@ export default function CampusLoopCaseStudy() {
       <h2>What I built</h2>
       <ul>
         <li>
-          Sign-up checked against a directory of college email domains (<code>.ac.in</code>, <code>.edu.in</code> and
-          college-specific domains), 1,350+ colleges so far.
+          Institutional email verification across a seeded directory of 1,442 Indian college domains (<code>.ac.in</code>,{" "}
+          <code>.edu.in</code>, and institute-specific domains) via Hexclave + Google and a custom OAuth/OIDC server for
+          mobile clients, scoping every campus space privately.
         </li>
-        <li>Data scoped per college, so one campus never sees another&apos;s posts.</li>
-        <li>Pseudonymous posting kept separate from the verified account, for confessions and sensitive topics.</li>
-        <li>Live campus feeds over WebSockets, a buy-and-sell marketplace, canteen and mess polls, and batch time capsules.</li>
+        <li>
+          Dual-identity separation: verified student accounts back anonymous confessions and sensitive topics through an
+          isolated pseudonymous persona.
+        </li>
+        <li>
+          Five core tabs: ranked campus feed with a value model and personal interest vector, fests/hackathons events,
+          branch-wise free courses and PYQs, direct &amp; batch group chat, plus streaks, Loop Points, Secret Crush, and
+          batch time capsules.
+        </li>
+        <li>
+          Cloudflare Workers edge runtime (<code>@opennextjs/cloudflare</code> with R2 cache, D1 tag cache, and a
+          5-minute Worker <code>scheduled</code> cron), Neon Serverless Postgres + Drizzle ORM, Upstash Redis, and Web
+          Push (RFC 8291 VAPID) + Expo Push alongside three parallel Android beta APKs (Expo, Capacitor, TWA).
+        </li>
       </ul>
 
       <h2>The trade-off</h2>
@@ -55,7 +69,8 @@ export default function CampusLoopCaseStudy() {
 
       <h2>Where it stands</h2>
       <p>
-        It is live and in active development. 1,350+ is the number of college domains sign-up accepts, not a user count.
+        Live at campusloop.space alongside Android beta builds, in active development. 1,442 is the number of college
+        domains supported in the seeded directory, not a user count.
       </p>
     </CaseStudy>
   );

@@ -33,8 +33,8 @@ const PRS = {
 
 const OSS = {
   gemini: <>Merged: {PRS.gemini}, turn cancellation now reaches in-flight chat-compression requests (AbortSignal threaded through the execution layers).</>,
-  mofa: <>Merged: {PRS.mofa} (Rust, cron-parsing panic fix), {PRS.t3code}, {PRS.preact} and {PRS.editorjs}.</>,
-  review: <>In review: Go fixes in {PRS.kmesh} (CNI nil-pointer panic, duplicate DNS refresh loops) and {PRS.jaeger} (reject out-of-range sampling config); 14 open upstream PRs in all, each from a reproduced, filed issue.</>,
+  mofa: <>Merged: {PRS.mofa} (Rust, cron-parsing panic fix), {PRS.t3code}, {PRS.preact} and {PRS.editorjs}; 73 external merged PRs (30 in OneBusAway).</>,
+  review: <>In review: Go fixes in {PRS.kmesh} (CNI nil-pointer panic, DNS workqueue dedupe), {PRS.jaeger} (approved, sampling config validation) and oras-project/oras #2484 (OCI referrers isolation).</>,
   infra: <>In review: four Go fixes in the {PRS.kmesh} service-mesh dataplane: a nil-pointer panic in the CNI plugin, DNS refresh loops duplicated per xDS update, success judged by stderr instead of exit status, and a label check that disagreed with the daemon.</>,
   jaeger: <>In review: {PRS.jaeger} rejects out-of-range sampling parameters at startup and on hot reload instead of serving them to SDKs; filed three more Jaeger SPM metrics bugs.</>,
   merged: <>Merged: {PRS.gemini} (TypeScript), {PRS.mofa} (Rust), {PRS.t3code}, {PRS.preact}, {PRS.editorjs}.</>,
@@ -66,8 +66,8 @@ const FOUNDER = {
 const P = {
   sopkit: { name: "SopKit", stack: "Next.js, TypeScript, WebAssembly", link: "sopkit.github.io", points: ["605+ privacy-first browser tools that process files client-side, with no uploads and no server compute.", "4.3M+ requests and 213K+ visits in 30 days, built and operated solo."] },
   sopkitInfra: { name: "SopKit", stack: "Static export, GitHub Pages, WebAssembly", link: "sopkit.github.io", points: ["605+ tools served as static files with zero server compute; 4.3M+ requests and 213K+ visits in 30 days, operated solo."] },
-  campusloop: { name: "CampusLoop", stack: "Next.js, PostgreSQL, Cloudflare Workers, WebSockets", link: "campusloop.space", points: ["Student network gated by college email; sign-up accepts the domains of 1,350+ Indian colleges. Feeds, marketplace, polls and time capsules."] },
-  daksha: { name: "Daksha", stack: "TypeScript, React Native, Hono, Cloudflare, LiveKit", link: "www.daksha.life", points: ["Assistant that remembers your life (early version): journal by text, voice or video; answers with sources; voice calls; custom people; connected apps with approval; Android app. Built solo."] },
+  campusloop: { name: "CampusLoop", stack: "Next.js 16, Neon Postgres, Cloudflare Workers, Expo", link: "campusloop.space", points: ["Verified student network across 1,442 Indian colleges: campus feeds, confessions, events, free courses & PYQs, chat, Web + Android beta."] },
+  daksha: { name: "Daksha (formerly Debo)", stack: "TypeScript, React Native, Hono, Cloudflare, LiveKit", link: "daksha.life", points: ["Assistant that remembers your life (early version): journal by text, voice or video; answers with sources; voice calls; connected apps; Android app. Built solo."] },
   edgeInfra: { name: "MCP Pure and Solus", stack: "Cloudflare Workers, Hono, Neon Postgres, Drizzle, R2", link: "mcppure.shraj.workers.dev", points: ["Edge services I deploy and operate: an MCP server registry and a single-user private social network."] },
   portfolio: { name: "playlikeboy.github.io", stack: "GitHub Actions, GitHub Pages, GitLab CI", link: "playlikeboy.github.io/status", points: ["CI/CD that builds and deploys on push with scoped permissions, mirrors to GitLab, and runs hourly uptime checks on my products with 30 days of history."] },
   kishanFde: { name: "Kishan AI", stack: "Python, computer vision, Telegram Bot API", link: "", points: ["Built for farmers where they already are (Telegram, not a new app): crop-disease diagnosis from photos, weather and mandi prices. AICTE Productization Fellowship 2025, national Top 500."] },

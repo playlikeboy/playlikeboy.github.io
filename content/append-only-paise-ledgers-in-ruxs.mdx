@@ -1,0 +1,67 @@
+---
+title: "Append-only integer ledgers, IST cutoffs, and Hyperdrive Postgres in RUXs"
+publishedAt: "2026-12-06"
+summary: "How RUXs models recurring neighbourhood tiffin, water-can, and household commerce on Cloudflare Workers without float drift, double-billing races, or mutable balances."
+---
+
+[RUXs](https://ruxs.in/) (`github.com/playlikeboy/ruxs`) is an operating layer for recurring local household services in India — daily tiffins, 20L returnable water cans, milk, and neighbourhood stores. Instead of a dark-store fleet, it replaces the paper khata notebooks and chaotic morning WhatsApp messages between households and local merchants with strict financial and fulfilment guarantees.
+
+When your users are paying monthly bills derived from 30 days of micro-deliveries and refundable ₹150–₹300 water-can deposits, sloppy arithmetic or non-idempotent retries turn directly into disputes. Here are the core backend invariants enforced across `src/core` and `src/db`.
+
+## 1. Integer paise only — and why `parseFloat` corrupts Indian formatting
+
+Floating-point currency (`0.1 + 0.2`) is already unsafe; `parseFloat` on Indian-formatted user inputs (`"1,250.50"`, `"₹90"`, `"12abc"`) is even worse because JS `parseFloat("1,250")` silently stops at the comma and returns `1`.
+
+RUXs represents every price, deposit, charge, and balance strictly as **integer paise** (`100` paise = `₹1`), and parses typed string amounts (`src/core/money.ts`) purely via regex and integer scaling rather than binary floats:
+
+```ts
+function rupeeStringToPaise(input: string): number {
+  const m = /^([+-])?(\d*)(?:\.(\d*))?$/.exec(input.replace(/[₹,\s]/g, ""));
+  if (!m || (!m[2] && !m[3])) return 0;
+  const sign = m[1] === "-" ? -1 : 1;
+  const frac = (m[3] ?? "").padEnd(3, "0");
+  const paise =
+    Number(m[2] || "0") * 100 +
+    Number(frac.slice(0, 2)) +
+    (Number(frac[2]) >= 5 ? 1 : 0);
+  if (!Number.isSafeInteger(paise)) return 0;
+  return paise === 0 ? 0 : sign * paise;
+}
+```
+
+Any malformed typo (`"12abc"`) or non-finite value fails closed to `0`, and extra fractional digits round half-up deterministically in integer space (`"1.005"` -> `101` paise) before touching PostgreSQL.
+
+## 2. Append-only ledger with deterministic idempotency keys
+
+A mutable `customer.balance` column loses auditability the moment a skip, late fee, or webhook retry lands twice. In RUXs, balances are derived sums over immutable `ledger_entries` rows (`src/core/ledger.ts`): **rows are never `UPDATE`d or `DELETE`d**; corrections append an offsetting adjustment entry.
+
+Every monetary event builds a deterministic idempotency key checked by unique constraint in Postgres:
+
+```ts
+deliveryKey(orderId)          // order:${orderId}:delivery
+lateFeeKey(orderId)           // order:${orderId}:late
+depositKey(customerId, asset) // cust:${customerId}:deposit:${asset}
+paymentKey(invoiceId, seq)    // invoice:${invoiceId}:pay:${seq}
+razorpayPaymentKey(paymentId) // rzp:${paymentId}
+shopChargeKey(shopOrderId)    // shop:${shopOrderId}:charge
+```
+
+If a scheduled cutoff cron retries after a Worker timeout or a Razorpay webhook fires three times, duplicate ledger writes collide cleanly on the unique key without crediting or charging a household twice. And across the mutation boundary (`src/features/*/actions.ts`), `vendorId` is derived strictly from the verified session guard (`requireVendorAccess()`), never trusted from form inputs or query parameters.
+
+## 3. IST daily cutoffs and polymorphic vendor integrity in SQL
+
+Kitchen prep requires hard wall-clock certainty in **IST (`Asia/Kolkata`)**:
+- Taps *before* cutoff mutate the day state (`Deliver`, `Skip`, `Extra`).
+- At cutoff, a single idempotent `INSERT ... SELECT` materializes the day's run sheet and kitchen counts in SQL so vendors aren't doing N+1 per-subscriber loops inside a Worker CPU slice.
+- Taps *after* cutoff (`late skip`) adjust the late-fee/charge ledger without altering the kitchen count that was already cooked.
+
+Because RUXs serves heterogeneous local verticals (`tiffin`, `water`, `milk`, `gifts`, `store`, `fitness`, `physio`, `mehndi`, `kids`) sharing core billing tables, application checks alone aren't enough if a future Server Action crosses vertical boundaries. PostgreSQL triggers (migration `0013`) reject rows inserted into vertical-specific profile or item tables (`tiffin_kitchens`, `water_cans`, `fitness_packages`, `kids_services`) whose parent vendor's `vendor_type` doesn't match.
+
+## 4. Per-request Hyperdrive pooling on OpenNext Workers
+
+Running Next.js App Router on Cloudflare Workers via OpenNext rules out traditional Node middleware (`proxy.ts`) and long-lived module-level Postgres connection pools (which leak across isolate lifecycles). RUXs handles this cleanly by keeping:
+- Static marketing routes completely free of `cookies()` / `headers()` so they serve directly from edge cache.
+- Auth and tenant guards strictly inside Server Components (`queries.ts` marked `"server-only"`) and Server Actions (`actions.ts`).
+- `getDb()` instantiated per request over Cloudflare Hyperdrive (`maxUses: 1`) inside the Worker's request context, with strict separation across `src/app -> src/features -> src/core -> src/db`.
+
+The same discipline applies to `campusloop.space`: edge cron triggers (`custom-worker.ts`) invoke internal routes inside the isolate instead of relying on throttled external cron schedulers, while PostgreSQL + immutable state transitions remain the source of truth.

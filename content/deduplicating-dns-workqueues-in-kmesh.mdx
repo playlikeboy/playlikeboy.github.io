@@ -1,0 +1,98 @@
+---
+title: "Stopping unbounded DNS refresh amplification in Kmesh with client-go workqueues"
+publishedAt: "2026-12-05"
+summary: "How keying a delaying workqueue by struct pointer instead of domain name forked permanent concurrent refresh loops per xDS update in Kmesh, and why multi-cluster rate conflicts require min-rate monotonicity."
+---
+
+[Kmesh](https://github.com/kmesh-net/kmesh) is a CNCF kernel-native service mesh powered by eBPF. Its DNS resolver watches cluster and workload hostnames added by control-plane xDS pushes and refreshes them periodically so kernel socket maps track updated upstream IPs.
+
+While auditing `pkg/dns/dns.go`, I found that every duplicate enqueue before the first DNS resolution completed silently forked an independent, permanent refresh loop for the same domain. I filed [issue #1978](https://github.com/kmesh-net/kmesh/issues/1978) and opened [PR #1987](https://github.com/kmesh-net/kmesh/pull/1987) (**currently in review**).
+
+## The pointer-key bug inside `workqueue.TypedDelayingInterface`
+
+At first glance, `pkg/dns/dns.go` looked safe because it used Kubernetes `client-go`'s `workqueue.TypedDelayingInterface`:
+
+```go
+refreshQueue workqueue.TypedDelayingInterface[any]
+```
+
+And both control-plane callers (`pkg/controller/ads/dns.go` and `pkg/controller/workload/dns.go`) enqueue domains like this whenever `r.cache[domain]` doesn't have resolved addresses yet:
+
+```go
+func (r *DNSResolver) AddDomainInQueue(info *DomainInfo, delay time.Duration) {
+	// ...
+	r.refreshQueue.AddAfter(info, delay)
+}
+```
+
+Every call allocates a fresh `*DomainInfo` struct pointer and passes it into `refreshQueue`. Inside `client-go/util/workqueue`, deduplication relies on comparing keys as `comparable` values in two internal maps (`dirty` and `processing`). When the queue element type is `any` holding `*DomainInfo`, Go compares **pointer addresses**, not `info.Domain`:
+
+```
+Call 1: AddDomainInQueue(&DomainInfo{Domain: "api.example.com"}, 0)  -> ptr 0xc00010a000
+Call 2: AddDomainInQueue(&DomainInfo{Domain: "api.example.com"}, 0)  -> ptr 0xc00010a040
+Call 3: AddDomainInQueue(&DomainInfo{Domain: "api.example.com"}, 0)  -> ptr 0xc00010a080
+```
+
+As far as the workqueue is concerned, those are three completely distinct items. Worse, `refreshDns()` re-queues the exact pointer it pulled out:
+
+```go
+func (r *DNSResolver) refreshDns() {
+	element, quit := r.refreshQueue.Get()
+	...
+	r.refreshQueue.AddAfter(e, ttl) // schedules the next tick for THIS pointer forever
+	r.DnsChan <- e.Domain
+}
+```
+
+If four xDS updates arrived before the first DNS resolution populated `cache[domain].Addresses`, Kmesh permanently ran **four parallel ticker loops** for one hostname — 4× DNS lookups and 4× `DnsChan` notifications on every TTL forever (reproduced in tests: `Len() == 3` immediately and `16` notifications inside 3.5 seconds at a 1s TTL).
+
+## Keying the queue by `string` and tracing the `client-go` state machine
+
+Changing the queue type from `workqueue.TypedDelayingInterface[any]` (storing `*DomainInfo`) to `workqueue.TypedDelayingInterface[string]` (storing `info.Domain`) lets `client-go` deduplicate properly — but you have to check what `AddAfter(domain, delay)` actually does across all three queue states in `client-go` v0.32.2 so comments and callers don't assume semantics the library doesn't provide:
+
+1. **Waiting in the delaying heap (`waitingForAddCh`):** Calling `AddAfter(domain, 0)` while `domain` is sitting in the delayed heap with an earlier target time overwrites its `readyAt` if the new `readyAt` is *sooner*, pushing it forward to refresh immediately while keeping a single scheduled entry. Calling with a longer delay is a no-op until the existing delay fires.
+2. **Queued in `dirty` (not yet popped by `Get()`):** `AddAfter` drops duplicates (`dirty` set already contains `domain`).
+3. **In flight (`processing` set, between `Get()` and `Done()`):** If an xDS event arrives *while* `refreshDns()` is resolving `domain`, `Add(domain)` marks `domain` in `dirty`. Once `refreshDns` finishes and `defer r.refreshQueue.Done(domain)` runs, `client-go` sees `dirty[domain]` is set and re-enqueues it once more — never concurrently, and still collapsing back into a single refresh loop afterward.
+
+Writing "this is a no-op if already scheduled" would have been false in case (1) and case (3); accurately tracing `client-go`'s `waitingForAddCh` + `dirty` + `processing` sets matters when maintaining concurrent systems.
+
+## Multi-cluster `RefreshRate` conflicts under shared hostnames
+
+Moving the payload from `*DomainInfo` to `string` meant `refreshDns()` could no longer read `RefreshRate` off the popped struct pointer. Instead, `DomainCacheEntry` carries `RefreshRate time.Duration`, and `refreshDns` reads it under `r.RLock()`.
+
+My first draft used last-writer-wins: whichever `AddDomainInQueue(info, ...)` arrived later overwrote `entry.RefreshRate`. During self-review, I realized a subtle regression: two clusters or workloads can reference the same external hostname with different TTL caps (for instance Cluster A asks for `5s`, Cluster B asks for `300s`). With last-writer-wins, control-plane push ordering silently slowed Cluster A's failover down by 60×!
+
+The fix enforces **strictest-rate monotonicity** on the cache entry:
+
+```go
+r.Lock()
+entry := r.cache[info.Domain]
+if entry == nil {
+	entry = &DomainCacheEntry{}
+	r.cache[info.Domain] = entry
+}
+// Keep the strictest (smallest non-zero) rate across shared callers.
+if entry.RefreshRate == 0 || (info.RefreshRate > 0 && info.RefreshRate < entry.RefreshRate) {
+	entry.RefreshRate = info.RefreshRate
+}
+r.Unlock()
+```
+
+Now push order cannot relax an existing caller's refresh SLA, while zero values don't clobber an explicit positive cap (`ttl == 0` still falls back to `DeRefreshInterval` after resolving).
+
+## Eliminating scheduler races in `-race` tests
+
+Timing-based concurrency tests easily become flaky on loaded CI runners. In my initial `TestAddDomainInQueueSingleRefreshLoop`, four goroutines called `AddDomainInQueue` while the worker goroutine was already draining `refreshQueue`. Depending on whether `Get()` raced between calls 1 and 2, the run produced anywhere from 1 to 5 notifications, inviting future CI flakes.
+
+To make the assertion deterministic under `go test -race`:
+1. Call `AddDomainInQueue` synchronously four times *before* starting `StartDnsResolver(stop)`.
+2. Assert immediately (`TestAddDomainInQueueDedupesQueuedDomain`) that `refreshQueue.Len()` is `1` (`main` gives `3`).
+3. Only then start the worker over a mock loopback/test interval and assert `3..4` notifications over the window (`main` produced `16`).
+
+```
+go test -race -count=1 ./pkg/dns/   ok 23.5s
+gofmt -s -l pkg/dns/               clean
+go vet ./pkg/dns/                  ok
+```
+
+Deduplicating by string domain key instead of wrapper struct pointers fixes the unbounded goroutine/timer amplification while keeping `AddDomainInQueue` and `DomainInfo` backwards-compatible for every caller in Kmesh.

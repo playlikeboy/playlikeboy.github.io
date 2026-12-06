@@ -9,6 +9,8 @@ const LINKS = [
   ["gitlab", "https://gitlab.com/SH20RAJ"],
   ["dev.to", "https://dev.to/sh20raj"],
   ["codolio", "https://codolio.com/profile/sh20raj"],
+  ["razorpay", "https://razorpay.me/@iamsh"],
+  ["paypal", "https://paypal.me/sh20raj"],
 ] as const;
 
 export default function Footer() {

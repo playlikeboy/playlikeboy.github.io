@@ -14,9 +14,9 @@
 // Refresh with:
 //   gh search prs --author playlikeboy --merged
 //   gh search prs --author playlikeboy --state open
-// Last refreshed: 2026-12-04 (keep CONTRIBUTIONS_REFRESHED below in sync).
+// Last refreshed: 2026-12-06 (keep CONTRIBUTIONS_REFRESHED below in sync).
 
-export const CONTRIBUTIONS_REFRESHED = "2026-12-04";
+export const CONTRIBUTIONS_REFRESHED = "2026-12-06";
 
 export interface Contribution {
   repo: string;
@@ -30,6 +30,41 @@ export interface Contribution {
 }
 
 export const mergedContributions: Contribution[] = [
+  {
+    repo: "OneBusAway/go-gtfs",
+    number: 92,
+    title: "Treat a time cell with no digits as missing",
+    url: "https://github.com/OneBusAway/go-gtfs/pull/92",
+    date: "2026-12-04",
+  },
+  {
+    repo: "OneBusAway/sidecar",
+    number: 168,
+    title: "Regions: trim the OBA API key and refuse a whitespace-only one",
+    url: "https://github.com/OneBusAway/sidecar/pull/168",
+    date: "2026-12-04",
+  },
+  {
+    repo: "OneBusAway/vehicle-positions",
+    number: 928,
+    title: "fix(rider): date a trip status without start_date by the run in progress",
+    url: "https://github.com/OneBusAway/vehicle-positions/pull/928",
+    date: "2026-12-04",
+  },
+  {
+    repo: "OneBusAway/watchdog",
+    number: 548,
+    title: "fix(config): trim server URLs and reject an unparseable oba_base_url",
+    url: "https://github.com/OneBusAway/watchdog/pull/548",
+    date: "2026-12-04",
+  },
+  {
+    repo: "pacocartones/free-llm-api-hub",
+    number: 1095,
+    title: "feat(links): validate heading anchors in check-links",
+    url: "https://github.com/pacocartones/free-llm-api-hub/pull/1095",
+    date: "2026-12-04",
+  },
   {
     repo: "OneBusAway/sidecar",
     number: 161,
@@ -566,6 +601,20 @@ export const communityContributions: Contribution[] = [
 
 export const openContributions: Contribution[] = [
   {
+    repo: "oras-project/oras",
+    number: 2484,
+    title: "fix(backup): keep referrers with the repository they came from",
+    url: "https://github.com/oras-project/oras/pull/2484",
+    date: "2026-12-04",
+  },
+  {
+    repo: "openzim/python-scraperlib",
+    number: 425,
+    title: "Reject empty stream values in binary Metadata",
+    url: "https://github.com/openzim/python-scraperlib/pull/425",
+    date: "2026-12-04",
+  },
+  {
     repo: "sveltejs/svelte",
     number: 19558,
     title: "fix: read outro parameters with the values from before the removal",
@@ -585,13 +634,6 @@ export const openContributions: Contribution[] = [
     title: "Recognise Kartographer maplinks with a localized Special namespace",
     url: "https://github.com/openzim/mwoffliner/pull/3015",
     date: "2026-12-01",
-  },
-  {
-    repo: "pacocartones/free-llm-api-hub",
-    number: 1095,
-    title: "feat(links): validate heading anchors in check-links",
-    url: "https://github.com/pacocartones/free-llm-api-hub/pull/1095",
-    date: "2026-11-28",
   },
   {
     repo: "quanta-js/quanta",

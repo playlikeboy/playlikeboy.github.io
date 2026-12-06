@@ -1,0 +1,59 @@
+---
+title: "Building SketchFlow: local-first canvas state, runtime stroke contrast, and atomic Git Tree commits"
+publishedAt: "2026-12-06"
+summary: "How SketchFlow keeps Excalidraw and BlockNote responsive at 0ms via user-partitioned IndexedDB, normalizes stroke contrast across themes without losing undo history, and commits multi-file snapshots atomically through the GitHub Git Data API."
+---
+
+Most visual diagramming and notes apps put your work inside a proprietary database and export static snapshots only when you remember to back up. I built [SketchFlow](https://sketchflow.space/) ([github.com/playlikeboy/sketchflow](https://github.com/playlikeboy/sketchflow)) around the opposite split: **the user's own GitHub repository holds every durable artifact, while IndexedDB owns sub-frame editor responsiveness.**
+
+Two constraints drove the implementation: Excalidraw plus BlockNote must feel instantaneous at `0ms` per keystroke and brush stroke, and Postgres must store **zero** private sketch or note content.
+
+## 1. User-partitioned IndexedDB as the `0ms` write buffer
+
+SketchFlow puts an Excalidraw canvas side-by-side with a BlockNote Markdown document inside one project workspace. Every canvas mutation or editor transaction debounces over a `500ms` window directly into IndexedDB rather than blocking on API latency.
+
+Shared browsers and multi-account switches introduce a classic local-first failure mode: account B opens the app after account A signed out, and unpartitioned IndexedDB keys overwrite or leak account A's unsynced drafts into B's workspace commit. SketchFlow scopes every IndexedDB key by the workspace user ID (`${userId}`, derived from GitHub identity via `src/server/identity.ts`), workspace, project, and sketch:
+
+```text
+local-sketch:${userId}:${workspaceId}:${projectId}:${sketchId}
+local-notes:${userId}:${workspaceId}:${projectId}
+local-state:${userId}:${workspaceId}:${projectId}:${sketchId}
+projects-cache:${userId}:${workspaceId}
+```
+
+A dirty-state flag tracks divergence between the local IndexedDB snapshot and the last committed GitHub `HEAD` SHA (`Draft` vs `Synced`). PostgreSQL (Neon serverless via Drizzle ORM) holds only repository pointers, workspace sync metadata, and auth session bookkeeping (`Better Auth` encrypted cookies holding the OAuth token client-side).
+
+## 2. Atomic multi-file commits via the GitHub Git Data API
+
+Cloning full repositories inside a Cloudflare Worker (`@opennextjs/cloudflare`, 128 MB memory limit and tight CPU budgets) isn't practical, and issuing four sequential `PUT /contents/{path}` calls creates torn repository states — if updating `notes.md` succeeds and `projects-metadata.json` hits a conflict (`409`) or rate limit, the workspace index drifts out of sync with its scene files.
+
+Instead, every durable save writes **one atomic Git commit** directly against GitHub's low-level Git Data API:
+
+```text
+my-sketchflow-workspace/
+├── .sketchflow/
+│   ├── manifest.json
+│   └── indexes/{public-projects,search-index}.json
+└── projects/
+    ├── projects-metadata.json
+    └── {project-slug}/
+        ├── project.json
+        ├── sketches/{sketch-slug}.excalidraw.json
+        ├── docs/notes.md
+        └── assets/
+```
+
+On save, the server flow creates Git blob/tree entries for the touched files (the updated `.excalidraw.json` scene, BlockNote `notes.md`, `project.json`, and ordered `projects-metadata.json`) anchored on the branch's current `HEAD` tree SHA, creates one Git commit object pointing to that parent, and fast-forwards the branch `ref` atomically. Either every file in the snapshot advances together as one verifiable Git revision, or the ref update rejects on stale `HEAD` and surfaces a conflict without partial commits.
+
+## 3. Runtime stroke contrast synchronization without wiping undo history
+
+Excalidraw stores explicit hex stroke colors inside element JSON (`#1e1e1e` on light canvases, `#ffffff` when drawn in dark mode). If a collaborator draws black lines in light mode and you open `.excalidraw.json` in dark mode (`#121212` background), black strokes vanish against dark charcoal; remounting `<Excalidraw>` with transformed initial elements works, but destroying and remounting the component wipes the active undo/redo stack.
+
+SketchFlow runs `ensureVisibleStrokeColors` in memory whenever theme state switches:
+- **Dark mode (`#121212`):** normalizes `#000000` / `#1e1e1e` strokes to `#ffffff`.
+- **Light mode (`#ffffff`):** normalizes `#ffffff` / `#f0f0f0` strokes to `#1e1e1e`.
+- **Semantic hue preservation:** non-neutral brand/accent strokes (blues, reds, emeralds, purples) pass through untouched.
+
+After rewriting the in-memory element stroke palette, the contrast engine calls `api.updateScene(...)` followed by `api.refresh()` cleanly on the live Excalidraw instance. The canvas repaints immediately across themes with zero component remounts and preserves the user's undo history.
+
+Paired with Next.js 16 deployed on Cloudflare Workers (`@opennextjs/cloudflare`), every diagram and spec stays fast locally, legible across themes, and permanently readable as plain `.excalidraw.json` and `.md` files even if SketchFlow disappears tomorrow.

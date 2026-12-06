@@ -4,7 +4,7 @@
 // evidence for that role first.
 //
 // Keep this factual: every evidence item must link to something a reviewer
-// can open. PR statuses were last checked on 2026-11-19 — refresh them
+// can open. PR statuses were last checked on 2026-12-06 — refresh them
 // together with src/data/contributions.ts.
 
 export interface RoleEvidence {
@@ -71,6 +71,13 @@ export const roles: Role[] = [
           "A client-side utility platform I built and run solo. Processing happens in the browser (WebAssembly and Web APIs), so there are no uploads and no server compute.",
         href: "/projects/sopkit",
         status: "live",
+      },
+      {
+        title: "OneBusAway/maglev #2237 — request-scoped GTFS memoization (426 -> 176 SQL queries)",
+        detail:
+          "Canonicalized active service-ID sets, fanned sorted shift slices across sibling trips cleanly, and tightened arrivals-for-location query budgets in CI.",
+        href: "/blog/block-lookup-memoization-in-maglev",
+        status: "merged",
       },
       {
         title: "Data structures and algorithms",
@@ -148,17 +155,24 @@ export const roles: Role[] = [
       "DevOps, platform, SRE and infrastructure internships or new-grad roles.",
     evidence: [
       {
-        title: "jaegertracing/jaeger #10024 — sampling strategy validation",
+        title: "jaegertracing/jaeger #10024 — sampling strategy validation (approved)",
         detail:
-          "Rejects out-of-range parameters in file-based sampling strategies instead of accepting a config that silently misbehaves. Go, in the CNCF tracing project.",
+          "Rejects out-of-range parameters in file-based sampling strategies instead of serving invalid rates to SDKs, plus nil-entry panic protection on hot reload.",
         href: "https://github.com/jaegertracing/jaeger/pull/10024",
         status: "in review",
       },
       {
-        title: "kmesh-net/kmesh #1977, #1983, #1987, #1989 — service-mesh dataplane",
+        title: "kmesh-net/kmesh #1977, #1983, #1987, #1989 — service-mesh dataplane & DNS workqueue dedupe",
         detail:
-          "Four Go fixes, each with a filed issue: a nil-pointer panic in the CNI plugin when CNI_ARGS cannot be loaded, DNS refresh loops duplicated per xDS update, command success judged by stderr instead of exit status, and a case-sensitive label check that disagreed with the daemon.",
-        href: "https://github.com/kmesh-net/kmesh/pull/1977",
+          "Four Go fixes, each with a filed issue: keyed client-go delaying workqueue by domain with min-rate resolution to stop unbounded DNS refresh amplification, a CNI nil-pointer panic fix, command exit-status checking, and dataplane-mode label casing.",
+        href: "/blog/deduplicating-dns-workqueues-in-kmesh",
+        status: "in review",
+      },
+      {
+        title: "oras-project/oras #2484 — isolating OCI referrers in multi-repo backups",
+        detail:
+          "Stops oras restore from leaking signatures and SBOMs across repositories that share identical base manifest digests inside one OCI Image Layout.",
+        href: "/blog/isolating-oci-referrers-in-oras-backup",
         status: "in review",
       },
       {
@@ -229,9 +243,9 @@ export const roles: Role[] = [
         status: "live",
       },
       {
-        title: "Daksha — an assistant that remembers a person's own life",
+        title: "Daksha (formerly Debo) — an assistant that remembers your life",
         detail:
-          "Journals by writing, voice or video, answers with links to the entries used, voice calls with characters, connected apps with approval and an Android app. Early version, built solo end to end.",
+          "Journals by writing, voice or video, answers with links to the entries used, LiveKit voice calls, connected apps with approval, and an Android app. Built solo end to end.",
         href: "/projects/daksha",
         status: "live",
       },
@@ -267,17 +281,24 @@ export const roles: Role[] = [
       "Full-stack, product and frontend engineering internships or new-grad roles, from early-stage startups to large product teams.",
     evidence: [
       {
-        title: "CampusLoop — a student network gated by college email",
+        title: "CampusLoop — verified student network across 1,442 Indian colleges",
         detail:
-          "Sign-up accepts the email domains of 1,350+ Indian colleges. Feeds, marketplace, polls and time capsules on Next.js, PostgreSQL, Cloudflare Workers and WebSockets.",
+          "College-email gated feeds, confessions, events, free courses & PYQs, batch chat, and Android beta builds on Next.js 16, Neon Postgres, Upstash Redis and Cloudflare Workers.",
         href: "/projects/campusloop",
         status: "live",
       },
       {
-        title: "RUXs — daily subscriptions for neighbourhood vendors",
+        title: "RUXs — operating layer for neighbourhood subscriptions",
         detail:
-          "A household app, a merchant panel and an admin console in one Next.js app: skip-or-confirm with a cutoff, driver run sheets, a shared ledger and one monthly UPI bill.",
+          "Household app, merchant ops portal and admin console backed by integer-paise append-only ledgers, IST cutoffs and Hyperdrive Postgres on Cloudflare Workers.",
         href: "/projects/ruxs",
+        status: "live",
+      },
+      {
+        title: "SketchFlow — local-first Excalidraw + BlockNote synced to GitHub",
+        detail:
+          "User-partitioned IndexedDB drafts at 0ms, live dark/light stroke contrast sync, and atomic multi-file Git Data Trees commits to a repo you own.",
+        href: "/projects/sketchflow",
         status: "live",
       },
       {
@@ -340,9 +361,9 @@ export const roles: Role[] = [
         status: "live",
       },
       {
-        title: "CampusLoop, ScriptlyStore and Daksha",
+        title: "CampusLoop, RUXs, SketchFlow, Daksha (formerly Debo) & RAJ",
         detail:
-          "Three more products I started and run: a verified campus network, a code marketplace, and an assistant that remembers your life, launched on Product Hunt.",
+          "Current ventures (campusloop.space across 1,442 colleges, ruxs.in household operating layer) and side projects (sketchflow.space, daksha.life, raj.campusloop.space Three.js open-world game).",
         href: "/projects",
         status: "live",
       },

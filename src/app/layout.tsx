@@ -22,7 +22,7 @@ export const viewport: Viewport = {
 };
 
 const SITE_DESCRIPTION =
-  "CS undergrad at BIT Mesra. 68 merged PRs in others' open-source projects in the last year, 26 in OneBusAway; contributing to Kiwix/openZIM and CNCF (Jaeger, Kmesh). I also build and run my own products.";
+  "CS undergrad at BIT Mesra. 73 merged PRs in others' open-source projects in the last year, 30 across OneBusAway; contributing to Kiwix/openZIM and CNCF (Jaeger, Kmesh, ORAS). Building CampusLoop, RUXs, SketchFlow, Daksha and RAJ.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(DATA.url),

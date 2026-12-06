@@ -4,18 +4,18 @@ import { State } from "@/components/mail";
 
 export const metadata: Metadata = caseStudyMetadata(
   "daksha",
-  "Daksha: a friendly assistant that remembers your life",
-  "Daksha keeps your journal, voice notes and videos in one place and answers questions about your own life with links to the entries it used. Early version, built solo.",
+  "Daksha (formerly Debo): a friendly assistant that remembers your life",
+  "Daksha (formerly Debo) keeps your journal, voice notes and videos in one place and answers questions about your own life with links to the entries it used. Early version at daksha.life, built solo.",
 );
 
 export default function DakshaCaseStudy() {
   return (
     <CaseStudy
-      subject="Daksha: a friendly assistant that remembers your life"
+      subject="Daksha (formerly Debo): a friendly assistant that remembers your life"
       fields={[
         ["Date", "2025 – present"],
-        ["Status", <span key="s"><State state="live" /> daksha.life (early version)</span>],
-        ["Stack", "TypeScript, Expo / React Native, Hono, Cloudflare Workers, Postgres, LiveKit"],
+        ["Status", <span key="s"><State state="live" /> daksha.life (formerly Debo)</span>],
+        ["Stack", "TypeScript, Expo / React Native, Hono, Cloudflare Workers, Neon Postgres, LiveKit, Playwright"],
       ]}
       lede={
         <p>
@@ -25,7 +25,7 @@ export default function DakshaCaseStudy() {
         </p>
       }
       trailers={[
-        ["Live", "https://www.daksha.life/"],
+        ["Live", "https://daksha.life"],
         ["Code", "https://github.com/playlikeboy/daksha", "playlikeboy/daksha"],
         ["Android", "https://github.com/playlikeboy/daksha/releases/latest/download/daksha.apk", "daksha.apk (early test build)"],
         ["Launch", "https://www.producthunt.com/products/debo", "Product Hunt"],

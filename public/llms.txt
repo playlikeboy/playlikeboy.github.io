@@ -1,49 +1,46 @@
 # Shaswat Raj
 
-CS undergrad at BIT Mesra, India (B.Tech CSE, graduating 2028). 68 merged PRs in others' open-source projects in the last year, 26 in OneBusAway; contributing to Kiwix/openZIM and CNCF (Jaeger, Kmesh). I also build and run my own products. Looking for Google Summer of Code 2027 / LFX Mentorship, and SDE, forward deployed engineer and DevOps/platform internships and new-grad roles.
+CS undergrad at BIT Mesra, India (B.Tech CSE, graduating 2028). 73 merged PRs in others' open-source projects in the last year, 30 across OneBusAway; contributing to Kiwix/openZIM and CNCF (Jaeger, Kmesh, ORAS). I also build and run my own ventures and side projects. Looking for Google Summer of Code 2027 / LFX Mentorship, and SDE, forward deployed engineer and DevOps/platform internships and new-grad roles.
 
 ## Summary
 
-- 68 patches merged in projects I don't maintain in the last year (2025-12-04 to 2026-12-04), 26 of them across six OneBusAway repos: go-gtfs (7), sidecar (6), watchdog (5), wayfinder (4), vehicle-positions (3), maglev (1). The work covers GTFS parsing, realtime feeds and alerting.
-- Also merged: preactjs/preact (#5331, #5387), codex-team/editor.js (#3040, #3048, #3049), WordPress/openverse (#5850, #5862), pingdotgg/t3code (#23775).
-- In review: a Svelte runtime fix (sveltejs/svelte#19558), an approved Jaeger sampling fix (jaegertracing/jaeger#10024), Kiwix's mwoffliner (openzim/mwoffliner#3015), Kmesh (kmesh-net/kmesh#1977, #1983, #1987, #1989).
+- 73 patches merged in projects I don't maintain in the last year (2025-12-06 to 2026-12-06), 30 of them across six OneBusAway repos: go-gtfs (8), sidecar (7), watchdog (6), wayfinder (4), vehicle-positions (4), maglev (1). The work covers GTFS parsing, request-scoped memoization, realtime feeds and alerting.
+- Also merged: preactjs/preact (#5331, #5387), codex-team/editor.js (#3040, #3048, #3049), WordPress/openverse (#5850, #5862), pingdotgg/t3code (#23775), pacocartones/free-llm-api-hub (#868, #992, #994, #1095).
+- In review: an approved Jaeger sampling fix (jaegertracing/jaeger#10024), ORAS backup referrer isolation (oras-project/oras#2484), Kmesh (kmesh-net/kmesh#1977, #1983, #1987, #1989), Kiwix / openZIM (openzim/mwoffliner#3015, openzim/python-scraperlib#425), Svelte (sveltejs/svelte#19558).
 - Tech lead for Bitotsav '26, a festival platform for about 5,000 participants.
 - Built and runs SopKit, 605+ client-side browser tools (4.3M+ requests in 30 days).
 - Every claim with its source: https://playlikeboy.github.io/proof
 
-## Products I founded and run
+## Current ventures
 
-- CampusLoop, a verified student network: https://playlikeboy.github.io/projects/campusloop
+- CampusLoop (https://campusloop.space): verified student social app across 1,442 Indian colleges (feed, confessions, events, free courses & PYQs, batch chat; Web + three Android beta builds). Case study: https://playlikeboy.github.io/projects/campusloop
+- RUXs (https://ruxs.in): operating layer for everyday household services (tiffins, 20L water cans, milk, local services) with integer-paise append-only ledgers, IST cutoffs, four surfaces and Hyperdrive Postgres. Case study: https://playlikeboy.github.io/projects/ruxs
+
+## Products & side projects
+
+- SketchFlow (https://sketchflow.space): Excalidraw + BlockNote Markdown backed by your own GitHub repo via atomic Git Data Trees commits and 0ms IndexedDB drafts: https://playlikeboy.github.io/projects/sketchflow
+- Daksha (formerly Debo, https://daksha.life): a friendly assistant that remembers your life (journal by text/voice/video, source-linked answers, LiveKit voice calls, Android build): https://playlikeboy.github.io/projects/daksha
+- RAJ — Calcutta 1940 (https://raj.campusloop.space): open-world 3D browser game (36 missions, 7 chapters, 15 Calcutta districts) built from scratch in Three.js on Cloudflare Workers: https://playlikeboy.github.io/projects/raj
 - IndexFast, agent-native search indexing (MCP server, API, CLI): https://playlikeboy.github.io/projects/indexfast
-- RUXs, subscriptions for neighbourhood tiffin and water-can vendors: https://playlikeboy.github.io/projects/ruxs
 - ScriptlyStore, a code marketplace: https://playlikeboy.github.io/projects/scriptly
-- Daksha, a friendly assistant that remembers your life (early version): https://playlikeboy.github.io/projects/daksha
 
-## Leadership
+## Engineering deep dives (Blog)
 
-- Tech Lead, Bitotsav '26 (BIT Mesra's annual festival, about 5,000 participants)
-- Joint Secretary, ACM BIT Mesra student chapter (2026-27)
+- Cutting 426 database round-trips per transit stop down to 176 in OneBusAway Maglev: https://playlikeboy.github.io/blog/block-lookup-memoization-in-maglev
+- Stopping unbounded DNS refresh amplification in Kmesh with client-go workqueues: https://playlikeboy.github.io/blog/deduplicating-dns-workqueues-in-kmesh
+- Isolating OCI referrers across repositories sharing identical digests in ORAS: https://playlikeboy.github.io/blog/isolating-oci-referrers-in-oras-backup
+- Building SketchFlow: local-first canvas state, runtime stroke contrast, and atomic Git Tree commits: https://playlikeboy.github.io/blog/local-first-excalidraw-git-tree-sync
+- Append-only integer ledgers, IST cutoffs, and Hyperdrive Postgres in RUXs: https://playlikeboy.github.io/blog/append-only-paise-ledgers-in-ruxs
+- A nil pointer in Kmesh's CNI plugin, and the fallback that never ran: https://playlikeboy.github.io/blog/kmesh-cni-nil-crash
+- Ctrl+C in gemini-cli didn't cancel chat compression: https://playlikeboy.github.io/blog/cancelling-a-turn-in-gemini-cli
+- Designing IndexFast's MCP server for agents, not people: https://playlikeboy.github.io/blog/an-mcp-server-agents-can-use
 
-## Key Pages
-
-- Portfolio: https://playlikeboy.github.io
-- Resume: https://playlikeboy.github.io/resume
-- Software Development Engineer evidence: https://playlikeboy.github.io/roles/sde
-- Forward Deployed Engineer evidence: https://playlikeboy.github.io/roles/fde
-- DevOps / Platform Engineer evidence: https://playlikeboy.github.io/roles/devops
-- Projects: https://playlikeboy.github.io/projects
-- Blog: https://playlikeboy.github.io/blog
-
-## Skills
-
-TypeScript, JavaScript, C++, Python, Go, SQL, React, Next.js, Node.js, PostgreSQL, Redis, Docker, GitHub Actions, Cloudflare Workers, RAG, Model Context Protocol
-
-## Contact
+## Support & Contact
 
 - GitHub: https://github.com/playlikeboy
 - LinkedIn: https://linkedin.com/in/sh20raj
-- Peerlist: https://peerlist.io/sh20raj
-- Coding profiles (Codolio): https://codolio.com/profile/sh20raj
+- Razorpay (INR): https://razorpay.me/@iamsh
+- PayPal (International): https://paypal.me/sh20raj
 - Email: sh20raj@gmail.com
 
 ## Attribution

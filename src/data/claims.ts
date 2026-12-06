@@ -2,9 +2,9 @@
 // "public record" = a reviewer can verify it on GitHub/npm without trusting me.
 // "self-reported" = my own post or dashboard screenshot; the link shows it, but
 // the underlying data is mine.
-// Rendered at /proof and published as /claims.json. Last checked: 2026-12-04 (CLAIMS_CHECKED).
+// Rendered at /proof and published as /claims.json. Last checked: 2026-12-06 (CLAIMS_CHECKED).
 
-export const CLAIMS_CHECKED = "2026-12-04";
+export const CLAIMS_CHECKED = "2026-12-06";
 
 export type ClaimKind = "public record" | "self-reported";
 
@@ -18,20 +18,20 @@ export interface Claim {
 
 export const claims: Claim[] = [
   {
-    claim: "68 merged PRs in other people's open-source projects in the last 12 months",
+    claim: "73 merged PRs in other people's open-source projects in the last 12 months",
     where: "Portfolio, resume, GitHub README",
     kind: "public record",
     sources: [
       {
-        label: "Merged PRs by @playlikeboy since 2025-12-04",
-        url: "https://github.com/search?q=is%3Apr+is%3Amerged+author%3Aplaylikeboy+merged%3A%3E%3D2025-12-04+-user%3Aplaylikeboy+-user%3ASH20RAJ+-user%3Ash20raj-backup+-user%3Acampusloop-space+-user%3Aacm-bitmesra+-user%3Astack-shade+-user%3Aplaylikemen+-user%3Aplaylikeboy-archive+-user%3AcraftLayer-studio+-user%3ASopKit&type=pullrequests",
+        label: "Merged PRs by @playlikeboy since 2025-12-06",
+        url: "https://github.com/search?q=is%3Apr+is%3Amerged+author%3Aplaylikeboy+merged%3A%3E%3D2025-12-06+-user%3Aplaylikeboy+-user%3ASH20RAJ+-user%3Ash20raj-backup+-user%3Acampusloop-space+-user%3Aacm-bitmesra+-user%3Astack-shade+-user%3Aplaylikemen+-user%3Aplaylikeboy-archive+-user%3AcraftLayer-studio+-user%3ASopKit&type=pullrequests",
       },
       { label: "List on this site", url: "/#series" },
     ],
-    note: "Counted 2026-12-04. Excludes my own orgs and accounts: playlikeboy, SH20RAJ, sh20raj-backup, campusloop-space, acm-bitmesra, stack-shade, playlikemen, playlikeboy-archive, craftLayer-studio, SopKit. Work from my old @SH20RAJ account (gemini-cli, MoFA) is not in this count.",
+    note: "Counted 2026-12-06. Excludes my own orgs and accounts: playlikeboy, SH20RAJ, sh20raj-backup, campusloop-space, acm-bitmesra, stack-shade, playlikemen, playlikeboy-archive, craftLayer-studio, SopKit. Work from my old @SH20RAJ account (gemini-cli, MoFA) is not in this count.",
   },
   {
-    claim: "26 merged PRs across six OneBusAway repos",
+    claim: "30 merged PRs across six OneBusAway repos",
     where: "Portfolio, resume, GitHub README",
     kind: "public record",
     sources: [
@@ -40,7 +40,7 @@ export const claims: Claim[] = [
         url: "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Aplaylikeboy+org%3AOneBusAway",
       },
     ],
-    note: "go-gtfs 7, sidecar 6, watchdog 5, wayfinder 4, vehicle-positions 3, maglev 1 (as of 2026-12-04).",
+    note: "go-gtfs 8, sidecar 7, watchdog 6, wayfinder 4, vehicle-positions 4, maglev 1 (as of 2026-12-06).",
   },
   {
     claim: "Merged fix in google-gemini/gemini-cli (#20778)",
@@ -118,14 +118,14 @@ export const claims: Claim[] = [
     ],
   },
   {
-    claim: "CampusLoop: sign-up accepts the email domains of 1,350+ Indian colleges",
+    claim: "CampusLoop: sign-up accepts the email domains of 1,442 Indian colleges",
     where: "Resume, portfolio, GitHub README",
     kind: "self-reported",
     sources: [
       { label: "Live site", url: "https://campusloop.space" },
       { label: "Code", url: "https://github.com/playlikeboy/campusloop" },
     ],
-    note: "This counts supported college domains, not users.",
+    note: "This counts supported college domains seeded in the repository README and database, not users.",
   },
   {
     claim: "Joint Secretary, ACM BIT Mesra (2026–27)",

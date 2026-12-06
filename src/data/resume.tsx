@@ -30,7 +30,7 @@ export const DATA = {
   description:
     "Software engineer and open-source builder.",
   summary:
-    "I'm Shaswat Raj, a CS undergrad at BIT Mesra. In the last year I've had 68 patches merged in open-source projects I don't maintain, 26 of them across six OneBusAway repos: GTFS parsing, realtime vehicle feeds and alerting, mostly in Go. Preact, Editor.js, Openverse and T3 Code have merged fixes of mine too, and I have changes in review at Svelte, Jaeger, Kiwix's mwoffliner and Kmesh.\n\nI also build and run my own products end to end, from a 605-tool browser site that served 4.3M requests in 30 days to the platform that ran a 5,000-participant college festival.",
+    "I'm Shaswat Raj, a CS undergrad at BIT Mesra. In the last year I've had 73 patches merged in open-source projects I don't maintain, 30 of them across six OneBusAway repos: GTFS parsing, realtime vehicle feeds and alerting, mostly in Go. Preact, Editor.js, Openverse and T3 Code have merged fixes of mine too, and I have changes in review at Jaeger (approved), ORAS, Kmesh, Svelte and Kiwix.\n\nI also build and run my own ventures and side projects end to end, from CampusLoop (1,442 Indian colleges) and RUXs to SketchFlow, Daksha and RAJ.",
   avatarUrl: "https://gitlab.com/uploads/-/system/user/avatar/7770239/avatar.png",
   skills: [
     "Go",
@@ -143,6 +143,18 @@ export const DATA = {
         icon: "apify",
         navbar: false,
       },
+      Razorpay: {
+        name: "Support via Razorpay",
+        url: "https://razorpay.me/@iamsh",
+        icon: "globe",
+        navbar: false,
+      },
+      PayPal: {
+        name: "Support via PayPal",
+        url: "https://paypal.me/sh20raj",
+        icon: "globe",
+        navbar: false,
+      },
     },
   },
 
@@ -178,7 +190,7 @@ export const DATA = {
       end: "Present",
       location: "Remote",
       description:
-        "68 merged pull requests in others' projects in the last year, 26 of them across six OneBusAway repos (GTFS parsing, realtime feeds, alerting). Also merged in Preact, Editor.js, Openverse and T3 Code; in review at Svelte, Jaeger, Kiwix's mwoffliner and Kmesh. Maintainer of SopKit and SopPlayer.",
+        "73 merged pull requests in others' projects in the last year, 30 of them across six OneBusAway repos (GTFS parsing, realtime feeds, alerting). Also merged in Preact, Editor.js, Openverse and T3 Code; in review at Jaeger (approved), ORAS, Kmesh, Svelte and Kiwix. Maintainer of SopKit and SopPlayer.",
       href: "/#series",
       badges: ["TypeScript", "Go", "Code review"],
       logoUrl: "",
@@ -292,8 +304,8 @@ export const DATA = {
       dates: "2026 – Present",
       active: true,
       description:
-        "Student-only campus network gated by college email; sign-up accepts the email domains of 1,350+ Indian colleges. Campus feeds, marketplace, polls and time capsules.",
-      technologies: ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "Cloudflare Workers", "WebSockets", "PWA"],
+        "Verified student social network for 1,442 Indian colleges gated by college email. Five core surfaces: campus feed/confessions/polls, events, free courses & PYQs, batch chat, and streaks/Loop Points. Next.js 16, Neon Postgres, Drizzle, Upstash Redis, Cloudflare Workers (OpenNext) and three Android beta builds (Expo, Capacitor, TWA).",
+      technologies: ["Next.js", "TypeScript", "Neon Postgres", "Drizzle ORM", "Upstash Redis", "Cloudflare Workers", "Expo", "Capacitor"],
       links: [
         {
           type: "Case Study",
@@ -315,6 +327,90 @@ export const DATA = {
       video: "",
     },
     {
+      title: "RUXs",
+      href: "https://ruxs.in/",
+      dates: "2026 – Present",
+      active: true,
+      description:
+        "Operating layer for everyday household life (tiffins, 20L returnable water cans, milk and local services). Four surfaces (public site, household /app + private /c/[token] links, merchant ops portal, admin console) plus Capacitor Android wrapper, backed by integer-paise append-only ledgers, IST cutoffs, Postgres vendor-type triggers and Hyperdrive on Cloudflare Workers.",
+      technologies: ["Next.js", "TypeScript", "Drizzle ORM", "Hyperdrive Postgres", "Cloudflare Workers", "Capacitor", "Playwright"],
+      links: [
+        {
+          type: "Case Study",
+          href: "/projects/ruxs",
+          icon: "globe",
+        },
+        {
+          type: "Website",
+          href: "https://ruxs.in/",
+          icon: "globe",
+        },
+        {
+          type: "Source",
+          href: "https://github.com/playlikeboy/ruxs",
+          icon: "github",
+        },
+      ],
+      image: "",
+      video: "",
+    },
+    {
+      title: "SketchFlow",
+      href: "https://sketchflow.space/",
+      dates: "2024 – Present",
+      active: true,
+      description:
+        "Excalidraw canvas + BlockNote Markdown editor side by side. Every save writes an atomic multi-file commit via GitHub's Git Data Trees API to a repository you own, backed by 0ms user-partitioned IndexedDB drafts, live stroke contrast sync, Neon Postgres metadata, and Next.js 16 on Cloudflare Workers.",
+      technologies: ["Next.js", "React 19", "Excalidraw", "BlockNote", "IndexedDB", "GitHub Git Data API", "Neon Postgres", "Cloudflare Workers"],
+      links: [
+        {
+          type: "Case Study",
+          href: "/projects/sketchflow",
+          icon: "globe",
+        },
+        {
+          type: "Website",
+          href: "https://sketchflow.space/",
+          icon: "globe",
+        },
+        {
+          type: "Source",
+          href: "https://github.com/playlikeboy/sketchflow",
+          icon: "github",
+        },
+      ],
+      image: "",
+      video: "",
+    },
+    {
+      title: "RAJ — Calcutta 1940",
+      href: "https://raj.campusloop.space/",
+      dates: "2026",
+      active: true,
+      description:
+        "Open-world 3D crime story set in 1940 Calcutta playable directly in desktop and mobile browsers: 36 missions across 7 chapters, 15 historical districts, period vehicles, trams, boats, weather and ambient occlusion built from scratch in JavaScript, Three.js (r187) and postprocessing on Cloudflare Workers.",
+      technologies: ["JavaScript", "Three.js", "WebGL", "postprocessing", "n8ao", "esbuild", "Cloudflare Workers"],
+      links: [
+        {
+          type: "Case Study",
+          href: "/projects/raj",
+          icon: "globe",
+        },
+        {
+          type: "Website",
+          href: "https://raj.campusloop.space/",
+          icon: "globe",
+        },
+        {
+          type: "Source",
+          href: "https://github.com/playlikeboy/RAJ",
+          icon: "github",
+        },
+      ],
+      image: "",
+      video: "",
+    },
+    {
       title: "NetScopeX",
       href: "https://github.com/playlikeboy/netscopex",
       dates: "2026 – Present",
@@ -333,13 +429,13 @@ export const DATA = {
       video: "",
     },
     {
-      title: "Daksha",
-      href: "https://www.daksha.life/",
-      dates: "2025",
+      title: "Daksha (formerly Debo)",
+      href: "https://daksha.life",
+      dates: "2025 – Present",
       active: true,
       description:
-        "A friendly assistant that remembers your life (early version). Keep a journal by writing, voice or video, then ask questions about your own life and get answers with links to the entries used. Also voice calls with characters, custom people built from your own chats with an optional voice copy, connected apps that act only after you approve, reminders, your own model keys, and an Android app. Built solo end to end.",
-      technologies: ["Next.js", "TypeScript", "AI Agents", "AI SDK", "Voice Agent", "Vector Search", "Cloudflare", "Agentic Memory", "OpenAI"],
+        "Daksha (formerly Debo): a friendly assistant that remembers your life. Keep a journal by writing, voice or video, then ask questions about your own life and get answers with links to the entries used. Also voice calls via LiveKit, custom people, connected apps with approval, reminders, bring-your-own-keys, and an Android app built solo end to end.",
+      technologies: ["TypeScript", "Hono", "Expo / React Native", "LiveKit", "Neon Postgres", "Cloudflare Workers", "Vector Search"],
       links: [
         {
           type: "Case Study",
@@ -348,7 +444,7 @@ export const DATA = {
         },
         {
           type: "Website",
-          href: "https://www.daksha.life/",
+          href: "https://daksha.life",
           icon: "globe",
         },
         {
@@ -774,29 +870,6 @@ export const DATA = {
         },
       ],
       image: "https://socialify.git.ci/SH20RAJ/AudiPlay/image?description=1&font=Inter&language=1&name=1&owner=1&pattern=Solid&theme=Auto",
-      video: "",
-    },
-    {
-      title: "SketchFlow",
-      href: "https://sketchflow.netlify.app",
-      dates: "2024",
-      active: true,
-      description:
-        "A powerful collaborative whiteboard platform designed for real-time brainstorming and visual collaboration. Features customizable templates, recording capabilities, AI assistance, and integration with productivity tools.",
-      technologies: ["React", "Canvas API", "WebSockets", "Node.js", "MongoDB"],
-      links: [
-        {
-          type: "Website",
-          href: "https://sketchflow.netlify.app",
-          icon: "globe",
-        },
-        {
-          type: "Source",
-          href: "https://github.com/playlikeboy/sketchflow",
-          icon: "github",
-        },
-      ],
-      image: "https://i.ibb.co/k2qr4gtF/Screenshot-2025-05-22-at-9-40-30-AM.png",
       video: "",
     },
     {

@@ -1,0 +1,100 @@
+---
+title: "Cutting 426 database round-trips per transit stop down to 176 in OneBusAway Maglev"
+publishedAt: "2026-12-05"
+summary: "Why a single arrivals-for-location request amplified identical GTFS block lookups into 426 queries, and the slice-key canonicalization, sibling cache population, and defensive cloning invariants in PR #2237."
+---
+
+An arrivals endpoint is mostly read-only join work over static schedule tables: routes, trips, stop times, shapes, frequencies, and blocks. In [OneBusAway Maglev](https://github.com/OneBusAway/maglev), [PR #2237](https://github.com/OneBusAway/maglev/pull/2237) (merged on 28 November 2026, fixing [#2163](https://github.com/OneBusAway/maglev/issues/2163)) dropped the SQLite query count of `TestArrivalsQueryBudget/for_location` from **426 queries to 176**.
+
+The interesting part isn't adding a map lookup. It's the four correctness invariants that separate a real request-scoped cache from a subtle concurrency or stale-data bug.
+
+## Where the 426 queries came from
+
+When Maglev handles `arrivals-and-departures-for-location`, it resolves a window of candidate arrivals across multiple stops and routes, then calls `BuildTripStatus` once for every retained arrival row. Because consecutive buses on the same transit block share trips, service IDs, and shift schedules, two uncached paths amplified monotonically with the number of retained rows:
+
+1. **`RestAPI.blockTripSequence` (`internal/restapi/trips_helper.go`):** It called `Queries.GetBlockTripSequence` directly instead of `Queries.Memo(ctx)`. Every arrival sharing a trip and active service set repeated the exact same SQLite sequence query — `255` calls collapsing to `31` once memoized.
+2. **`blockShiftTripIDsSortedByStartTime` (`internal/restapi/trip_updates_helper.go`):** It cached the sorted slice in `snapshotCache.blockShiftTripIDs`, but only under the requested `targetTripID`. When arrival row B belonged to another trip in the exact same block shift as arrival row A, `loadBlockShiftTripIDs` missed the cache, queried `GetTripTimeBoundsByIDs`, sorted again, and wrote under B — `31` calls collapsing to `5`.
+
+## Invariant 1: canonicalize set keys (`[]string` is not a set)
+
+`GetBlockTripSequence` takes three parameters: `TripID`, `BlockID`, and `ServiceIds []string`. A Go slice cannot be a map key directly, and joining `ServiceIds` naively fails on equivalent service selections passed in different orders or with duplicates:
+
+```
+["weekday", "express"]  vs.  ["express", "weekday", "express"]
+```
+
+Both represent the exact same active service set on a schedule date. Without canonicalization, a request-scoped memo either misses half the time or stores duplicate entries. In `gtfsdb/read_memo.go`, `makeBlockTripSequenceKey` builds a canonical value key before looking up `m.blockTripSequence`:
+
+```go
+type blockTripSequenceKey struct {
+	tripID     string
+	blockID    sql.NullString
+	serviceIDs string
+}
+
+func makeBlockTripSequenceKey(arg GetBlockTripSequenceParams) blockTripSequenceKey {
+	if len(arg.ServiceIds) <= 1 {
+		return blockTripSequenceKey{
+			tripID:     arg.TripID,
+			blockID:    arg.BlockID,
+			serviceIDs: strings.Join(arg.ServiceIds, "\x00"),
+		}
+	}
+	sorted := slices.Clone(arg.ServiceIds)
+	slices.Sort(sorted)
+	sorted = slices.Compact(sorted)
+	return blockTripSequenceKey{
+		tripID:     arg.TripID,
+		blockID:    arg.BlockID,
+		serviceIDs: strings.Join(sorted, "\x00"),
+	}
+}
+```
+
+Two details matter here:
+- **`slices.Clone` before `slices.Sort`:** `GetBlockTripSequenceParams` passes `ServiceIds` by slice header. Sorting in place would mutate the caller's slice across loop iterations.
+- **NUL byte delimiter (`\x00`):** Joining with `,` creates collisions if a GTFS `service_id` itself contains a comma (`"wk,am"` + `"pm"` vs `"wk"` + `"am,pm"`). `\x00` isn't valid in GTFS text fields and keeps the composite key injective.
+
+## Invariant 2: never cache transient failures (`sql.ErrNoRows` or DB errors)
+
+Caching `(value, true)` vs omitting errors is mandatory in `MemoReader`. In `TestReadMemo_GetBlockTripSequenceServiceIDSet`, querying `"no-such-trip"` twice must hit SQLite twice (`sql.ErrNoRows` both times) while querying a valid trip twice with reordered/duplicated `serviceIDs` hits SQLite once.
+
+The same boundary applies in `snapshotCache` for block shifts. `loadBlockShiftTripIDs` now returns `(tripIDs []string, resolved bool)`:
+
+- If `GetTripTimeBoundsByIDs` fails and falls back to `blockTripIDsSortedByStartTime`, `resolved` is `false`.
+- If any trip ID in `rawTripIDs` is missing cached `min_arrival_time` / `max_departure_time` bounds, it falls back and returns `resolved = false`.
+- Only when the shift bounds resolution completes cleanly does `blockShiftTripIDsSortedByStartTime` fan the cached slice out across every sibling trip ID in the shift:
+
+```go
+if resolved {
+	for _, id := range tripIDs {
+		cache.blockShiftTripIDs[blockShiftKey{tripID: id, serviceDateUnix: serviceDateUnix}] = tripIDs
+	}
+}
+```
+
+Wait — why still store `cache.blockShiftTripIDs[key] = tripIDs` for the requested `targetTripID` on fallback, while refusing to fan out to siblings? Because `blockShiftTripIDsSortedByStartTime` previously always memoized `targetTripID`'s own fallback within that single request context, whereas broadcasting a degraded fallback slice to unrelated sibling trips could hide per-trip fallback semantics if siblings differ in bounds completeness.
+
+## Invariant 3: clone cached slices and clip spare capacity
+
+Sharing a slice across cache entries introduces aliasing bugs the moment any caller writes `tripIDs[0] = ...` or `append(slice, x)`.
+
+In `gtfsdb/read_memo.go`, slice getters pass results through `clipped`, which enforces `len == cap` (`slices.Clip`) so a caller calling `append` allocates a fresh backing array instead of overwriting adjacent slots in another caller's slice header. For `blockShiftTripIDsSortedByStartTime`, where callers iterate or mutate indices, the cache stores an owned slice and returns `slices.Clone(tripIDs)` on every read.
+
+We locked that invariant directly into `TestBlockShiftTripIDs_SharedWithShiftSiblings`: populate the cache via `tripID`, overwrite `first[0] = "mutated"`, zero out a SQL query counter, query `laterTripID` (a sibling in the same shift), and assert **0 SQL queries** and an uncorrupted `[tripID, laterTripID]` slice.
+
+## Invariant 4: tighten the query budget in CI so N+1s cannot silently return
+
+Before this patch, `internal/restapi/arrivals_memo_test.go` set the budget for `arrivals-and-departures-for-location` at `645` queries while `main` was actually executing `426`. Because the assertion had over 200 queries of slack, an un-memoized helper could sneak back in without failing CI.
+
+The final commit tightens `maxQueries` from `645` to `180` against the observed `176`, alongside `assertMemoMatchesFresh` equivalence checks proving memoized responses return identical values to uncached database reads across all 14 Go packages.
+
+## Summary of the numbers
+
+| Path | Before (PR #2237 base) | After | Mechanism |
+|---|---|---|---|
+| `GetBlockTripSequence` | 255 calls | 31 calls | `Memo(ctx)` + canonicalized service set key |
+| `blockShiftTripIDsSortedByStartTime` | 31 calls | 5 calls | Clean shift fan-out to sibling trip keys |
+| `TestArrivalsQueryBudget/for_location` | 426 SQL queries | 176 SQL queries | Request-scoped dedupe + budget locked at 180 |
+
+Every transit stop query cache fails in one of two ways: keying too loosely (returning wrong trips) or keying too strictly (missing identical work). Canonicalizing the mathematical structure of the parameters — treating `ServiceIds` as a set and sibling shift trips as an equivalence class — removes the waste while preserving bit-for-bit output equivalence with uncached reads.

@@ -60,6 +60,8 @@ export function CommandPalette() {
       { id: "blog", label: "Blog", hint: "writing", run: go("/blog") },
       { id: "github", label: "GitHub", hint: "github.com/playlikeboy", run: go("https://github.com/playlikeboy") },
       { id: "linkedin", label: "LinkedIn", hint: "linkedin.com/in/sh20raj", run: go("https://www.linkedin.com/in/sh20raj/") },
+      { id: "razorpay", label: "Support via Razorpay", hint: "razorpay.me/@iamsh", run: go("https://razorpay.me/@iamsh") },
+      { id: "paypal", label: "Support via PayPal", hint: "paypal.me/sh20raj", run: go("https://paypal.me/sh20raj") },
       {
         id: "copy-email",
         label: "Copy email address",

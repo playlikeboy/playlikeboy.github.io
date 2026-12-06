@@ -1,0 +1,71 @@
+---
+title: "Isolating OCI referrers across repositories sharing identical digests in ORAS"
+publishedAt: "2026-12-06"
+summary: "Why content-addressable OCI Image Layouts conflate signatures and SBOMs across repositories during multi-repo backup and restore, graph filtering with dropIndexChildren, and the layout trade-off surfaced in ORAS #2484."
+---
+
+Container registries store manifests by content digest (`sha256:...`). If `localhost:5000/app-a:v1` and `localhost:5000/app-b:v1` point to the exact same base manifest digest, signing only `app-a:v1` attaches an OCI referrer manifest (via `subject` digest) inside repository `app-a`, while `app-b` has zero referrers.
+
+When backing both repositories into a single local OCI Image Layout with `oras backup --include-referrers` and restoring them with `oras restore`, that boundary vanished: signatures attached only in `app-a` leaked into `app-b` on restore. I fixed the isolation bug in [ORAS PR #2484](https://github.com/oras-project/oras/pull/2484) (for [#2478](https://github.com/oras-project/oras/issues/2478)), which is **currently in review**.
+
+## Why content-addressability broke repository isolation
+
+An OCI Image Layout directory stores every blob under `blobs/sha256/<hex>` and maps tag references inside a single `index.json`. Unlike a remote OCI Distribution registry — where the `/v2/<repo>/referrers/<digest>` endpoint is scoped per repository — an `oci.Store` looks up referrers strictly by walking `subject.digest` across everything stored in the shared layout.
+
+Two things went wrong in `cmd/oras/root/backup.go` and `restore.go`:
+
+1. **`backupTagWithReferrers` counted against `dst` instead of `src`:** After `recursiveCopy` copied both `app-a:v1` and `app-b:v1` into the shared layout `dst`, backup ran `countReferrers(ctx, dst, ...)`. Because `dst` held all repositories together, querying `dst` reported referrers belonging to `app-a` when counting `app-b`.
+2. **`restore` queried the shared layout without repository scoping:** Restore pushed every referrer in `dst` whose `subject` matched the base digest into *every* target repository holding that manifest, propagating attestations or signatures into repositories that never had them.
+
+## Preserving referrer ancestry and excluding index children
+
+In `cmd/oras/root/backup.go`, the fix first resolves each tag's direct and recursive referrers directly against its **source repository** (`src`), *before* consulting the shared backup store (`dst`), and writes the referrer list onto the layout.
+
+One non-obvious graph hazard hides inside `findReferrers`: on registries that lack native OCI Referrers API support (`Referrers` endpoint returning `404`), ORAS falls back to the OCI referrers tag schema (`sha256-<hex>`). When the backed-up artifact is a multi-arch OCI image index or Docker manifest list, naive predecessor discovery can report the index's own child platform manifests alongside external referrers. Preserving the `#2148` guarantee required wrapping `extCopyGraphOpts.FindPredecessors` cleanly with `dropIndexChildren`:
+
+```go
+func dropIndexChildren(
+	findPredecessors func(context.Context, content.ReadOnlyGraphStorage, ocispec.Descriptor) ([]ocispec.Descriptor, error),
+	index ocispec.Descriptor,
+	children []ocispec.Descriptor,
+) func(context.Context, content.ReadOnlyGraphStorage, ocispec.Descriptor) ([]ocispec.Descriptor, error) {
+	if findPredecessors == nil {
+		findPredecessors = func(ctx context.Context, src content.ReadOnlyGraphStorage, desc ocispec.Descriptor) ([]ocispec.Descriptor, error) {
+			return registry.Referrers(ctx, src, desc, "")
+		}
+	}
+	return func(ctx context.Context, src content.ReadOnlyGraphStorage, desc ocispec.Descriptor) ([]ocispec.Descriptor, error) {
+		descs, err := findPredecessors(ctx, src, desc)
+		if err != nil || !content.Equal(desc, index) {
+			return descs, err
+		}
+		return slices.DeleteFunc(slices.Clone(descs), func(predecessor ocispec.Descriptor) bool {
+			return slices.ContainsFunc(children, func(child ocispec.Descriptor) bool {
+				return content.Equal(child, predecessor)
+			})
+		}), nil
+	}
+}
+```
+
+Notice the defensive guard `if err != nil || !content.Equal(desc, index)` — the wrapper only strips `index.Manifests` when traversing `index` itself, leaving child-manifest referrers (e.g., an SBOM attached to the `linux/amd64` sub-manifest rather than the outer index) completely intact, while cloning `descs` before mutating it in place.
+
+## The review trade-off: `index.json` annotations vs. referrers tag schema
+
+My initial implementation in PR #2484 recorded the canonical sorted list of referrer digests on each tag's `index.json` descriptor via a custom annotation (`org.oras.backup.referrers`), with an empty string encoding "explicitly zero referrers" so `restore` could distinguish a clean tag from an unannotated legacy backup.
+
+Maintainer **TerryHowe** reviewed the PR (`CHANGES_REQUESTED`), validated that the restore filtering works, and raised a sharp storage-engineering critique before format compatibility locks in:
+
+1. **Linear bloat inside `index.json`:** `oras-go` loads and rewrites the entirety of `index.json` into memory on every `dst.Tag()` call. Storing `N` 71-character digest strings inline in annotations adds ~72 bytes per referrer *per shared tag*, degrading backup writes quadratically when artifacts accumulate hundreds of attestations or SBOMs.
+2. **Flattening nested graphs:** A flat comma-separated list on the root tag collapses recursive referrer trees (a signature attached *to* an SBOM attached to an image) instead of preserving per-subject direct edges.
+3. **Standard distribution interoperability:** OCI Distribution Spec v1.1 already specifies the referrers tag schema (`<repo>:<alg>-<hex>` pointing to an `image.index.v1` blob of direct referrer descriptors). Storing each `(repo, subject)` edge list as its own content-addressed index blob under `localhost:5000/app-a:sha256-5cf1b480...` moves O(referrers) bytes out of `index.json` and lets external OCI tooling inspect the layout natively.
+
+```text
+index.json entries (tagged referrers schema)
+  localhost:5000/a:v1                 -> sha256:5cf1b480...  (manifest)
+  localhost:5000/b:v1                 -> sha256:5cf1b480...  (identical manifest)
+  localhost:5000/a:sha256-5cf1b480... -> index [sig, sbom]  (only in repo a)
+  (repo b has no sha256-5cf1b480... entry -> zero referrers)
+```
+
+Because `oras backup` / `oras restore` are still experimental, the right call from review is switching from custom annotations to the standard referrers tag schema in the OCI layout (with a clear warning if legacy unannotated backups lack per-repo lists). Seeing your own working patch critiqued on `index.json` serialization amplification is the fastest way to internalize how registry storage specs compose.
