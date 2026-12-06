@@ -1,7 +1,7 @@
 // Bugs I found in other people's projects: reproduced, filed upstream, and
 // (where possible) fixed. Every entry links to a public issue, PR or commit.
 // Only describe what the issue and PR themselves say; no extra claims.
-// Last checked: 2026-12-06.
+// Last checked: 2026-12-07.
 
 export type BugStatus = "fixed (merged)" | "fix in review" | "fix ready" | "reported";
 
@@ -19,6 +19,54 @@ export interface Bug {
 }
 
 export const bugs: Bug[] = [
+  {
+    project: "oras-project/oras-go",
+    language: "Go",
+    title: "config: registries.conf mirror locations are not applied to the matched prefix",
+    symptom: "NewRegistryProperties copied mirror locations unchanged while buildMirrorRepositories paired them with the rewritten primary repo, sending mirror pulls to /<mirror-ns>/v2/<primary-ns>/... and causing 404 fallbacks.",
+    fix: "Compute each mirror reference by replacing the matched pre-rewrite prefix with the mirror location and pass Mirror.Repository through.",
+    issueUrl: "https://github.com/oras-project/oras-go/issues/1860",
+    fixUrl: "https://github.com/oras-project/oras-go/pull/1861",
+    fixLabel: "PR #1861",
+    status: "fix in review",
+    date: "2026-12-07",
+  },
+  {
+    project: "openzim/warc2zim",
+    language: "Python",
+    title: "Charset names containing lowercase x, y or z are not detected",
+    symptom: "ENCODING_RE matched [a-wA-Z...], truncating or ignoring charsets like mac-cyrillic, hz-gb-2312 and x-sjis and failing decoding or alias matching.",
+    fix: "Widen the character class to [a-zA-Z...] and cover HTTP headers and HTML meta declarations in tests.",
+    issueUrl: "https://github.com/openzim/warc2zim/issues/519",
+    fixUrl: "https://github.com/openzim/warc2zim/pull/520",
+    fixLabel: "PR #520",
+    status: "fix in review",
+    date: "2026-12-07",
+  },
+  {
+    project: "openzim/ifixit",
+    language: "Python",
+    title: "User redirects and --user titles lost because user ids mix int and str",
+    symptom: "API responses use integer userid values while HTML links and --user flags pass strings, causing user_id_to_titles and expected_items_keys lookups to miss.",
+    fix: "Normalize userid to str in _add_user_to_scrape and get_user_link_from_obj.",
+    issueUrl: "https://github.com/openzim/ifixit/issues/170",
+    fixUrl: "https://github.com/openzim/ifixit/pull/171",
+    fixLabel: "PR #171",
+    status: "fix in review",
+    date: "2026-12-07",
+  },
+  {
+    project: "openzim/youtube",
+    language: "Python",
+    title: "--dateafter/--datebefore filter on playlist add date instead of video publication date",
+    symptom: "skip_outofrange_videos checked snippet.publishedAt instead of contentDetails.videoPublishedAt, keeping old videos added recently and dropping in-range videos added later.",
+    fix: "Filter on contentDetails.videoPublishedAt with fallback to snippet.publishedAt when absent.",
+    issueUrl: "https://github.com/openzim/youtube/issues/492",
+    fixUrl: "https://github.com/openzim/youtube/pull/493",
+    fixLabel: "PR #493",
+    status: "fix in review",
+    date: "2026-12-07",
+  },
   {
     project: "oras-project/oras",
     language: "Go",

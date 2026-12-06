@@ -14,9 +14,9 @@
 // Refresh with:
 //   gh search prs --author playlikeboy --merged
 //   gh search prs --author playlikeboy --state open
-// Last refreshed: 2026-12-06 (keep CONTRIBUTIONS_REFRESHED below in sync).
+// Last refreshed: 2026-12-07 (keep CONTRIBUTIONS_REFRESHED below in sync).
 
-export const CONTRIBUTIONS_REFRESHED = "2026-12-06";
+export const CONTRIBUTIONS_REFRESHED = "2026-12-07";
 
 export interface Contribution {
   repo: string;
@@ -600,6 +600,41 @@ export const communityContributions: Contribution[] = [
 ];
 
 export const openContributions: Contribution[] = [
+  {
+    repo: "OneBusAway/go-gtfs",
+    number: 94,
+    title: "Treat whitespace-only flex window and time cells as empty",
+    url: "https://github.com/OneBusAway/go-gtfs/pull/94",
+    date: "2026-12-07",
+  },
+  {
+    repo: "oras-project/oras-go",
+    number: 1861,
+    title: "fix(config): apply registries.conf mirror locations to the matched prefix",
+    url: "https://github.com/oras-project/oras-go/pull/1861",
+    date: "2026-12-07",
+  },
+  {
+    repo: "openzim/warc2zim",
+    number: 520,
+    title: "Accept lowercase x, y and z in detected charset names",
+    url: "https://github.com/openzim/warc2zim/pull/520",
+    date: "2026-12-07",
+  },
+  {
+    repo: "openzim/ifixit",
+    number: 171,
+    title: "Use string user ids everywhere in the user scraper",
+    url: "https://github.com/openzim/ifixit/pull/171",
+    date: "2026-12-07",
+  },
+  {
+    repo: "openzim/youtube",
+    number: 493,
+    title: "Filter date range on video publication date, not playlist add date",
+    url: "https://github.com/openzim/youtube/pull/493",
+    date: "2026-12-07",
+  },
   {
     repo: "oras-project/oras",
     number: 2484,
