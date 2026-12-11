@@ -266,14 +266,6 @@ export const Icons = {
       />
     </svg>
   ),
-  codeforces: (props: IconProps) => (
-    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
-      <path
-        fill="currentColor"
-        d="M4.5 7.5a1.5 1.5 0 0 0 0 3h3a1.5 1.5 0 0 0 0-3h-3zm9-6a1.5 1.5 0 0 0 0 3h6a1.5 1.5 0 0 0 0-3h-6zm0 12a1.5 1.5 0 0 0 0 3h6a1.5 1.5 0 0 0 0-3h-6zm-9-6a1.5 1.5 0 0 0 0 3h3a1.5 1.5 0 0 0 0-3h-3zm9-6a1.5 1.5 0 0 0 0 3h6a1.5 1.5 0 0 0 0-3h-6zm0 12a1.5 1.5 0 0 0 0 3h6a1.5 1.5 0 0 0 0-3h-6z"
-      />
-    </svg>
-  ),
   npm: (props: IconProps) => (
     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
       <path

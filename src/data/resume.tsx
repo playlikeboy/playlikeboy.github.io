@@ -113,12 +113,6 @@ export const DATA = {
         icon: "globe",
         navbar: false,
       },
-      Codeforces: {
-        name: "Codeforces",
-        url: "https://codeforces.com/profile/playlikeboy",
-        icon: "codeforces",
-        navbar: false,
-      },
       NPM: {
         name: "NPM",
         url: "https://www.npmjs.com/~sh20raj",
