@@ -653,42 +653,6 @@ export const DATA = {
       video: "",
     },
     {
-      title: "Solus",
-      href: "https://solus.shraj.workers.dev",
-      dates: "2025 – Present",
-      active: true,
-      description:
-        "A privacy-first personal social network with no followers, no likes, and no algorithmic feed. Built on Hono, Cloudflare Workers, Neon, Drizzle, and R2 for a clean, end-to-end encrypted, single-user experience.",
-      technologies: ["Hono", "Cloudflare Workers", "Neon", "Drizzle", "R2", "TypeScript"],
-      links: [
-        {
-          type: "Source",
-          href: "https://gitlab.com/SH20RAJ/solus",
-          icon: "gitlab",
-        },
-      ],
-      image: "https://solus.shraj.workers.dev/og-image.png",
-      video: "",
-    },
-    {
-      title: "CodeVisualizer",
-      href: "https://gitlab.com/SH20RAJ/codevisualiser",
-      dates: "2025",
-      active: true,
-      description:
-        "An open-source tool that turns LeetCode-style problems into animated, step-by-step visualizations. Built with a three-file contributor pattern so others can add new problems without touching the core engine.",
-      technologies: ["Next.js", "TypeScript", "Data Structures", "Open Source"],
-      links: [
-        {
-          type: "Source",
-          href: "https://gitlab.com/SH20RAJ/codevisualiser",
-          icon: "gitlab",
-        },
-      ],
-      image: "",
-      video: "",
-    },
-    {
       title: "Dhwani — college Music Society",
       href: "https://dhwanibitmesra.in",
       dates: "2026",

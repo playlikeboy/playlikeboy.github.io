@@ -123,7 +123,7 @@ const P = {
   kishan: { name: "Kishan AI", role: "Python, computer vision, Telegram Bot API", link: "github.com/playlikeboy/KishanAI", points: ["Farmers send a crop photo on Telegram and get a diagnosis, weather and market prices. National Top 500 shortlist, AICTE Productization Fellowship 2025."] },
   dhwani: { name: "Dhwani", role: "Next.js, TypeScript", link: "dhwanibitmesra.in", points: ["Website for the college music society: took requirements from a non-technical team and delivered design and build before a fixed event date."] },
   cicd: { name: "playlikeboy.github.io", role: "GitHub Actions, GitLab CI, GitHub Pages", link: "playlikeboy.github.io/status", points: ["Every push builds, deploys with scoped permissions and mirrors to GitLab. Scheduled checks on my live products publish their history."] },
-  edge: { name: "MCP Pure and Solus", role: "Hono, PostgreSQL, Drizzle, R2", link: "mcppure.shraj.workers.dev", points: ["Two services I deploy and operate on Cloudflare Workers: a registry of MCP servers and a private single-user social network."] },
+  edge: { name: "MCP Pure", role: "TypeScript, Hono, Bun", link: "mcppure.shraj.workers.dev", points: ["Open-source registry of MCP servers that I deploy and operate on Cloudflare Workers."] },
 } satisfies Record<string, Entry>;
 
 /* ---------- one spec per role ---------- */
