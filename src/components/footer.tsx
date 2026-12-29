@@ -42,25 +42,25 @@ const GROUPS: { title: string; links: [string, string][] }[] = [
 
 export default function Footer() {
   return (
-    <footer className="sign-yellow mt-24 print:hidden">
-      <div className="shell grid gap-12 pb-12 pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
-        <div>
-          <p className="max-w-[16ch] text-[length:var(--step-3)] font-extrabold leading-[1.05] tracking-tight">Hiring? Write to me.</p>
+    <footer className="sign-yellow sheet mt-28 print:hidden">
+      <div className="shell pb-12 pt-16 sm:pt-24">
+        <p className="pave text-[length:var(--pave-3)] !leading-[1.12]">Hiring?<br />Write to me</p>
+        <div className="mt-10 flex flex-wrap items-end justify-between gap-x-16 gap-y-8 border-t-4 border-ink pt-8">
           <a
             href="mailto:sh20raj@gmail.com"
-            className="mt-6 inline-block text-[length:var(--step-1)] font-bold underline decoration-2 underline-offset-[6px] hover:decoration-4 sm:text-3xl"
+            className="text-[length:clamp(1.6rem,1rem+3vw,3.5rem)] font-extrabold leading-none tracking-tight underline decoration-[3px] underline-offset-[0.22em] hover:decoration-[6px]"
           >
             sh20raj@gmail.com
           </a>
-          <p className="mt-6 max-w-[46ch]">
+          <p className="max-w-[44ch] text-lg leading-snug">
             Open to SDE, forward-deployed and DevOps internships and new-grad roles. B.Tech CSE at BIT Mesra, graduating May 2028. Based in Ranchi,
             India.
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-16 grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4">
           {GROUPS.map((g) => (
             <nav key={g.title} aria-label={g.title}>
-              <p className="font-extrabold">{g.title}</p>
+              <p className="text-lg font-extrabold">{g.title}</p>
               <ul className="mt-2">
                 {g.links.map(([label, href]) => (
                   <li key={href}>

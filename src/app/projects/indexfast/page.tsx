@@ -1,81 +1,47 @@
 import type { Metadata } from "next";
-import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { shots } from "@/data/shots";
-import { State } from "@/components/sign";
+import { CaseStudy, Part, caseStudyMetadata } from "../case-study";
 
 export const metadata: Metadata = caseStudyMetadata(
   "indexfast",
-  "IndexFast: agent-native indexing",
-  "IndexFast finds pages search engines have not picked up and submits them through official channels (IndexNow, Bing, Search Console), driven by an MCP server, REST API and CLI. Built and run solo.",
+  "IndexFast: you ship pages, it gets them found",
+  "IndexFast finds pages that search engines haven't, and submits them through official channels. People use the dashboard, AI agents use its MCP server, API and command line.",
 );
 
 export default function IndexFastCaseStudy() {
   return (
     <CaseStudy
-      shot={shots.indexfast}
-      title="IndexFast: indexing work an AI agent can run end to end"
+      id="indexfast"
+      lede={<p>New pages can wait weeks for a search engine to notice them. IndexFast watches your sitemap, finds the ones that are missing and submits them the way each engine asks. Set it up once, and an AI agent can run the rest.</p>}
       fields={[
-        ["Date", "2025 – present"],
-        ["Status", <span key="s"><State state="live" /> indexfast.co</span>],
-        ["Stack", "Next.js 16, Cloudflare Workers (OpenNext), Neon Postgres, Drizzle, MCP"],
-        ["Role", "Founder; sole engineer"],
+        ["Since", "2025"],
+        ["Where it is", "Live at indexfast.co"],
+        ["My part", "Founder and only engineer"],
+        ["Built with", "Next.js, PostgreSQL, Cloudflare Workers, MCP"],
       ]}
-      lede={
-        <p>
-          New pages on fast-moving sites often sit undiscovered for weeks. IndexFast watches a site&apos;s sitemaps, finds
-          the URLs search engines haven&apos;t picked up, and pushes them through the channels the engines officially
-          accept. A person sets it up once; after that an agent in Claude Code or Cursor can run it.
-        </p>
-      }
-      links={[
-        ["Live", "https://indexfast.co"],
-        ["Code", "https://github.com/playlikeboy/indexfast", "playlikeboy/indexfast"],
-        ["CLI", "https://www.npmjs.com/package/indexfast", "npm: indexfast"],
-      ]}
+      links={[["On npm", "https://www.npmjs.com/package/indexfast"], ["Designing it for agents", "/blog/an-mcp-server-agents-can-use"]]}
     >
-      <h2>The problem</h2>
-      <p>
-        Programmatic-SEO sites, directories and AI-built apps publish pages faster than crawlers visit them. Most
-        &quot;instant indexing&quot; tools paper over this with grey-hat tricks. I wanted the honest version: send each URL
-        to every engine that accepts submissions, and keep a record of what each engine answered.
-      </p>
-
-      <h2>What I built</h2>
-      <ul>
-        <li>
-          Ownership by key file: adding a domain generates an IndexNow key, and the site hosting <code>/&lt;key&gt;.txt</code>{" "}
-          is the proof. Nothing is submitted for an unverified site.
-        </li>
-        <li>
-          A Cloudflare Worker cron that syncs sitemaps and drains a submission queue, with retries that respect each
-          engine&apos;s throttling.
-        </li>
-        <li>
-          Four ways in, one core: a dashboard, a REST API with scoped <code>idxf_</code> keys, a CLI published to npm, and
-          an authenticated MCP server (Streamable HTTP). The MCP layer only translates calls; business logic lives in one
-          operations module.
-        </li>
-        <li>Prepaid plans on Razorpay, and free public SEO tools that need no sign-up.</li>
-      </ul>
-
-      <h2>Decisions</h2>
-      <ul>
-        <li>
-          Google&apos;s Indexing API is used only for the page types Google allows (job postings and livestreams). The
-          product never promises Google indexing.
-        </li>
-        <li>
-          The MCP server negotiates protocol versions from 2024-11-05 to 2025-11-25 and returns tool failures as{" "}
-          <code>isError</code> results instead of transport errors, so an agent can read the failure and react.
-        </li>
-        <li>Workers have 128 MB and short CPU budgets, so sitemap parsing and submission run in small batches.</li>
-      </ul>
-
-      <h2>What I took from it</h2>
-      <p>
-        Building for agents first changes the API. Every response has to explain the next step in plain words, because the
-        caller is a model reading it, not a person looking at a screen.
-      </p>
+      <Part title="Why it exists">
+        <p>Directories, stores and AI-built apps publish pages faster than crawlers visit them. Most “instant indexing” tools answer that with tricks.</p>
+        <p>I wanted the honest version: send each page to every engine that accepts submissions, and keep a record of what each one said.</p>
+      </Part>
+      <Part title="What I built">
+        <ul>
+          <li><strong>Proof of ownership.</strong> Adding a site creates a key, and the site has to host it. Nothing is submitted for a site you can&apos;t prove is yours.</li>
+          <li><strong>A queue that doesn&apos;t forget.</strong> A scheduled job reads the sitemaps and works through the submissions. When an engine says slow down, it does.</li>
+          <li><strong>Four ways in, one core.</strong> A dashboard, an API, a command line on npm and an MCP server for agents. All four call the same code.</li>
+          <li><strong>Prepaid plans,</strong> and free SEO tools that need no account.</li>
+        </ul>
+      </Part>
+      <Part title="Decisions I&apos;d defend">
+        <ul>
+          <li>Google&apos;s Indexing API is used only for the pages Google allows: job postings and livestreams. IndexFast never promises that Google will index you.</li>
+          <li>When a tool fails, the agent gets the failure as a readable result, not a broken connection. It can then do something about it.</li>
+          <li>The servers have 128 MB of memory and little time, so sitemaps are read in small batches.</li>
+        </ul>
+      </Part>
+      <Part title="What it taught me">
+        <p>Building for agents changes an API. Every answer has to explain the next step in plain words, because the caller is a model reading it, not a person looking at a screen.</p>
+      </Part>
     </CaseStudy>
   );
 }

@@ -5,9 +5,10 @@
 import fs from "node:fs";
 import path from "node:path";
 
+// `was` is an earlier address that redirects to this one; its checks carry over.
 export const SITES = [
   { name: "Portfolio", url: "https://playlikeboy.github.io/" },
-  { name: "SopKit", url: "https://sopkit.github.io/" },
+  { name: "SopKit", url: "https://sopkit.space/", was: "https://sopkit.github.io/" },
   { name: "CampusLoop", url: "https://campusloop.space/" },
   { name: "IndexFast", url: "https://indexfast.co/" },
   { name: "Daksha", url: "https://www.daksha.life/" },
@@ -42,7 +43,8 @@ const at = new Date().toISOString();
 const results = await Promise.all(SITES.map(async (site) => ({ site, result: await check(site) })));
 const summary = { updated: at, sites: [] };
 for (const { site, result } of results) {
-  const runs = [...(history[site.url]?.runs || []), { at, ...result }].slice(-KEEP);
+  const runs = [...((history[site.url] ?? history[site.was])?.runs || []), { at, ...result }].slice(-KEEP);
+  delete history[site.was];
   history[site.url] = { name: site.name, runs };
   const up = runs.filter((r) => r.ok).length;
   summary.sites.push({

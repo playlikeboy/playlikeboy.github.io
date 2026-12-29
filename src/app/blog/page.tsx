@@ -3,13 +3,13 @@ import { PostIndex } from "@/components/post-index";
 import { Ext, Page, PageHead } from "@/components/sign";
 
 export const metadata = {
-  title: "Blog — Shaswat Raj",
+  title: "Writing | Shaswat Raj",
   description: "Write-ups of bugs I fixed in other people's code, notes on the products I run, and guides going back to 2023.",
   alternates: {
     canonical: "https://playlikeboy.github.io/blog",
   },
   openGraph: {
-    title: "Blog — Shaswat Raj",
+    title: "Writing | Shaswat Raj",
     description: "Write-ups of bugs I fixed in other people's code, notes on the products I run, and guides going back to 2023.",
     url: "https://playlikeboy.github.io/blog",
     siteName: "Shaswat Raj",
@@ -19,7 +19,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Blog — Shaswat Raj",
+    title: "Writing | Shaswat Raj",
     description: "Write-ups of bugs I fixed in other people's code, notes on the products I run, and guides going back to 2023.",
     creator: "@SH20RAJ",
     images: ["/og.png"],

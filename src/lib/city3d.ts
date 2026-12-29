@@ -4,6 +4,7 @@ import {
   SpriteMaterial, Vector3, WebGLRenderer,
 } from "three";
 import type { CityBuilding, CityWindow } from "@/lib/city";
+import { makeFinish } from "@/lib/finish";
 import { addReflections, addSky, disposeScene, HORIZON, makeBike, models, paint, seeded, softSpot } from "@/lib/scene-kit";
 
 // A street at night, seen from across the road. Every building is a project
@@ -20,7 +21,7 @@ const LAMPS = ["#ffd27a", "#ffc24f", "#ffe2a6", "#ffcf6b", "#ffdc94"];
 export interface CityWindowAt { building: string; window: CityWindow; x: number; y: number }
 
 export async function createCity(el: HTMLCanvasElement, plan: CityBuilding[]) {
-  const renderer = new WebGLRenderer({ canvas: el, antialias: true, powerPreference: "high-performance" });
+  const renderer = new WebGLRenderer({ canvas: el, powerPreference: "high-performance" });
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.2;
   const scene = new Scene();
@@ -217,6 +218,8 @@ export async function createCity(el: HTMLCanvasElement, plan: CityBuilding[]) {
     panes.instanceColor!.needsUpdate = panes.instanceMatrix.needsUpdate = frames.instanceMatrix.needsUpdate = halos.instanceMatrix.needsUpdate = true;
   };
 
+  const finish = makeFinish(renderer, scene, camera, 0.5, 0.72);
+
   return {
     count: all.length,
     /** The buildings from left to right, and the one with the most lights. */
@@ -229,8 +232,7 @@ export async function createCity(el: HTMLCanvasElement, plan: CityBuilding[]) {
     lightUp(n: number) { order.forEach((i, k) => { if (all[i].lit !== k < n) light(i, k < n, i === hot ? 1 : 0); }); },
     resize(w: number, h: number) {
       Object.assign(size, { w, h });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-      renderer.setSize(w, h, false);
+      finish.resize(w, h);
     },
     /** Metres of street across the view: enough that the tallest roof fits too. */
     across: () => Math.max(Math.min(44, Math.max(17, size.w / 33)), (27.5 * size.w) / size.h),
@@ -258,7 +260,7 @@ export async function createCity(el: HTMLCanvasElement, plan: CityBuilding[]) {
       camera.setViewOffset(size.w, size.h, 0, -size.h * (0.5 - (5.6 / tall)) + 0, size.w, size.h);
       camera.updateProjectionMatrix();
       lamp.position.set(bike.position.x + (turn > 1.5 ? -2.4 : 2.4), 0.9, bike.position.z);
-      renderer.render(scene, camera);
+      finish.draw();
     },
     /** The lit window nearest a point in pixels, if one is close enough. */
     windowAt(px: number, py: number, reach: number): CityWindowAt | null {
@@ -278,7 +280,7 @@ export async function createCity(el: HTMLCanvasElement, plan: CityBuilding[]) {
       v.set(all[best].x, all[best].y + 0.6, 0.1).project(camera);
       return { building: all[best].building, window: all[best].window, x: (v.x * 0.5 + 0.5) * size.w, y: (0.5 - v.y * 0.5) * size.h };
     },
-    dispose() { disposeScene(scene, renderer); },
+    dispose() { finish.dispose(); disposeScene(scene, renderer); },
   };
 }
 

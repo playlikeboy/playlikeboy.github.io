@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { Ext, Page, PageHead, SectionHeading, State } from "@/components/sign";
+import type { ReactNode } from "react";
+import { FixDiagram } from "@/components/fix-diagram";
+import { Ext, Page, PageHead, Shot, State } from "@/components/sign";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { DATA } from "@/data/resume";
@@ -19,7 +21,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const role = getRole(slug);
   if (!role) return {};
-  const title = `${role.title} — ${DATA.name}`;
+  const title = `${role.title} | ${DATA.name}`;
   const url = `${DATA.url}/roles/${role.slug}`;
   return {
     title: { absolute: title },
@@ -56,15 +58,9 @@ export default async function RolePage({
 
   return (
     <Page>
-      <PageHead
-        sign="fork"
-        title={role.title}
-        fields={[
-          ["Looking for", role.lookingFor],
-        ]}
-      >
-        <p className="font-semibold">{role.headline}</p>
-        <p className="mt-2">{role.summary}</p>
+      <PageHead sign="fork" title={role.title} fields={[["Looking for", role.lookingFor], ["Graduating", "May 2028, B.Tech CSE at BIT Mesra"]]}>
+        <p className="text-[length:clamp(1.4rem,1.1rem+1vw,2rem)] font-bold leading-snug tracking-tight">{role.headline}</p>
+        <p className="mt-3">{role.summary}</p>
         <div className="mt-6 flex flex-wrap gap-3 text-base">
           <a href={`/resume-${role.slug}.pdf`} className="btn btn-solid">Résumé for this role</a>
           <a href="mailto:sh20raj@gmail.com" className="btn">Email me</a>
@@ -72,44 +68,52 @@ export default async function RolePage({
         </div>
       </PageHead>
 
-      <h2 className="mb-5 text-[length:var(--step-2)]">Evidence</h2>
-      <ol className="divide-y divide-border border-b border-t-2 border-border border-t-foreground">
-        {role.evidence.map((e) => (
-          <li key={e.title} className="py-6">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h3 className="text-[1.4rem]">
-                {e.href.startsWith("/") ? (
-                  <Link href={e.href} className="decoration-2 underline-offset-4 hover:underline">{e.title}</Link>
-                ) : (
-                  <a href={e.href} target="_blank" rel="noopener noreferrer" className="decoration-2 underline-offset-4 hover:underline">{e.title}</a>
-                )}
-              </h3>
-              {e.status && <State state={e.status} />}
-            </div>
-            <p className="mt-1.5 max-w-measure text-muted-foreground">{e.detail}</p>
-          </li>
-        ))}
+      <ol className="cases">
+        {role.evidence.map((e) => {
+          const go = (children: ReactNode, className: string) =>
+            e.href.startsWith("/") ? <Link href={e.href} className={className}>{children}</Link> : <Ext href={e.href} className={className}>{children}</Ext>;
+          return (
+            <li key={e.title} data-pic={e.shot || e.diagram ? "" : undefined}>
+              <div className="min-w-0">
+                {e.status && <State state={e.status} />}
+                <h2 className="mt-2 text-[length:clamp(1.7rem,1.2rem+1.9vw,3rem)] !leading-[1.1]">{e.title}</h2>
+                <p className="mt-4 max-w-[54ch] text-[1.1875rem] leading-relaxed text-muted-foreground">{e.detail}</p>
+                <p className="mt-4 font-semibold">{go(e.link, "a-link")}</p>
+              </div>
+              {e.shot && <Shot shot={e.shot} sizes="(min-width: 1024px) 44rem, 100vw" />}
+              {e.diagram && <FixDiagram name={e.diagram} />}
+            </li>
+          );
+        })}
       </ol>
 
-      <SectionHeading>Stack</SectionHeading>
-      <p className="max-w-measure text-[length:var(--step-1)] leading-snug">{role.stack.join(", ")}</p>
+      <section className="mt-24 grid gap-x-16 gap-y-14 lg:grid-cols-2" aria-label="How I work and what I use">
+        <div>
+          <h2 className="pave text-[length:var(--pave-1)]">How I work</h2>
+          <ul className="mt-4 space-y-3 text-[length:var(--step-1)] leading-snug">
+            {role.howIWork.map((h) => <li key={h}>{h}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h2 className="pave text-[length:var(--pave-1)]">What I use</h2>
+          <p className="mt-4 text-[length:var(--step-1)] leading-relaxed">{role.stack.join(", ")}.</p>
+        </div>
+      </section>
 
-      <SectionHeading>How I work</SectionHeading>
-      <ul className="dashes max-w-measure space-y-2.5">
-        {role.howIWork.map((h) => (
-          <li key={h}>{h}</li>
-        ))}
-      </ul>
-
-      <SectionHeading>Other roles</SectionHeading>
-      <ul className="border-t-2 border-foreground">
-        {others.map((r) => (
-          <li key={r.slug} className="border-b border-border py-3">
-            <Link href={`/roles/${r.slug}`} className="text-lg font-bold decoration-2 underline-offset-4 hover:underline">{r.title}</Link>
-            <p className="text-muted-foreground">{r.headline}</p>
-          </li>
-        ))}
-      </ul>
+      <nav className="gantry sign-green sheet sheet-green mt-24" aria-labelledby="exits">
+        <h2 id="exits" className="pave text-[length:var(--pave-1)] !leading-[1.2]">Wrong exit?</h2>
+        <ul className="mt-5 lg:columns-2 lg:gap-14">
+          {others.map((r) => (
+            <li key={r.slug} className="gantry-exit break-inside-avoid">
+              <Link href={`/roles/${r.slug}`}>
+                <span>{r.title}</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" /></svg>
+              </Link>
+              <a href={`/resume-${r.slug}.pdf`} aria-label={`Résumé for ${r.title}, PDF`} className="gantry-pdf">PDF</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </Page>
   );
 }

@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <Page>
       <PageHead sign="deadend" title="Dead end">
-        <p>There&apos;s no page at this address. It may have moved when the site was rebuilt.</p>
+        <p>The road stops here. This page doesn&apos;t exist, or it moved when I rebuilt the site.</p>
         <p className="mt-6 flex flex-wrap gap-3 text-base">
           <Link href="/" className="btn btn-solid">Go to the home page</Link>
           <Link href="/projects" className="btn">Projects</Link>

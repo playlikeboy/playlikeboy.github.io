@@ -69,7 +69,7 @@ export function Shot({ shot, sizes, className = "", eager = false }: { shot: Sho
   );
 }
 
-/** The yellow sign every inner page opens with. */
+/** Every inner page opens on the same road at night, with its own sign beside it. */
 export function PageHead({
   title,
   fields = [],
@@ -87,24 +87,34 @@ export function PageHead({
   mark?: ReactNode;
   children?: ReactNode;
 }) {
-  const side = Boolean(sign || mark);
+  // Short titles are painted in capitals. A long one is a sentence and is set like one.
+  const long = typeof title !== "string" || title.length > 30;
   return (
-    <header className="page-head sign-yellow">
-      {back && <p className="mb-6">{back}</p>}
-      <div className={`grid gap-x-12 gap-y-8 lg:items-center ${side || fields.length > 0 ? "lg:grid-cols-[minmax(0,1fr)_19rem]" : ""}`}>
-        <div>
-          {sign && <RoadSign name={sign} className="mb-5 !w-24 lg:hidden" />}
-          {mark && <div data-motion="" className="mb-5 w-20 lg:hidden">{mark}</div>}
-          <h1 className="max-w-[22ch] text-[length:var(--step-3)]">{title}</h1>
-          {children && <div className="mt-5 max-w-measure text-[length:var(--step-1)] leading-snug">{children}</div>}
-        </div>
-        {(side || fields.length > 0) && (
-          <div className={fields.length ? "" : "hidden lg:block"}>
-            {sign && <RoadSign name={sign} className={`hidden !w-44 lg:block ${fields.length ? "mb-7" : ""}`} />}
-            {mark && <div data-motion="" className={`hidden w-32 lg:block ${fields.length ? "mb-7" : ""}`}>{mark}</div>}
-            {fields.length > 0 && <Facts fields={fields} />}
+    <header className="head night">
+      <div className="head-road" aria-hidden="true"><i /></div>
+      <div className="shell head-in">
+        {back && <p className="mb-7">{back}</p>}
+        <div className="head-grid">
+          <div className="min-w-0">
+            <h1 className={long ? "pave pave-mixed max-w-[24ch] text-[length:var(--pave-1)]" : "pave text-[length:clamp(2.9rem,1.5rem+4.7vw,5.8rem)]"}>{title}</h1>
+            {children && <div className="mt-5 max-w-[46rem] text-[length:var(--step-1)] leading-normal text-white/85">{children}</div>}
+            {fields.length > 0 && (
+              <dl className="head-facts">
+                {fields.map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
-        )}
+          {(sign || mark) && (
+            <div className="head-sign max-lg:order-first" data-motion="" data-logo={mark ? "" : undefined}>
+              {sign ? <RoadSign name={sign} tone="yellow" /> : mark}
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );
@@ -117,8 +127,8 @@ export function Page({ children, className = "" }: { children: ReactNode; classN
 
 export function SectionHeading({ id, children, aside }: { id?: string; children: ReactNode; aside?: ReactNode }) {
   return (
-    <div id={id} className="mb-5 mt-16 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-      <h2 className="text-[length:var(--step-2)]">{children}</h2>
+    <div id={id} className="mb-5 mt-20 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+      <h2 className="pave text-[length:var(--pave-1)]">{children}</h2>
       {aside && <div className="text-muted-foreground">{aside}</div>}
     </div>
   );

@@ -1,64 +1,54 @@
 import type { Metadata } from "next";
-import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { Ext, State } from "@/components/sign";
+import { CaseStudy, Part, caseStudyMetadata } from "../case-study";
+
+const COMMIT = "https://github.com/google-gemini/gemini-cli/commit/f11bd3d0797f1626929b9d095efcb5816c18900c";
 
 export const metadata: Metadata = caseStudyMetadata(
   "gemini-cli",
-  "gemini-cli #20778: cancellation that reaches chat compression",
-  "Merged fix in Google's gemini-cli: cancelling a turn did not cancel the background chat-compression request. I threaded the AbortSignal through the execution and compression layers.",
+  "Gemini CLI: cancel now means cancel",
+  "A fix merged in Google's Gemini CLI. Stopping a turn left a second model request running in the background. Now it stops both.",
 );
 
 export default function GeminiCliCaseStudy() {
   return (
     <CaseStudy
-      title="gemini-cli: cancelling a turn now cancels chat compression"
+      name="Gemini CLI"
+      line="Cancel now means cancel."
+      diagram="cancel"
+      lede={<p>In Google&apos;s Gemini CLI, Ctrl+C stopped the answer on your screen but not the request running behind it. I found where the signal got lost and passed it on. Google merged the fix.</p>}
       fields={[
-        ["Repo", <Ext key="r" href="https://github.com/google-gemini/gemini-cli">google-gemini/gemini-cli</Ext>],
-        ["Status", <span key="s"><State state="merged" /> March 2026</span>],
-        ["Stack", "TypeScript, Node.js"],
-        ["Author", "@SH20RAJ, my previous GitHub account (GitHub now shows it as “ghost”)"],
+        ["Merged", "March 2026"],
+        ["Pull request", "#20778"],
+        ["Written in", "TypeScript"],
+        ["Author", "@SH20RAJ, my earlier account. GitHub now shows it as “ghost”"],
       ]}
-      lede={
-        <p>
-          Pressing Ctrl+C cancelled the visible turn but not the chat-compression request running behind it. I traced where
-          the AbortSignal stopped being passed along and threaded it through. The maintainers merged it.
-        </p>
-      }
       links={[
-        ["Link", "https://github.com/google-gemini/gemini-cli/commit/f11bd3d0797f1626929b9d095efcb5816c18900c", "google-gemini/gemini-cli#20778"],
-        ["Merged-commit", "https://github.com/google-gemini/gemini-cli/commit/f11bd3d0797f1626929b9d095efcb5816c18900c", "f11bd3d"],
-        ["Reported-in", "https://github.com/google-gemini/gemini-cli/issues/20405", "google-gemini/gemini-cli#20405"],
+        ["See the merged commit", COMMIT],
+        ["The bug report", "https://github.com/google-gemini/gemini-cli/issues/20405"],
+        ["The full write-up", "/blog/cancelling-a-turn-in-gemini-cli"],
       ]}
     >
-      <h2>The bug</h2>
-      <p>
-        In a multi-turn chat, cancelling a turn stopped the stream the user was watching. Before that turn ran, though, the
-        client could start a request to compress the chat history, and that request never received the turn&apos;s{" "}
-        <code>AbortSignal</code>. So it kept running after the user had cancelled: a wasted model call, and work in flight
-        that could finish late and race with the next prompt.
-      </p>
-
-      <h2>The fix</h2>
-      <p>
-        I followed the signal from where the turn is created down to the compression call and passed it through the layers
-        that dropped it, so the compression request is cancelled together with the turn. The merged commit is titled{" "}
-        <em>fix(core): thread AbortSignal to chat compression requests</em>.
-      </p>
-      <p>A simplified sketch of the shape of the change (the real diff is in the pull request):</p>
-      <pre>{`async executeTurn(prompt: string, { signal }: { signal?: AbortSignal }) {
+      <Part title="The bug">
+        <p>In a long chat, the client sometimes shortens the history before it answers. That takes a model call of its own, and nobody had told that call how to stop.</p>
+        <p>So after you cancelled, it ran on. That wasted a model call, and its answer could arrive late and collide with your next question.</p>
+      </Part>
+      <Part title="The fix">
+        <p>I followed the cancel signal from the place a turn starts, down through each layer, to the one that dropped it. Then I passed it the rest of the way. This is the shape of the change, simplified:</p>
+        <pre tabIndex={0}>{`async executeTurn(prompt: string, { signal }: { signal?: AbortSignal }) {
   if (this.shouldCompressHistory()) {
-    // before: compress({ history }) with no signal
+    // before: compress({ history }), with no signal
     await this.compressionService.compress({ history: this.chatHistory, signal });
   }
   return this.client.streamGenerateContent(prompt, { signal });
 }`}</pre>
-
-      <h2>What I took from it</h2>
-      <ul>
-        <li>Cancellation bugs hide in the calls that happen before the one you are watching.</li>
-        <li>In an unfamiliar codebase, following one value end to end is faster than reading every file.</li>
-        <li>A small, scoped diff with a clear reproduction is what gets through review.</li>
-      </ul>
+      </Part>
+      <Part title="What it taught me">
+        <ul>
+          <li>Cancel bugs hide in the calls that happen before the one you&apos;re watching.</li>
+          <li>In code you don&apos;t know, follow one value from end to end. It&apos;s faster than reading every file.</li>
+          <li>A small change with clear steps to see the bug is what gets through review.</li>
+        </ul>
+      </Part>
     </CaseStudy>
   );
 }

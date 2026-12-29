@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "resume:pdf": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/resume-pdf.mjs",
-    "city:poster": "node scripts/city-poster.mjs"
+    "city:poster": "node scripts/city-poster.mjs",
+    "hero:poster": "node scripts/hero-poster.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

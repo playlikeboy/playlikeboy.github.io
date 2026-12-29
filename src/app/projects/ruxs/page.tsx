@@ -1,91 +1,54 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { shots } from "@/data/shots";
-import { State } from "@/components/sign";
+import { CaseStudy, Part, caseStudyMetadata } from "../case-study";
 
 export const metadata: Metadata = caseStudyMetadata(
   "ruxs",
-  "RUXs: the operating layer for everyday household life",
-  "Dual-sided platform for recurring neighbourhood tiffins, 20L returnable water cans, milk, and local services — built with integer-paise append-only ledgers, IST cutoffs, Postgres vendor-type triggers, and Cloudflare Hyperdrive.",
+  "RUXs: one app for your neighbourhood",
+  "Kids' classes, the RUXs Store, and daily tiffin, water and milk on one monthly bill, built on a ledger nobody can edit. Founded, built and run by one engineer.",
 );
 
 export default function RuxsCaseStudy() {
   return (
     <CaseStudy
-      shot={shots.ruxs}
-      title="RUXs: replacing a vendor's WhatsApp chats and paper khata"
+      id="ruxs"
+      lede={<p>Kids&apos; classes and learning kits, the RUXs Store, and daily tiffin, water and milk, on one bill a month.</p>}
       fields={[
-        ["Date", "2026 – present"],
-        ["Status", <span key="s"><State state="live" /> ruxs.in</span>],
-        ["Stack", "Next.js 16, Cloudflare Workers (OpenNext), Hyperdrive Postgres, Drizzle ORM, Bun, Capacitor Android, Playwright"],
-        ["Role", "Founder; sole engineer"],
+        ["Since", "2026"],
+        ["Where it is", "Live at ruxs.in"],
+        ["My part", "Founder and only engineer"],
+        ["Built with", "Next.js, PostgreSQL, Cloudflare Workers, Drizzle, Capacitor, Playwright"],
       ]}
-      lede={
-        <p>
-          In Indian neighbourhoods, daily tiffins, milk, and 20-litre returnable water cans run on WhatsApp chats and
-          paper <em>khata</em> notebooks. RUXs turns that routine into four focused surfaces — public discovery,
-          household subscriptions (<code>/app</code> + passwordless <code>/c/[token]</code>), merchant operations (
-          <code>/merchant-panel</code>), and admin (<code>/admin</code>) — backed by strict integer-paise accounting.
-        </p>
-      }
-      links={[
-        ["Live", "https://ruxs.in"],
-        ["Code", "https://github.com/playlikeboy/ruxs", "playlikeboy/ruxs"],
-        ["Deep-dive", "/blog/append-only-paise-ledgers-in-ruxs", "Append-only paise ledgers & IST cutoffs"],
-      ]}
+      links={[["How the ledger works", "/blog/append-only-paise-ledgers-in-ruxs"]]}
     >
-      <h2>The problem</h2>
-      <p>
-        A tiffin vendor with 80 customers reconciles skips, extra meals and payments by hand every evening. Mistakes cost
-        money on both sides, and nobody trusts the other&apos;s notebook.
-      </p>
-
-      <h2>What I built</h2>
-      <ul>
-        <li>
-          <strong>Four isolated surfaces + Android wrapper:</strong> static edge-cached public site, household app (
-          <code>/app</code> + private link <code>/c/[token]</code>), merchant ops portal (morning run sheets, kitchen
-          counts, returnable can deposits, monthly billing), admin console, and a Capacitor Android wrapper.
-        </li>
-        <li>
-          <strong>Append-only integer-paise ledger:</strong> money never uses floats or mutable balances; every
-          delivery, late fee, deposit, and Razorpay webhook write carries a unique idempotency key inside{" "}
-          <code>ledger_entries</code>.
-        </li>
-        <li>
-          <strong>IST daily cutoff state machine &amp; SQL triggers:</strong> at cutoff, one idempotent{" "}
-          <code>INSERT ... SELECT</code> freezes kitchen counts while post-cutoff skips adjust ledger charges separately;
-          PostgreSQL triggers enforce polymorphic <code>vendor_type</code> isolation across verticals (tiffin, water,
-          milk, fitness, physio, stores, kids).
-        </li>
-        <li>
-          Per-request Cloudflare Hyperdrive PostgreSQL pooling (<code>maxUses: 1</code>), Worker cron ticks, and
-          Playwright end-to-end tests. See <Link href="/blog/append-only-paise-ledgers-in-ruxs" className="a-link">the ledger architecture write-up</Link>.
-        </li>
-      </ul>
-
-      <h2>Decisions</h2>
-      <ul>
-        <li>
-          The vendor pays; households and delivery staff use it free. Households don&apos;t even need an account: they get
-          one private link to their khata and bills.
-        </li>
-        <li>
-          Money and fulfilment correctness come before visual polish. Prices, schedules and service areas always come from
-          the provider, never a platform-wide default.
-        </li>
-        <li>
-          Kids&apos; services shipped with a written child-safeguarding policy, and I ran my own security and route audits
-          before opening them up.
-        </li>
-      </ul>
-
-      <h2>What I took from it</h2>
-      <p>
-        The hard part of local commerce is not the catalogue. It is the daily state machine: who skipped, what got
-        delivered, what is owed. Getting that right is what earns a vendor&apos;s trust.
-      </p>
+      <Part title="The notebook it replaces">
+        <p>In an Indian neighbourhood, tiffin, milk and 20-litre water cans run on WhatsApp chats and a paper notebook, the <em>khata</em>.</p>
+        <p>A tiffin vendor with 80 customers settles every skip, extra meal and payment by hand, every evening. A mistake costs somebody money, and nobody trusts the other person&apos;s notebook.</p>
+      </Part>
+      <Part title="What each person gets">
+        <ul>
+          <li><strong>Households</strong> order, skip a day or add a meal before the daily cutoff. They don&apos;t need an account: one private link opens their khata and their bills.</li>
+          <li><strong>Vendors</strong> get a run sheet in the morning, the number of meals to cook, a record of returnable cans, and monthly bills.</li>
+          <li><strong>I</strong> get an admin console, and the unglamorous job of keeping all of it right.</li>
+        </ul>
+      </Part>
+      <Part title="Money you can&apos;t edit">
+        <p>Amounts are kept in whole paise, never as decimals. An entry can be added to the ledger but never changed, so a correction is another entry that everyone can see.</p>
+        <p>Each delivery, fee, deposit and payment carries its own key. If a request is sent twice, it still counts once.</p>
+      </Part>
+      <Part title="What happens at the cutoff">
+        <p>At the cutoff, one database statement fixes the number of meals for the kitchen. A skip that comes later changes the bill, not the food that is already being cooked.</p>
+        <p>The database itself keeps tiffin, water, milk and classes apart, so a bug in one can&apos;t write into another.</p>
+      </Part>
+      <Part title="Decisions I&apos;d defend">
+        <ul>
+          <li>The vendor pays. Households and delivery staff use it free.</li>
+          <li>Prices, schedules and delivery areas always come from the vendor, never from a default of mine.</li>
+          <li>Before kids&apos; classes opened, I wrote a child-safeguarding policy and audited the app&apos;s security myself.</li>
+        </ul>
+      </Part>
+      <Part title="What it taught me">
+        <p>The hard part of local commerce isn&apos;t the catalogue. It&apos;s the day: who skipped, what arrived, what is owed. Get that right and a vendor trusts you.</p>
+      </Part>
     </CaseStudy>
   );
 }

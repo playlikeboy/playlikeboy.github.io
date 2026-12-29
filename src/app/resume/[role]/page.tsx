@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ role: str
   const v = VARIANTS.find((x) => x.slug === role);
   if (!v) return {};
   return {
-    title: { absolute: `Resume (${v.title}) — ${DATA.name}` },
+    title: { absolute: `Résumé (${v.title}) | ${DATA.name}` },
     description: `One-page resume of Shaswat Raj tailored for ${v.title} roles.`,
     alternates: { canonical: `${DATA.url}/resume/${v.slug}` },
   };

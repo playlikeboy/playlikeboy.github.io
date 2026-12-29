@@ -1,90 +1,99 @@
-# Design system: road signs
+# Design system: the highway at night
 
-The site is set like a highway: yellow and green signs, asphalt, lane markings, and Overpass, the open typeface drawn from US highway lettering. A sign has one job, which is to be read at speed by someone who is only passing, and that is how a recruiter reads a portfolio. The world comes from the subject: the hero photo is Shaswat on a motorbike on a campus road at night, and his largest body of upstream work is in public transit software.
+The site is a road at night. You arrive on a wet road where the name stands in lit letters, products come past like roadside screens, and every sign is something your headlight picks out. The world comes from the subject: the one photo is Shaswat on a motorbike on a campus road at night, and the largest body of upstream work is in public transit software.
 
-It replaces the mail-archive system ("the patch series"), which was monospace, colourless and had no pictures.
+It replaces the daytime road-sign system, which used the same signs on a plain white page and looked basic. Night, depth and size are what changed.
 
 Product truth lives in `PRODUCT.md`. This file records visual decisions only.
 
 ## Principles
 
-1. **Readable at speed.** Big, heavy, short headings. One idea per sign.
-2. **Show the product.** Every product with an interface is shown by a real screenshot, never an icon or an illustration.
-3. **Colour is a place.** Yellow is the entrance and the exit (page head, footer). Green is a distance board or a "go" state. Asphalt is the road between sections.
-4. **Numbers sit on a board and link to a source.** A merged count reads like a distance, and the claim is checked on `/proof`.
-5. **Works without JavaScript.** The theme toggle, the Ctrl+K palette, post search, `/ride` and `/status` need it. Everything else is in the HTML, and every drawing is complete before a script runs.
-6. **Movement explains.** An animation shows how something works (a fix, a product, a career), or it gives the hero its life. It never hides content while it waits to play.
+1. **One thing per screen, very large.** A product, a number or a sentence gets the whole view. If a section would look like a grid of cards, it is wrong.
+2. **Show the product.** Every product with an interface is shown by a real screenshot, on a ground in its own colours. Work without an interface is shown by a drawing of how it works.
+3. **Light is the material.** The ground is dark, so colour comes from things that are lit: signs, screens, lamps, windows. The pointer is a headlight.
+4. **Numbers can be checked.** Every number has a row in `src/data/claims.ts`, and `/proof` lets a visitor ask GitHub or npm from their own browser.
+5. **Works without JavaScript.** Pages are complete HTML. 3D scenes start over a still picture of themselves. Only the theme switch, Ctrl+K, search, `/ride`, `/status` and the live checks on `/proof` need a script.
+6. **Movement explains.** An animation shows how something works, or carries you to the next thing. It never hides content while it waits to play.
 
 ## Colour
 
-HSL tokens in `src/app/globals.css`, mapped through `tailwind.config.ts`. `.sign-yellow`, `.sign-green` and `.asphalt` re-point the ground, text, border and link tokens, so any component placed on them stays legible without its own variants.
+HSL tokens in `src/app/globals.css`, mapped through `tailwind.config.ts`. Night is the default (`localStorage.lights`); the header has a switch to day. `.night` forces the night tokens on a section whichever is chosen, for scenes and anything beside them. `.sign-yellow`, `.sign-green` and `.asphalt` re-point the ground, text, border and link tokens, so anything placed on them stays legible.
 
 | Token | Value | Use |
 |---|---|---|
-| `--yellow` | `46 100% 54%` | page head, footer, primary action on dark grounds |
-| `--green` | `156 100% 18%` | distance board, merged and live states |
-| `--ink` | near black | text on yellow, solid buttons |
-| `--asphalt` | dark blue-grey | full-width dark bands |
-| `--link` | blue, lighter in dark mode | links on plain grounds |
+| `--yellow` | `46 100% 54%` | the name, page signs, main action, footer |
+| `--green` | `156 100% 18%` | gantries and count boards, merged and live states |
+| `--background` | `212 34% 5%` at night, white by day | the plain ground |
+| `--link` | sign yellow at night, blue by day | links and labels |
+| `--tail` | tail-light red | the smallest accents only |
 
-Yellow and green keep their values in dark mode, as real signs do; only the plain ground changes. Text is ink on yellow and white on green, never the reverse.
+Product colours (`bg`, `glow`, `ink`) are in `src/data/stage.ts` and are used the same way everywhere: home panels, the night drive, case studies and share cards. Text is ink on yellow and white on green, never the reverse.
 
 ## Type
 
-- **Overpass** (`next/font/google`, variable) for everything. Headings 800 with -0.02em tracking, prose 400, links and labels 600 to 700.
-- **Overpass Mono** for code and for the date column in lists.
-- Headings use `text-wrap: balance`; `h3` and prose use `pretty`.
-- Overpass sits high in its box. Buttons and state plates add a little top padding to centre it by eye; keep that when adding a new one.
+- **Pavement** (`src/fonts/pavement.woff2`) for display: Overpass Black stretched 1.55 times as tall, as lettering is when it is painted on a road. `.pave` sets it in capitals; `.pave-mixed` keeps lower case, and is always used for "RUXs". Sizes are `--pave-1`, `--pave-2` and `--pave-3`. It is only for a few words at a time. `scripts/pavement-font.py` makes it.
+- **Overpass** for everything else. Headings 800, prose 400, links and labels 600 to 700.
+- **Overpass Mono** for code.
+- Both sit high in their box. Buttons, plates and display lines add a little space on top to centre them by eye.
 
-## Components (`src/components/sign.tsx`)
+## Light
 
-| Component | What it is |
+- `Headlight` in `motion.tsx` writes the pointer's place to `--hx` and `--hy`. `.sheet` (yellow) and `.sheet-green` are reflective sign sheeting that brightens around that point.
+- `src/lib/finish.ts` is the shared finish of the 3D scenes: bloom, tone, a wet road with reflections, and light trails.
+- A lamp or a lit window always means something. On `/proof` and `/status` green is confirmed or up. In the city a lit window is a merged pull request, and the skyline behind it stays dark for that reason.
+
+## Pages
+
+| Page | Its one idea |
 |---|---|
-| `PageHead` | full-width yellow sign: optional back link, title, intro, a page sign or product logo, and a column of `Facts` |
-| `Facts` | label and value pairs under heavy rules |
-| `State` | small plate: green for merged or live, yellow for in review, plain for reported |
-| `Shot` | responsive screenshot with fixed dimensions from `src/data/shots.ts` |
-| `SectionHeading`, `Meta`, `Ext`, `Page` | section title, source line, external link, page width |
+| `/` | The name as 3D letters beside a wet road, a rider passing. Then the photo with one sentence, a screen per product, the city, a bench of fixes, the years |
+| `/projects` | The night drive: scroll to ride past eight giant screens |
+| `/projects/*` | A plate in the product's colours with its name edge to edge and its real screen, then plain sections, then the next product |
+| `/open-source` | The city: a building per project, a lit window per merged pull request, then the whole list |
+| `/bugs` | A road with one hole per bug: ticked, coned off or open |
+| `/proof` | A traffic light per claim, and a button that checks it |
+| `/story` | Chapters with giant dates |
+| `/roles/*` | Evidence for one job, each piece with a picture, a drawing or a link |
+| `/ride` | A small game on the same road |
+| `/timeline`, `/blog`, `/status` | A page sign over a road, then a quiet list |
 
-The rest of `src/components/`:
+One 3D moment per page at most. Reading pages have none.
+
+## Components
 
 | File | What it is |
 |---|---|
-| `road/hero-road.tsx` | the night road behind the hero: a three.js scene from `src/lib/road3d.ts`, loaded when the page is idle over a still picture of its first frame. The bike, rider and props are Sculta models (`models/`). Boards link to products, the pointer steers, and there is a pause button |
-| `road/night-drive.tsx`, `road/drive-scene.tsx` | `/projects`: the eight products as stops on the same road. Each stop is a normal list item with its sign and screenshot; when the scene is ready the screenshots move onto giant roadside screens and the page's own scroll rides between them. Nothing takes over the scroll. Logos jump to a stop, a click on a screen opens the case study |
-| `merge-city.tsx` | the open-source city (`src/lib/city3d.ts`), on the home page and at the top of `/open-source`: a building per project, a lit window per merged pull request, switched on in merge order. Drag or use the arrows to walk the street, point at a window to read it, click to open it |
-| `logos.tsx` | the personal mark (an S-bend road in a diamond) and nine product logos, redrawn as SVG so their parts can move |
-| `pictogram.tsx` | diamond page signs, one per inner page: merge, beetle, winding road, and so on. 404 is a dead end |
-| `product-stage.tsx` | pick a logo, see that product's screen. Radio inputs and CSS, no script |
-| `merge-board.tsx`, `flap.tsx` | the counts behind the city on a green board with split-flap digits, by project or by month |
-| `fix-diagram.tsx` | before and after of a bug fix as a small looped drawing |
-| `career-road.tsx` | the road from web team to tech lead; the bike follows the scroll |
-| `post-index.tsx`, `date-plate.tsx` | the writing index with search and topics, and its green date plates |
-| `timeline-list.tsx` | merges, posts and launches by day |
-| `motion.tsx` | sets `data-on` and `data-seen` on `[data-motion]` elements; moves the bike in the header |
-
-CSS classes in `globals.css`: `.shell`, `.btn`, `.btn-solid`, `.road-line` (dashed lane marking), `.row-link`, `.letter` (long-form prose).
+| `sign.tsx` | `PageHead` (road, title, diamond sign), `Facts`, `State`, `Shot`, `SectionHeading`, `Ext`, `Page` |
+| `home/hero.tsx` | the opening shot (`src/lib/hero3d.ts`): the heading's letters are replaced in place by 3D ones. Click for a wheelie, Pause to stop |
+| `home/product-stack.tsx` | one sticky panel per product; the screenshot tips upright as it arrives |
+| `home/workshop.tsx` | six fixes and a bench that shows the chosen one breaking, then working. Radio buttons and CSS |
+| `home/lit.tsx` | a sentence whose words light up as it comes up the screen |
+| `road/night-drive.tsx`, `road/drive-scene.tsx` | the drive on `/projects` (`src/lib/road3d.ts`) |
+| `merge-city.tsx` | the city (`src/lib/city3d.ts`). Drag or use the arrows to walk the street, point at a window to read it |
+| `merge-board.tsx`, `flap.tsx` | the same counts on a green board with split-flap digits |
+| `proof-list.tsx` | claims with traffic lights and live checks; `Lamps` is also used on `/status` |
+| `fix-diagram.tsx` | before and after of a fix as a small looped drawing |
+| `logos.tsx`, `pictogram.tsx` | product logos whose parts move, and one diamond sign per inner page |
+| `post-index.tsx`, `timeline-list.tsx`, `date-plate.tsx` | the writing index and the timeline |
+| `motion.tsx` | the headlight, and `data-on` / `data-seen` on `[data-motion]` elements |
 
 ## Layout
 
-- `.shell` is the one page width. Coloured grounds run edge to edge; their content stays on the shell.
-- Home order: the road with name and photo, the product stage, the open-source city, six fixes, the career road, writing and roles, contact.
-- The header has two rows below 1024px; `scroll-padding-top` in `globals.css` matches it.
-- Lists are rows between hairlines, not cards.
+- `.shell` is the one page width. Coloured grounds run edge to edge or are inset plates; their content stays on the shell.
+- Display type is sized from its container, so a name always fits the plate it is on.
+- Lists are rows between hairlines, never cards.
 
 ## Motion
 
-One 3D moment per page, each made of real work: the road in the hero and on `/ride`, the night drive on `/projects` (both `src/lib/road3d.ts`), and the city (`src/lib/city3d.ts`). They share `src/lib/scene-kit.ts`, load only when they are about to be seen, draw only while something moves, and leave a finished picture or plain list when WebGL is off. In the city every lit window must be a merged pull request; the skyline behind it has no lights for that reason. Everything else lives in `src/app/motion.css`, in plain CSS and SVG, with no animation library.
-
-- **At rest, finished.** Each drawing's still state is the complete drawing. Motion plays on top of it.
-- **On screen only.** Loops run inside `[data-on]`, which `motion.tsx` sets while the element is visible. The hero road stops when it scrolls away, when the tab is hidden, or when someone presses Pause.
-- **One idea each.** A logo moves the part that means something: SketchFlow draws its strokes, IndexFast leaves a streak, ScriptlyStore's caret blinks.
+- **At rest, finished.** Each drawing's still state is the complete drawing. `public/models/hero-*.webp` and `public/city/*.webp` are stills taken from the scenes (`npm run hero:poster`, `npm run city:poster`, with a server running).
+- **On screen only.** Loops run inside `[data-on]`. Scenes load when they are about to be seen, and draw only while they can be seen.
+- **Never take over the scroll.** Sticky panels and the drive follow the page's own scroll.
 - **Easing** is `--ease-out-expo`. No bounce.
-- **`prefers-reduced-motion`** stops every loop, the header bike and the hero road, shows fix diagrams in their fixed state, keeps `/projects` a plain list, and shows the city with all its lights on.
+- **`prefers-reduced-motion`** gives one still frame in the hero, plain panels, fixed-state diagrams, `/projects` as a list, and the city with all its lights on.
 
 ## Share cards and icons
 
-`public/og.png` is the hero at 1200x630. Case studies draw their own card in `src/app/projects/og.tsx` with `src/fonts/overpass-800.ttf`. The icon is the S-bend road in a yellow diamond, the same path as `Mark` in `logos.tsx`.
+`public/og.png` is a frame of the hero at 1200x630. Case studies draw their own card in `src/app/projects/og.tsx`: the product's colours, its name in Pavement and its screenshot. The icon is the S-bend road in a yellow diamond, the same path as `Mark` in `logos.tsx`.
 
 ## Résumé
 
@@ -93,7 +102,8 @@ One 3D moment per page, each made of real work: the road in the hero and on `/ri
 ## Don't
 
 - Don't put yellow text on white, or white text on yellow.
-- Don't use the green board for anything but counts with a public source.
-- Don't add stock images, generated pictures or decorative icons. Page signs and product logos are the only pictograms, and each page has one.
+- Don't add stock images, generated pictures or decorative icons. Page signs and product logos are the only pictograms.
+- Don't light a window, a lamp or a sign that doesn't stand for something real.
+- Don't set more than a sentence in Pavement.
 - Don't backdate a post. `publishedAt` is the day it first went up, here or on Dev.to; `mergedAt` is the day the fix landed.
-- Don't add a number without a link to its source (`src/data/claims.ts`).
+- Don't add a number without a row in `src/data/claims.ts`.

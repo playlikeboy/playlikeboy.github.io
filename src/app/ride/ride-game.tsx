@@ -190,12 +190,12 @@ export function RideGame() {
       <h1 id="ride-h" className="sr-only">Ride the road</h1>
       {phase !== "riding" && (
         <div className="ride-card">
-          <div className="gantry w-full max-w-md text-ink">
-            <div className="px-6 pb-6 pt-7 sm:px-8 [--foreground:var(--ink)]" aria-live="polite">
-              <p className="text-[length:var(--step-2)] font-extrabold leading-none tracking-tight">
+          <div className="ride-sign sign-yellow sheet">
+            <div aria-live="polite">
+              <p className="pave text-[length:var(--pave-1)]">
                 {phase === "over" ? `${result.metres} metres` : phase === "paused" ? "Paused" : "Ride the road"}
               </p>
-              <p className="mt-3 leading-snug">
+              <p className="mt-3 text-lg font-semibold leading-snug">
                 {phase === "over"
                   ? `You merged ${result.merged}. ${result.metres >= result.best ? "That's your best ride." : `Your best is ${result.best} metres.`}`
                   : load === "failed" ? "The road is drawn with WebGL, and this browser has it turned off or couldn't load it." : "Dodge the bugs and collect the green merge signs. You have three helmets. Steer with the arrow keys, A and D, or the buttons on screen."}

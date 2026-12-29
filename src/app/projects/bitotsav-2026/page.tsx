@@ -1,64 +1,47 @@
 import type { Metadata } from "next";
-import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { State } from "@/components/sign";
+import { CaseStudy, Part, caseStudyMetadata } from "../case-study";
 
 const POST =
   "https://www.linkedin.com/posts/sh20raj_bitotsav-2026-what-a-journey-what-a-responsibility-activity-7442608760193216512-Y_nn";
 
 export const metadata: Metadata = caseStudyMetadata(
   "bitotsav-2026",
-  "Bitotsav '26: festival platform for ~5,000 participants",
-  "Tech lead for BIT Mesra's annual festival: website, registration, team and points workflows, admin panel, and signed-QR entry that keeps working without network.",
+  "Bitotsav '26: the platform behind a festival of 5,000",
+  "How Shaswat Raj led the technology for BIT Mesra's annual festival: registration, teams, points, and entry gates that worked without a mobile network.",
 );
 
 export default function BitotsavCaseStudy() {
   return (
     <CaseStudy
-      title="Bitotsav '26: festival platform for ~5,000 participants"
+      name="Bitotsav ’26"
+      line="The platform behind a festival of about 5,000 people."
+      diagram="gate"
+      lede={<p>I was the tech lead for BIT Mesra&apos;s annual festival. I led the build, then ran it live through the event.</p>}
       fields={[
-        ["Role", "Tech Lead, BIT Mesra annual festival"],
-        ["Date", "2025 – 2026"],
-        ["Status", <span key="s"><State state="live" /> ran through the event</span>],
-        ["Stack", "Next.js, PostgreSQL, Redis, Cloudflare"],
+        ["When", "2025 to 2026"],
+        ["My part", "Tech Lead. The year before, I was on the web team"],
+        ["Built with", "Next.js, PostgreSQL, Redis, Cloudflare"],
       ]}
-      lede={
-        <p>
-          I led and built the technology for Bitotsav &apos;26, BIT Mesra&apos;s annual festival, for about 5,000
-          participants, then ran it live through the event.
-        </p>
-      }
-      links={[
-        ["Source", POST, "LinkedIn post about the event"],
-        ["Resume", "/resume", "/resume"],
-      ]}
+      links={[["How offline entry works", "/blog/offline-entry-with-signed-qr"], ["My post about the event", POST]]}
     >
-      <h2>What I built</h2>
-      <ul>
-        <li>The festival website and registration.</li>
-        <li>Team creation and joining, and the points system.</li>
-        <li>An admin panel and internal tools for organisers and volunteers.</li>
-        <li>Signed-QR entry with a scanner that keeps working in no-network zones.</li>
-        <li>Redis in front of PostgreSQL for the hot paths.</li>
-      </ul>
-
-      <h2>The hard constraint: no network at the gate</h2>
-      <p>
-        Entry points are where everyone arrives at once, and that is exactly where mobile data gives out. A scanner that has
-        to call a server for every QR code fails when it is needed most. So entry passes are signed, and the volunteer
-        scanner can check a pass on the device itself and keep working when the network does not.
-      </p>
-
-      <h2>Running it</h2>
-      <p>
-        The users were organisers, gate volunteers and college administration, not engineers. Requirements changed up to
-        the last day. I ran operations through the festival and presented the design to the college leadership.
-      </p>
-
-      <h2>What I took from it</h2>
-      <p>
-        Design for the failure cases first: no network, wrong data, a plan that changes the night before. The happy path
-        takes care of itself.
-      </p>
+      <Part title="What had to work">
+        <ul>
+          <li>The festival&apos;s website and registration.</li>
+          <li>Creating teams, joining them, and the points table.</li>
+          <li>An admin panel and tools for organisers and volunteers.</li>
+          <li>Entry at the gates.</li>
+        </ul>
+      </Part>
+      <Part title="The gate with no signal">
+        <p>Everyone arrives at the gate at once, and that is exactly where mobile data gives out. A scanner that asks a server about every pass fails when it is needed most.</p>
+        <p>So each pass carries a signature. The volunteer&apos;s scanner can check it on the spot, and the queue keeps moving when the network doesn&apos;t.</p>
+      </Part>
+      <Part title="The people">
+        <p>The users were organisers, gate volunteers and the college administration, not engineers. Requirements changed until the last day. I collected them, presented the design to the college&apos;s leadership and stayed on call through the festival.</p>
+      </Part>
+      <Part title="What it taught me">
+        <p>Plan for the bad day first: no network, wrong data, a schedule that changes the night before. A good day looks after itself.</p>
+      </Part>
     </CaseStudy>
   );
 }

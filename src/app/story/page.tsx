@@ -1,92 +1,141 @@
 import Link from "next/link";
-import { Page, PageHead } from "@/components/sign";
+import type { ReactNode } from "react";
+import { FixDiagram } from "@/components/fix-diagram";
+import { Logo } from "@/components/logos";
+import { Page, PageHead, Shot } from "@/components/sign";
+import { shots } from "@/data/shots";
+import { stage } from "@/data/stage";
+import { seriesStats } from "@/lib/series";
+
+const L = ({ href, children }: { href: string; children: ReactNode }) => <Link href={href} className="a-link">{children}</Link>;
+
+const chapters: { when: string; title: string; text: ReactNode; picture?: ReactNode }[] = [
+  {
+    when: "Class 7",
+    title: "Can I build this myself?",
+    text: (
+      <>
+        <p>That was the whole plan. The first programs were small and sometimes messy, and I made them to find out.</p>
+        <p>I still learn that way. I turn an idea into something people can use, see what breaks, and fix that.</p>
+      </>
+    ),
+    // eslint-disable-next-line @next/next/no-img-element -- static export: file is pre-sized
+    picture: <img src="/shots/shaswat-800.webp" width={800} height={800} alt="Shaswat Raj smiling on a red motorcycle on a campus road at night" className="tale-photo" />,
+  },
+  {
+    when: "2024",
+    title: "One tools site, then 1,014 tools",
+    text: (
+      <>
+        <p>
+          <L href="/projects/sopkit">SopKit</L> began as 30tools.com. Most of its tools work on your own device, so there is almost no server to pay for, and in one 30-day window it answered 4.3 million requests.
+        </p>
+        <p>It taught me what speed, search and design each do to a site that strangers have to find by themselves.</p>
+      </>
+    ),
+    picture: <Shot shot={shots.sopkit} sizes="(min-width: 1024px) 44rem, 100vw" />,
+  },
+  {
+    when: "2025",
+    title: "One person on the web team",
+    text: <p>For Bitotsav &apos;25, BIT Mesra&apos;s festival, I built the site&apos;s frontend and its first QR entry system.</p>,
+  },
+  {
+    when: "2026",
+    title: "A year later, I led it",
+    text: (
+      <>
+        <p>
+          <L href="/projects/bitotsav-2026">Bitotsav &apos;26</L> had about 5,000 participants, and its whole platform was mine to run. The hardest part wasn&apos;t the code. It was a gate with no mobile network and a queue in front of it.
+        </p>
+        <p>
+          Leading taught me what coding hadn&apos;t. Most of the job is getting the real requirement out of people who aren&apos;t engineers, and keeping a date that won&apos;t move. That year I also became Joint Secretary of the college&apos;s ACM chapter.
+        </p>
+      </>
+    ),
+    picture: <div data-motion=""><FixDiagram name="gate" /></div>,
+  },
+  {
+    when: `${stage.length} products`,
+    title: "Every job, not just the code",
+    text: (
+      <>
+        <p>I founded these and I&apos;m the only engineer on each. That means the billing, the outages and the support inbox are mine as well.</p>
+        <ul className="tale-logos" data-motion="">
+          {stage.map(({ id, v }) => (
+            <li key={id}><Link href={v.study}><Logo name={id} /><span>{v.name.split(":")[0]}</span></Link></li>
+          ))}
+        </ul>
+      </>
+    ),
+  },
+  {
+    when: `${seriesStats.merged} merges`,
+    title: "Then I went into other people's code",
+    text: (
+      <>
+        <p>
+          In March 2026 Google&apos;s <L href="/projects/gemini-cli">Gemini CLI</L> merged a fix of mine. Since then it has been OneBusAway, ORAS, Preact, Editor.js, Radix UI and <L href="/open-source">many more</L>.
+        </p>
+        <p>
+          It keeps me humble. A fix isn&apos;t finished because it works on my machine. It has to make sense in a codebase I met last week, get past a reviewer who has never heard of me, and help people I&apos;ll never meet.
+        </p>
+      </>
+    ),
+  },
+  {
+    when: "May 2028",
+    title: "I graduate. What comes next?",
+    text: (
+      <>
+        <p>
+          I&apos;m looking for a team that will trust me with real problems, and has people better than me to learn from. As an intern now or a new grad later, in <L href="/roles/sde">software</L>, <L href="/roles/fde">forward deployed</L> or <L href="/roles/devops">platform</L> engineering.
+        </p>
+        <p className="font-bold">I still have a lot to learn. That&apos;s part of the point.</p>
+        <p className="flex flex-wrap gap-3 pt-3 text-base">
+          <a href="/resume.pdf" className="btn btn-solid">Résumé (1 page)</a>
+          <a href="mailto:sh20raj@gmail.com" className="btn">Email me</a>
+        </p>
+      </>
+    ),
+  },
+];
+
+const RULES = [
+  ["Start with the problem", "Who needs this, and why? What to build comes after that."],
+  ["Learn by shipping", "Release a small version, see what breaks, and learn from it."],
+  ["Own the whole loop", "Frontend, backend, deploys, debugging and the documentation."],
+  ["Leave it better", "The next person in the code should have an easier day than I did."],
+];
 
 export default function StoryPage() {
   return (
     <Page>
-      <PageHead
-        sign="winding"
-        title="How I got here"
-        fields={[
-          ["Started", "Class 7"],
-          ["Now", "BIT Mesra, graduating May 2028"],
-        ]}
-      >
+      <PageHead sign="winding" title="How I got here">
         <p>I didn&apos;t set out to build a career. I set out to build things, and kept going.</p>
       </PageHead>
 
-      <div className="letter">
-        <h2>Curiosity came first</h2>
-        <p>
-          I started coding before I had a career plan. The first projects were small, sometimes messy, and mostly driven by one
-          question: &ldquo;Can I build this myself?&rdquo; That habit stayed. I still learn fastest by turning an idea into something
-          people can use.
-        </p>
+      <ol className="tale">
+        {chapters.map((c) => (
+          <li key={c.when} data-pic={c.picture ? "" : undefined}>
+            <p className="pave pave-mixed tale-when">{c.when}</p>
+            <div className="tale-text">
+              <h2 className="text-[length:var(--step-2)]">{c.title}</h2>
+              {c.text}
+            </div>
+            {c.picture && <div className="tale-picture">{c.picture}</div>}
+          </li>
+        ))}
+      </ol>
 
-        <h2>From assignments to real systems</h2>
-        <p>
-          At BIT Mesra, software stopped being just a subject. I started treating every project as a chance to understand the whole
-          system: product thinking, UI, APIs, databases, deployment, performance, and what happens when real users show up.
-        </p>
-        <p>
-          <strong>Bitotsav</strong> taught me that software behaves differently when thousands of people depend on it at the same
-          time. I was tech lead for a festival of about 5,000 participants, and the hardest part wasn&apos;t the code; it was the gate
-          with no network and a queue of people.
-        </p>
-        <p>
-          <strong>SopKit</strong> taught me how performance, SEO, product design and infrastructure meet in one product: 605+ tools
-          that run on the visitor&apos;s device, which served 4.3M requests in one 30-day window.
-        </p>
-
-        <h2>From building to leading</h2>
-        <p>
-          In 2025 I was one person on the Bitotsav web team, building the frontend and the first QR entry system. A year later
-          I led the whole platform. In 2026 I also became Joint Secretary of BIT Mesra&apos;s ACM chapter. Leading taught me
-          something different from coding: most of the job is getting requirements out of people who aren&apos;t engineers, and
-          keeping a date that won&apos;t move.
-        </p>
-        <p>
-          Outside college I found and build my own products, and I run each one alone in production:{" "}
-          <Link href="/projects/campusloop" className="a-link">CampusLoop</Link> (a social app for college students),{" "}
-          <Link href="/projects/indexfast" className="a-link">IndexFast</Link> (indexing that an AI agent can run),{" "}
-          <Link href="/projects/ruxs" className="a-link">RUXs</Link> (daily subscriptions for neighbourhood vendors),{" "}
-          <Link href="/projects/scriptly" className="a-link">ScriptlyStore</Link> (a code marketplace) and{" "}
-          <Link href="/projects/daksha" className="a-link">Daksha</Link> (an assistant that remembers your life). Being the only engineer means I
-          also own the billing, the outages and the support inbox, not just the code.
-        </p>
-
-        <h2>Proof matters more than labels</h2>
-        <p>
-          Then I started contributing to code I don&apos;t own. My pull requests have been merged into Google&apos;s gemini-cli, MoFA,
-          Preact, Editor.js, Radix UI, ORAS and dozens of OneBusAway changes, with more in review at Kmesh, Svelte and Lexical. Open source taught me humility: a fix
-          isn&apos;t finished because it works on my machine. It has to make sense in an unfamiliar codebase, survive review, and be
-          useful to people I may never meet.
-        </p>
-
-        <h2>How I work</h2>
-        <ul>
-          <li><strong>Start with the problem.</strong> Who needs this, and why, before what to build.</li>
-          <li><strong>Learn by shipping.</strong> Build a small version, see what breaks, learn from that.</li>
-          <li><strong>Own the whole loop.</strong> Frontend, backend, infrastructure, deployment, debugging, documentation.</li>
-          <li><strong>Leave things better.</strong> In a product or someone else&apos;s codebase, the next person should find it easier.</li>
-        </ul>
-
-        <h2>What comes next</h2>
-        <p>
-          I&apos;m looking for a team that will trust me with real engineering problems, where I can learn from people better than
-          me. SDE, forward-deployed or DevOps/platform, as an intern or a new grad, at an early-stage startup or a large engineering
-          company.
-        </p>
-        <blockquote>I still have a lot to learn. That&apos;s part of the point.</blockquote>
-      </div>
-
-      <div className="mt-8">
-        <p className="flex flex-wrap gap-3">
-          <a href="/resume.pdf" className="btn btn-solid">Résumé (1 page)</a>
-          <Link href="/projects" className="btn">Projects</Link>
-          <Link href="/open-source" className="btn">Open source</Link>
-        </p>
-      </div>
+      <section aria-labelledby="rules" className="mt-24">
+        <h2 id="rules" className="pave text-[length:var(--pave-2)] !leading-[1.14]">How I work</h2>
+        <dl className="tale-rules">
+          {RULES.map(([k, v]) => (
+            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
+      </section>
     </Page>
   );
 }

@@ -9,16 +9,16 @@ Scope: whole portfolio site (home first), Experience mode. Audience: recruiters 
 
 ## Direction contract
 
-THESIS: A portfolio is read at speed by people passing through, so it is set like a road: signs you can read at a glance. It refuses the category default of a dark hero, stat cards and a project grid.
+THESIS: A portfolio is read at speed by people passing through, so it is a road at night: a few very large, lit things, one at a time. It refuses stat cards, a project grid and a page of text.
 
-OWN-WORLD: Highway signage. Sign yellow, sign green, asphalt, white lane markings. Overpass, the open highway typeface, at heavy weight. Grounds run edge to edge. Real screenshots and one real photo carry the colour between signs.
+OWN-WORLD: A highway after dark. Wet asphalt, lit letters, reflective yellow and green sheeting, roadside screens, a city of windows. Pavement (Overpass stretched as road lettering is) for display, Overpass for the rest. The pointer is a headlight. Real screenshots and one real photo carry the colour.
 
-STORY: Name and what he does, over a road you can steer; the products he founded, picked by logo and shown working; a city at night where every lit window is a merged pull request; six fixes in plain words, each with a drawing of before and after; the road from web team to tech lead; writing, roles, contact.
+STORY: The name beside a road with a rider passing; the photo with one sentence of facts; the products, one per screen, each in its own colours; a city where every lit window is a merged pull request; six fixes on a bench, broken then working; the years from web team to tech lead; writing, roles, contact.
 
-FIRST VIEWPORT: An overhead gantry on a night road. The left sign has his name, one sentence and three actions; the right one holds the photo of him on a motorbike at night. Under them a 3D road runs, with a rider on a motorcycle who follows the pointer and boards that link to products. On a phone the photo follows the actions and the road runs below.
+FIRST VIEWPORT: The name in 3D letters across the full width, a red motorcycle in front of it on a wet road, one sentence and three actions at the lower left. A headlight sweeps the letters, and follows the pointer.
 
-SIGNATURE: The road. It runs in the hero, follows the scroll in the header and the career section, and is a small game at /ride. The city (a building per project, a lit window per merged pull request) is second, and the night drive on /projects is third.
+SIGNATURE: The lit name and the road. The night drive on /projects, the city on /open-source and the live checks on /proof are the other moments, one per page.
 
-RISK: Yellow is loud, so it is held to the page head and the footer. Movement can distract, so loops stop off screen, the hero has a pause button, and reading pages stay still.
+RISK: Dark and cinematic can become slow or unreadable. Scenes start over a still picture, draw only on screen, and stop on request; text sits on solid ground; day mode and reduced motion are complete versions.
 
 FORM: seed: none (unavailable)

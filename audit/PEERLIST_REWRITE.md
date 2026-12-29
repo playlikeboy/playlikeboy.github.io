@@ -1,35 +1,40 @@
-# Peerlist rewrite — peerlist.io/sh20raj
+# Peerlist rewrite: peerlist.io/sh20raj
 
-**Status: draft.** Peerlist was blocked from the audit environment, so I couldn't read your current profile. Paste it and I'll produce a scored before/after.
-Peerlist favours short copy and linked proof, so this is the LinkedIn story compressed.
+Ready to paste. Updated on 30 December 2026 to match the portfolio. Every number is sourced on https://playlikeboy.github.io/proof.
 
 ## Headline
 ```
-Software Engineer · SDE / DevOps · Merged upstream in gemini-cli, Preact, Editor.js & MoFA
+Software engineer and founder. 153 pull requests merged in other people's projects this year
 ```
 
-## Bio (≈60 words)
+## Bio
 ```
-I build software real people depend on and fix bugs in open source I don't maintain. Tech lead for Bitotsav '26 (~5,000 participants); built SopKit, 605+ client-side browser tools (4.3M requests in 30 days). Merged in gemini-cli and MoFA; Go fixes in review at Kmesh and Jaeger. B.Tech CSE, BIT Mesra '28. Open to SDE and DevOps roles.
+I build and run my own products, and fix bugs in software I don't maintain.
+
+This year 153 of my pull requests were merged in other people's projects: 67 in OneBusAway, 10 in ORAS, and others in Preact, Editor.js and Google's Gemini CLI. I was Tech Lead for Bitotsav '26, a festival of about 5,000 people.
+
+B.Tech CSE at BIT Mesra, graduating in 2028. Open to internships and new-grad roles.
 ```
 
 ## Work
-| Role | Org | Dates | One line |
+| Role | Where | Dates | One line |
 |---|---|---|---|
-| Tech Lead | Bitotsav '26 — BIT Mesra annual festival | 2025 – 2026 | Built and ran the festival platform for ~5,000 participants, including offline-capable signed-QR entry |
-| Open Source Contributor | Open source | 2022 – Present | Merged in gemini-cli, MoFA, Preact, Editor.js; Go fixes in review at Kmesh and Jaeger |
+| Founder | CampusLoop, RUXs, SopKit and five more | your start date | Design, code, billing and support for eight live products |
+| Tech Lead | Bitotsav '26, BIT Mesra's festival | 2025 to 2026 | Led and built the platform for about 5,000 participants, with entry passes that work without a network |
+| Joint Secretary | ACM BIT Mesra | 2026 to 2027 | Built the student chapter's developer platform |
+| Open-source contributor | OneBusAway, ORAS and others | 2026 to now | 153 merged pull requests |
 
-## Projects (each with a live demo and repo link)
-| Project | Live | Repo | Tagline |
-|---|---|---|---|
-| SopKit | https://sopkit.github.io | https://github.com/SopKit/sopkit.github.io | 605+ browser tools, files never leave the device. 4.3M requests in 30 days |
-| CampusLoop | https://campusloop.space | https://github.com/playlikeboy/campusloop | Student network gated by college email (1,350+ college domains) |
-| IndexFast | https://indexfast.co | https://github.com/playlikeboy/index-fast | MCP server on Cloudflare Workers that submits URLs to Google, Bing and IndexNow |
-| Daksha | https://www.daksha.life/ | https://github.com/playlikeboy/daksha | A friendly assistant that remembers your life: journal by writing, voice or video, answers with sources. Early version |
-| Bitotsav '26 | https://playlikeboy.github.io/projects/bitotsav-2026 | — | Festival platform, ~5,000 participants |
-
-## Open source section
-Add these as links: gemini-cli #20778, mofa #1577, preact #5331, editor.js #3040, jaeger #10024, kmesh PRs by playlikeboy.
+## Projects
+| Project | Live | Line |
+|---|---|---|
+| CampusLoop | https://campusloop.space | The social app for college students, with a tick for the real ones |
+| RUXs | https://ruxs.in | One app for your neighbourhood |
+| SopKit | https://sopkit.space | 1,014 free tools for PDFs, images, text and code. 4.3 million requests in one 30-day window |
+| IndexFast | https://indexfast.co | You ship pages. It gets them found |
+| Daksha | https://daksha.life | An assistant that remembers your life |
+| SketchFlow | https://sketchflow.space | Diagrams and notes saved to your own GitHub repo |
+| ScriptlyStore | https://scriptly.store | A marketplace for code |
+| RAJ: Calcutta 1940 | https://raj.campusloop.space | An open-world crime story that runs in a browser tab |
 
 ## Links
-GitHub `playlikeboy` · Portfolio `playlikeboy.github.io` · LinkedIn `sh20raj` · Resume `playlikeboy.github.io/resume.pdf`
+GitHub `playlikeboy` · Portfolio `playlikeboy.github.io` · LinkedIn `sh20raj` · Résumé `playlikeboy.github.io/resume.pdf`

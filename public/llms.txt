@@ -1,31 +1,33 @@
 # Shaswat Raj
 
-CS undergrad at BIT Mesra, India (B.Tech CSE, graduating 2028). 153 merged PRs in others' open-source projects in the last year, 67 across OneBusAway and 10 in ORAS (CNCF). I also build and run my own ventures and side projects. Looking for Google Summer of Code 2027 / LFX Mentorship, and SDE, forward deployed engineer and DevOps/platform internships and new-grad roles.
+Software engineer and founder. B.Tech CSE student at BIT Mesra, India, graduating in 2028. Founder and only engineer of eight live products, Tech Lead for Bitotsav '26, Joint Secretary of ACM BIT Mesra (2026-27). 153 pull requests merged in other people's open-source projects in the last year. Looking for software engineering, AI, full-stack, forward deployed and DevOps/platform internships and new-grad roles, and for Google Summer of Code 2027 / LFX Mentorship.
 
-## Summary
+## Open source
 
-- 153 pull requests merged in projects I don't maintain in the last year (2025-12-29 to 2026-12-29), 67 of them across six OneBusAway repos: go-gtfs (26), sidecar (12), vehicle-positions (11), wayfinder (10), watchdog (7), maglev (1). The work covers GTFS parsing, request-scoped memoization, realtime feeds and alerting.
-- 10 merged in ORAS (oras-go 9, oras 1) and 4 in openZIM/Kiwix (warc2zim 2, youtube 1, ifixit 1).
-- Also merged: preactjs/preact (#5331, #5387), codex-team/editor.js (#3040, #3048, #3049), WordPress/openverse (#5850, #5862), pingdotgg/t3code (#23775), pacocartones/free-llm-api-hub (#868, #992, #994, #1095).
+- 153 pull requests merged in projects I don't maintain, 2025-12-29 to 2026-12-29. 67 of them are in six OneBusAway repositories (public transit software): go-gtfs (26), sidecar (12), vehicle-positions (11), wayfinder (10), watchdog (7), maglev (1).
+- One of those cut an arrivals request from 426 SQL queries to 176 (OneBusAway/maglev#2237).
+- 10 merged in ORAS, the CNCF container registry library (oras-go 9, oras 1), and 4 in openZIM/Kiwix (warc2zim 2, youtube 1, ifixit 1).
+- Also merged: Google's gemini-cli (#20778), preactjs/preact (#5331, #5387), codex-team/editor.js (#3040, #3048, #3049), WordPress/openverse (#5850, #5862), pingdotgg/t3code (#23775), mofa-org/mofa (#1577), pacocartones/free-llm-api-hub (#868, #992, #994, #1095).
 - In review: Kmesh (kmesh-net/kmesh#1977, #1983, #1987, #1989), Svelte (sveltejs/svelte#19558), Prometheus (prometheus/client_golang#2266, prometheus/alertmanager#5823), Kiwix / openZIM (openzim/mwoffliner#3015).
-- Full list: https://playlikeboy.github.io/open-source
-- Tech lead for Bitotsav '26, a festival platform for about 5,000 participants.
-- Built and runs SopKit, 605+ client-side browser tools (4.3M+ requests in 30 days).
-- Every claim with its source: https://playlikeboy.github.io/proof
+- Every one: https://playlikeboy.github.io/open-source
+- 27 bugs I found in 17 projects, and what became of each: https://playlikeboy.github.io/bugs
+- Every number on this site, with its source and a way to check it: https://playlikeboy.github.io/proof
 
-## Current ventures
+## Products I founded and run
 
-- CampusLoop (https://campusloop.space): free social app for college students; anyone can join, students verify for a tick; directory of 35,352 colleges in 199 countries (feed, confessions, events, free courses & PYQs, batch chat; Web + three Android beta builds). Case study: https://playlikeboy.github.io/projects/campusloop
-- RUXs (https://ruxs.in): operating layer for everyday household services (tiffins, 20L water cans, milk, local services) with integer-paise append-only ledgers, IST cutoffs, four surfaces and Hyperdrive Postgres. Case study: https://playlikeboy.github.io/projects/ruxs
+- CampusLoop (https://campusloop.space): a social app for college students. Feed, confessions, free courses with notes and past papers, events and chat. Anyone can join; a college email or the GitHub Student Pack earns a verified tick. The directory lists 35,352 colleges in 199 countries. Web, with an Android beta. https://playlikeboy.github.io/projects/campusloop
+- RUXs (https://ruxs.in): one app for a neighbourhood. Kids' classes, a store, and daily tiffin, water and milk on one monthly bill, with an append-only ledger behind it. https://playlikeboy.github.io/projects/ruxs
+- SopKit (https://sopkit.space): 1,014 free tools for PDFs, images, text and code; most run on the visitor's own device. It served 4.3 million requests in one 30-day window, when it had 605 tools. https://playlikeboy.github.io/projects/sopkit
+- IndexFast (https://indexfast.co): watches a sitemap and submits new pages to search engines. MCP server, REST API and command line. https://playlikeboy.github.io/projects/indexfast
+- Daksha (https://daksha.life, formerly Debo): an assistant that remembers your life. Journal by text, voice or video, then ask; answers link to the entries they used. https://playlikeboy.github.io/projects/daksha
+- SketchFlow (https://sketchflow.space): diagrams and notes saved to your own GitHub repository, one commit per save. https://playlikeboy.github.io/projects/sketchflow
+- ScriptlyStore (https://scriptly.store): a marketplace for code. https://playlikeboy.github.io/projects/scriptly
+- RAJ: Calcutta 1940 (https://raj.campusloop.space): an open-world browser game written from scratch in Three.js, 36 missions across 15 districts. https://playlikeboy.github.io/projects/raj
 
-## Products & side projects
+## Other work
 
-- SketchFlow (https://sketchflow.space): Excalidraw + BlockNote Markdown backed by your own GitHub repo via atomic Git Data Trees commits and 0ms IndexedDB drafts: https://playlikeboy.github.io/projects/sketchflow
-- Daksha (formerly Debo, https://daksha.life): a friendly assistant that remembers your life (journal by text/voice/video, source-linked answers, LiveKit voice calls, Android build): https://playlikeboy.github.io/projects/daksha
-- RAJ — Calcutta 1940 (https://raj.campusloop.space): open-world 3D browser game (36 missions, 7 chapters, 15 Calcutta districts) built from scratch in Three.js on Cloudflare Workers: https://playlikeboy.github.io/projects/raj
-- IndexFast, agent-native search indexing (MCP server, API, CLI): https://playlikeboy.github.io/projects/indexfast
+- Tech Lead for Bitotsav '26, BIT Mesra's festival: a platform for about 5,000 participants, with entry passes a scanner can check without a network. https://playlikeboy.github.io/projects/bitotsav-2026
 - Tomato Player, an open-source video player in 25 npm packages: https://playlikeboy.github.io/tomato-player/
-- ScriptlyStore, a code marketplace: https://playlikeboy.github.io/projects/scriptly
 
 ## Write-ups first published here
 
@@ -67,7 +69,10 @@ CS undergrad at BIT Mesra, India (B.Tech CSE, graduating 2028). 153 merged PRs i
 
 ## Other pages
 
+- Résumé, one page: https://playlikeboy.github.io/resume.pdf
+- How I got here: https://playlikeboy.github.io/story
 - Timeline, every merge, post and launch by day: https://playlikeboy.github.io/timeline
+- Are my products up: https://playlikeboy.github.io/status
 - Ride, a small browser game on the site's own 3D road: https://playlikeboy.github.io/ride
 
 ## Support & Contact

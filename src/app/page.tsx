@@ -1,19 +1,19 @@
 import Link from "next/link";
+import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
 import { DATA } from "@/data/resume";
 import { roles } from "@/data/roles";
 import { getPostIndex } from "@/data/blog";
-import { DatePlate } from "@/components/date-plate";
 import { fixes } from "@/data/ventures";
 import { stage } from "@/data/stage";
 import { CONTRIBUTIONS_REFRESHED } from "@/data/contributions";
-import { Ext, State } from "@/components/sign";
-import { CareerRoad, type Stop } from "@/components/career-road";
-import { FixDiagram } from "@/components/fix-diagram";
+import { Ext, Shot } from "@/components/sign";
+import { Hero } from "@/components/home/hero";
+import { ProductStack } from "@/components/home/product-stack";
+import { Workshop } from "@/components/home/workshop";
+import { Lit } from "@/components/home/lit";
 import { Flap } from "@/components/flap";
-import { HeroRoad } from "@/components/road/hero-road";
 import { MergeBoard } from "@/components/merge-board";
-import { ProductStage } from "@/components/product-stage";
 import { MergeCity } from "@/components/merge-city";
 import { seriesStats } from "@/lib/series";
 
@@ -40,14 +40,16 @@ const day = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 // The road so far. Dates are on the resume and in src/data/claims.ts.
-const roadLink = "underline decoration-white/50 hover:decoration-white";
-const road: Stop[] = [
+const road: { when: string; what: ReactNode; detail: string }[] = [
   { when: "Class 7", what: "First programs", detail: "Small and messy, to answer one question: can I build this myself?" },
   { when: "2025", what: "Web team, Bitotsav '25", detail: "Built the fest site's frontend and its first QR entry system." },
-  { when: "2026", what: "Tech Lead, Bitotsav '26", detail: "Led the platform for about 5,000 participants and ran it live.", link: <Link href="/projects/bitotsav-2026" className={roadLink}>Tech Lead, Bitotsav &apos;26</Link> },
-  { when: "2026–27", what: "Joint Secretary, ACM BIT Mesra", detail: "Built the student chapter's developer platform.", link: <Ext href="https://acm-bitmesra.github.io" className={roadLink}>Joint Secretary, ACM BIT Mesra</Ext> },
+  { when: "2026", what: <Link href="/projects/bitotsav-2026" className="a-link">Tech Lead, Bitotsav &apos;26</Link>, detail: "Led the platform for about 5,000 participants and ran it live." },
+  { when: "2026–27", what: <Ext href="https://acm-bitmesra.github.io">Joint Secretary, ACM BIT Mesra</Ext>, detail: "Built the student chapter's developer platform." },
   { when: "May 2028", what: "Graduating", detail: "B.Tech in Computer Science and Engineering, BIT Mesra." },
 ];
+
+// One screen each. The other four are below them, and all eight are on /projects.
+const FULL = ["campusloop", "ruxs", "sopkit", "raj"];
 
 // A mix for a first visit: recent fixes, product notes, and an older guide.
 const PICKS = [
@@ -65,65 +67,76 @@ export default function Home() {
 
   return (
     <>
-      <section className="hero" aria-labelledby="name">
-        <HeroRoad />
-        <div className="shell hero-in">
-          <div className="gantry text-ink">
-            <div className="flex h-full flex-col justify-center px-5 pb-6 pt-7 sm:px-9 sm:pb-8 sm:pt-9">
-              <h1 id="name" className="text-[length:clamp(3.1rem,1.4rem+6vw,5.75rem)] lg:text-[length:clamp(4rem,1.43rem+4.8vw,5.75rem)] leading-[0.92] tracking-[-0.035em]">Shaswat Raj</h1>
-              <p className="mt-4 max-w-[31ch] text-[length:clamp(1.4rem,1.1rem+1.1vw,2.1rem)] font-bold leading-[1.14] tracking-tight">
-                I build and run my own products, and fix bugs in software I don&apos;t maintain.
-              </p>
-              <p className="mt-4 max-w-[54ch] leading-snug sm:text-lg sm:leading-snug">
-                Tech Lead of Bitotsav &apos;26, Joint Secretary of ACM BIT Mesra, and a computer science student there until May 2028.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3 [--foreground:var(--ink)]">
-                <a href="/resume.pdf" className="btn btn-solid"><span>Résumé<span className="hidden sm:inline"> (1 page)</span></span></a>
-                <Ext href="https://github.com/playlikeboy" className="btn">GitHub</Ext>
-                <a href="mailto:sh20raj@gmail.com" className="btn">Email me</a>
-              </div>
-            </div>
-          </div>
-          <div className="gantry">
-            {/* eslint-disable-next-line @next/next/no-img-element -- static export: file is pre-sized */}
-            <img
-              src="/shots/shaswat-800.webp"
-              width={800}
-              height={800}
-              alt="Shaswat Raj smiling on a red motorcycle on a campus road at night"
-              fetchPriority="high"
-              className="hero-photo"
-            />
-          </div>
-        </div>
-        <Link href="/ride" className="hero-ride">Ride this road</Link>
-      </section>
-
-      <section id="systems" className="shell pt-16 sm:pt-24" aria-labelledby="products-h">
-        <h2 id="products-h" className="text-[length:var(--step-3)]">Products I founded and run</h2>
-        <p className="mb-8 mt-4 max-w-measure text-[length:var(--step-1)] leading-snug text-muted-foreground">
-          I&apos;m the only engineer on each one, so the billing, the outages and the support inbox are mine too. Pick one.
+      <Hero>
+        <p className="text-[length:clamp(1.4rem,1.05rem+1.15vw,2.15rem)] font-bold leading-[1.16] tracking-tight">
+          I build and run my own products, and fix bugs in software I don&apos;t maintain.
         </p>
-        <ProductStage items={stage} />
+        <p className="mt-6 flex flex-wrap gap-3">
+          <a href="/resume.pdf" className="btn btn-solid"><span>Résumé<span className="max-sm:hidden"> (1 page)</span></span></a>
+          <Ext href="https://github.com/playlikeboy" className="btn hero-btn">GitHub</Ext>
+          <a href="mailto:sh20raj@gmail.com" className="btn hero-btn">Email me</a>
+        </p>
+      </Hero>
+
+      <section className="rider night" aria-label="About me">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static export: file is pre-sized */}
+        <img src="/shots/shaswat-800.webp" width={800} height={800} alt="Shaswat Raj smiling on a red motorcycle on a campus road at night" loading="lazy" decoding="async" className="rider-photo" />
+        <div className="rider-words">
+          <Lit className="pave pave-mixed text-[length:clamp(2rem,1.1rem+3.3vw,4.6rem)] !leading-[1.3]">
+            {`I led the tech for a festival of 5,000 people, I run ${stage.length} products on my own, and other projects have merged ${seriesStats.merged} of my pull requests.`}
+          </Lit>
+          <dl className="rider-facts">
+            <div><dt>Tech Lead</dt><dd>Bitotsav &apos;26, BIT Mesra&apos;s fest</dd></div>
+            <div><dt>Joint Secretary</dt><dd>ACM BIT Mesra, 2026–27</dd></div>
+            <div><dt>B.Tech CSE</dt><dd>BIT Mesra, until May 2028</dd></div>
+          </dl>
+        </div>
       </section>
 
-      <section id="series" className="mt-20 sm:mt-28" aria-labelledby="oss-h">
+      <section id="systems" className="night" aria-labelledby="products-h">
+        <div className="shell flex flex-wrap items-end justify-between gap-x-12 gap-y-4 pb-12 pt-24 sm:pt-36">
+          <h2 id="products-h" className="pave text-[length:var(--pave-3)] !leading-[1.12]">Products</h2>
+          <p className="max-w-[34ch] pb-4 text-[length:var(--step-1)] leading-snug text-muted-foreground">
+            I founded each one and I&apos;m its only engineer, so the billing, the outages and the support inbox are mine too.
+          </p>
+        </div>
+        <ProductStack items={stage.filter((x) => FULL.includes(x.id))} />
+        <div className="shell pt-20 sm:pt-28">
+          <h3 className="pave text-[length:var(--pave-1)]">Also running</h3>
+          <ul className="also">
+            {stage.filter((x) => !FULL.includes(x.id)).map(({ id, v, bg, ink }) => (
+              <li key={id} data-ink={ink} style={{ "--panel": bg } as CSSProperties}>
+                <Link href={v.study}>
+                  <span className="also-words">
+                    <span className="pave also-name">{v.name}</span>
+                    <span className="mt-1 block max-w-[30ch] text-lg font-semibold leading-snug">{v.line}</span>
+                  </span>
+                  <Shot shot={v.shot} sizes="(min-width: 1024px) 620px, 100vw" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-10"><Link href="/projects" className="btn">Ride past all eight</Link></p>
+        </div>
+      </section>
+
+      <section id="series" className="night pt-24 sm:pt-36" aria-labelledby="oss-h">
         <MergeCity total={seriesStats.merged}>
-          <div className="max-w-[30rem]">
-            <h2 id="oss-h" className="text-[length:var(--step-2)]">
-              <Flap value={seriesStats.merged} className="flap-lg mb-4 !block" />
-              pull requests merged in projects I don&apos;t maintain
+          <div className="max-w-[44rem]">
+            <h2 id="oss-h">
+              <Flap value={seriesStats.merged} className="flap-lg !block" />
+              <span className="pave mt-5 block text-[length:var(--pave-2)] !leading-[1.14]">Merged</span>
             </h2>
-            <p className="mt-4 max-w-[36ch] text-[length:var(--step-1)] leading-snug">
-              Each building is a project. Each lit window is a fix its maintainers merged.
+            <p className="mt-3 max-w-[36ch] text-[length:var(--step-1)] leading-snug">
+              Pull requests in projects I don&apos;t maintain. Each building is a project, and each lit window is one its maintainers merged.
             </p>
             <p className="mt-6">
-              <Link href="/open-source" className="btn border-white bg-white !text-ink hover:!bg-sign-yellow">See every pull request</Link>
+              <Link href="/open-source" className="btn btn-solid">See every pull request</Link>
             </p>
           </div>
         </MergeCity>
         <div className="shell">
-          <details className="city-counts sign-green">
+          <details className="city-counts sign-green sheet sheet-green">
             <summary>The counts, by project and by month</summary>
             <div className="px-5 pb-8 sm:px-10">
               <MergeBoard />
@@ -136,70 +149,67 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="shell pt-20 sm:pt-28" aria-labelledby="fixes-h">
-        <h2 id="fixes-h" className="text-[length:var(--step-3)]">What I fixed</h2>
-        <ul className="mt-10 grid gap-x-10 gap-y-14 md:grid-cols-2 xl:grid-cols-3">
-          {fixes.map((f) => (
-            <li key={f.pr} className="flex flex-col">
-              <FixDiagram name={f.diagram} />
-              <p className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-muted-foreground">
-                <span className="font-bold text-foreground">{f.project}</span> {f.lang} <State state={f.state} />
-              </p>
-              <h3 className="mt-2 text-[1.4rem]">{f.title}</h3>
-              <p className="mt-2 max-w-measure text-muted-foreground">{f.body}</p>
-              <p className="mt-2.5 flex flex-wrap gap-x-5 font-semibold">
-                <Ext href={f.pr}>{f.prLabel}</Ext>
-                {f.post && <Link href={f.post} className="a-link">Read the write-up</Link>}
-              </p>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-12">
-          <Link href="/bugs" className="a-link font-semibold">Bug journal: every bug I reproduced and filed</Link>
-        </p>
-      </section>
-
-      <section className="asphalt mt-24 overflow-hidden" aria-labelledby="road-h">
-        <div className="shell pb-20 pt-16 sm:pb-24 sm:pt-20">
-          <h2 id="road-h" className="text-[length:var(--step-3)]">From the web team to leading it</h2>
-          <div className="mt-10"><CareerRoad stops={road} /></div>
-          <p className="mt-10"><Link href="/story" className="a-link font-semibold">Read the whole story</Link></p>
+      <section className="night pt-24 sm:pt-36" aria-labelledby="fixes-h">
+        <div className="shell">
+          <h2 id="fixes-h" className="pave text-[length:var(--pave-3)] !leading-[1.12]">Fixed</h2>
+          <Workshop items={fixes} />
+          <p className="mt-12"><Link href="/bugs" className="btn">Every bug I found</Link></p>
         </div>
       </section>
 
-      <div className="shell grid gap-x-16 gap-y-20 pt-20 sm:pt-28 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <section id="writing" aria-labelledby="writing-h">
-          <h2 id="writing-h" className="text-[length:var(--step-2)]">Writing</h2>
-          <ul className="mt-6 border-t-2 border-foreground">
-            {picks.map((p) => (
-              <li key={p.slug} className="border-b border-border">
-                <Link href={`/blog/${p.slug}`} className="row-link post-row !py-4">
-                  <DatePlate date={p.publishedAt} />
-                  <span className="self-center">
-                    <span className="row-title block text-xl font-bold leading-snug tracking-tight">{p.title}</span>
-                    <span className="mt-0.5 block text-[0.9375rem] text-muted-foreground">{p.topics.join(", ")}, {p.publishedAt.slice(0, 4)}</span>
-                  </span>
-                </Link>
+      <section className="night pt-24 sm:pt-36" aria-labelledby="road-h">
+        <div className="shell">
+          <h2 id="road-h" className="pave pave-mixed max-w-[16ch] text-[length:var(--pave-2)] !leading-[1.22]">From the web team to leading it</h2>
+          <ol className="years">
+            {road.map((s) => (
+              <li key={s.when}>
+                <p className="pave years-when">{s.when}</p>
+                <div className="years-what">
+                  <h3 className="text-[length:clamp(1.35rem,1.1rem+1vw,2rem)]">{s.what}</h3>
+                  <p className="mt-1.5 max-w-[38ch] text-lg text-muted-foreground">{s.detail}</p>
+                </div>
               </li>
             ))}
-          </ul>
-          <p className="mt-5"><Link href="/blog" className="a-link font-semibold">All {posts.length} posts</Link></p>
-        </section>
+          </ol>
+          <p className="mt-12"><Link href="/story" className="btn">Read the whole story</Link></p>
+        </div>
+      </section>
 
-        <section id="roles" aria-labelledby="roles-h">
-          <h2 id="roles-h" className="text-[length:var(--step-2)]">Hiring for one role?</h2>
-          <p className="mt-3 text-muted-foreground">Each page has the evidence for that role, with a résumé to match.</p>
-          <ul className="mt-6 border-t-2 border-foreground">
-            {roles.map((r) => (
-              <li key={r.slug} className="flex items-baseline justify-between gap-4 border-b border-border">
-                <Link href={`/roles/${r.slug}`} className="row-link min-w-0 flex-1 py-3.5">
-                  <span className="row-title text-lg font-bold leading-snug">{r.title}</span>
-                </Link>
-                <a href={`/resume-${r.slug}.pdf`} aria-label={`Résumé for ${r.title}, PDF`} className="a-link shrink-0 py-3.5 font-semibold">PDF</a>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <div className="night pt-24 sm:pt-36">
+        <div className="shell grid grid-cols-1 gap-x-20 gap-y-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <section id="writing" aria-labelledby="writing-h">
+            <h2 id="writing-h" className="pave text-[length:var(--pave-2)] !leading-[1.14]">Writing</h2>
+            <ul className="mt-6 border-t border-border">
+              {picks.map((p) => (
+                <li key={p.slug} className="border-b border-border">
+                  <Link href={`/blog/${p.slug}`} className="write-row">
+                    <span className="block text-[length:clamp(1.3rem,1.1rem+0.7vw,1.75rem)] font-bold leading-snug tracking-tight">{p.title}</span>
+                    <span className="mt-1 block text-muted-foreground">{day(p.publishedAt)}, {p.topics.join(", ")}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-8"><Link href="/blog" className="btn">All {posts.length} posts</Link></p>
+          </section>
+
+          <section id="roles" aria-labelledby="roles-h" className="self-start lg:sticky lg:top-24">
+            <div className="gantry sign-green sheet sheet-green">
+              <h2 id="roles-h" className="pave text-[length:var(--pave-1)] !leading-[1.2]">Hiring for one role?</h2>
+              <p className="mt-2 max-w-[40ch] text-lg leading-snug text-muted-foreground">Take the exit. Each page has the evidence for that role, and a résumé to match.</p>
+              <ul className="mt-6">
+                {roles.map((r) => (
+                  <li key={r.slug} className="gantry-exit">
+                    <Link href={`/roles/${r.slug}`}>
+                      <span>{r.title}</span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" /></svg>
+                    </Link>
+                    <a href={`/resume-${r.slug}.pdf`} aria-label={`Résumé for ${r.title}, PDF`} className="gantry-pdf">PDF</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        </div>
       </div>
     </>
   );

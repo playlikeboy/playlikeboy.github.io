@@ -84,7 +84,7 @@ const bitotsav = (...points: string[]): Job => ({ org: "Bitotsav", about: "annua
 
 const P = {
   campusloop: { name: "CampusLoop", tech: "Next.js, TypeScript, PostgreSQL, Redis, Cloudflare Workers", link: "campusloop.space", points: ["Built a social app for college students, live on web with an Android beta. A college email or GitHub Student Pack earns a verified tick; the directory covers **35,352 colleges** in 199 countries."] },
-  sopkit: { name: "SopKit", tech: "Next.js, TypeScript, WebAssembly", link: "sopkit.github.io", points: ["Built 605+ file and text tools that run on the visitor's own device. **4.3M requests** and 213K visits in one 30-day window, with no application server to run."] },
+  sopkit: { name: "SopKit", tech: "Next.js, TypeScript, WebAssembly", link: "sopkit.space", points: ["Built 1,014 free tools for files, text and code, most of which run on the visitor's own device. Served **4.3M requests** and 213K visits in one 30-day window."] },
   indexfast: { name: "IndexFast", tech: "TypeScript, Cloudflare Workers, Model Context Protocol (MCP)", link: "indexfast.co", points: ["Built a service that watches a sitemap and submits new pages to search engines. One core serves an MCP server for AI agents, a REST API and an npm CLI."] },
   ruxs: { name: "RUXs", tech: "Next.js, PostgreSQL, Cloudflare Workers", link: "ruxs.in", points: ["Built daily tiffin, water and milk orders for a neighbourhood. Vendors get a morning run sheet, and monthly bills come from a ledger that is only ever added to."] },
   scriptly: { name: "ScriptlyStore", tech: "Next.js, PostgreSQL, Razorpay", link: "scriptly.store", points: ["Built a code marketplace. The server recomputes every price, and a download unlocks only after the payment is verified."] },

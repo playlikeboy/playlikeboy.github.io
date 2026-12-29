@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   ...caseStudyMetadata(
     "sopkit",
     "SopKit (formerly 30tools)",
-    "30tools is now SopKit: 605+ browser tools that run on the visitor's device. 4.3M+ requests and 213K+ visits in 30 days.",
+    "30tools is now SopKit: 1,014 free tools for PDFs, images, text and code. Most run on the visitor's own device.",
   ),
 };
 

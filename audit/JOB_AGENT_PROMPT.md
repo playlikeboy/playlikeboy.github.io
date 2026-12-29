@@ -33,7 +33,8 @@ Facts you may use, in my words:
 - **Merged upstream:** google-gemini/gemini-cli #20778, mofa-org/mofa #1577 #1587 #1594 (Rust), preactjs/preact #5331, codex-team/editor.js #3040. The gemini-cli and MoFA PRs were authored as @SH20RAJ, my previous account; GitHub shows them as "ghost". The gemini-cli merge commit f11bd3d carries my name.
 - **In review:** four Go fixes in kmesh-net/kmesh, jaegertracing/jaeger #10024, plus Lexical, Radix UI, micromark and others. 14 bugs filed upstream.
 - **Bitotsav '26:** tech lead for BIT Mesra's festival, ~5,000 participants.
-- **SopKit:** 605+ client-side browser tools; 4.3M requests and 213K visits in 30 days. Self-reported, from my analytics post.
+- **SopKit** (sopkit.space): 1,014 free browser tools; 4.3M requests and 213K visits in one 30-day window, when it had 605 tools. Self-reported, from my analytics post.
+- **Open source, last 12 months:** 153 pull requests merged in other people's projects (counted 29 December 2026): 67 in OneBusAway, 10 in ORAS.
 - **CampusLoop:** student network; sign-up accepts the email domains of 1,350+ Indian colleges. That is not a user count.
 - **AICTE Productization Fellowship 2025:** national Top 500 (Kishan AI).
 

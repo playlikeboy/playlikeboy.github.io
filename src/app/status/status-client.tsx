@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Lamps } from "@/components/proof-list";
 
 const SUMMARY_URL =
   "https://raw.githubusercontent.com/playlikeboy/playlikeboy.github.io/status/summary.json";
@@ -28,7 +29,7 @@ export function StatusClient() {
   if (failed) {
     return (
       <p className="text-muted-foreground">
-        No check results yet. The first run of the uptime workflow creates them.
+        The results didn&apos;t load. They are kept on the status branch, linked above.
       </p>
     );
   }
@@ -39,20 +40,22 @@ export function StatusClient() {
       <p className="meta">
         <b>Last check:</b> {new Date(data.updated).toUTCString()}
       </p>
-      <ul className="mt-3 divide-y divide-border border-y border-border">
+      <ul className="mt-6 border-t border-border">
         {data.sites.map((s) => (
-          <li key={s.url} className="flex items-center justify-between gap-4 py-4">
-            <div className="min-w-0">
-              <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-xl font-bold decoration-2 underline-offset-4 hover:underline">
-                {s.name}
-              </a>
-              <p className="text-[0.9375rem] tabular-nums text-muted-foreground">
-                {s.uptime30d !== null ? `${s.uptime30d}% up over ${s.checks} checks` : "no data"}, averaging {s.avgMs} ms
+          <li key={s.url} className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-border py-6 sm:flex-nowrap sm:gap-8">
+            <Lamps state={s.current.ok ? "yes" : "no"} />
+            <div className="min-w-0 flex-1">
+              <h2 className={`pave text-[length:var(--pave-1)] !leading-[1.2]${s.name === "RUXs" ? " pave-mixed" : ""}`}>
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className="decoration-2 underline-offset-8 hover:underline">{s.name}</a>
+              </h2>
+              <p className="text-lg text-muted-foreground">
+                {s.current.ok ? `Up, answered in ${s.current.ms} ms` : `Down (${s.current.status || "no answer"})`}
               </p>
             </div>
-            <span className={`state ${s.current.ok ? "state-go" : "bg-destructive text-destructive-foreground"}`}>
-              {s.current.ok ? "Up" : `Down (${s.current.status || "no response"})`}
-            </span>
+            <p className="text-lg tabular-nums leading-snug max-sm:basis-full max-sm:pl-[3.4rem] sm:text-right">
+              <b>{s.uptime30d === null ? "No data" : `${s.uptime30d}% up`}</b>
+              <span className="text-[0.9375rem] text-muted-foreground max-sm:ml-2 sm:block">over {s.checks} checks</span>
+            </p>
           </li>
         ))}
       </ul>

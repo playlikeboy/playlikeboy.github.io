@@ -2,7 +2,7 @@
 // (no JavaScript, reduced motion, off screen) each shows the repaired state.
 import type { ReactNode } from "react";
 
-export type DiagramName = "queries" | "cancel" | "mirror" | "convert" | "cron" | "nil" | "service-day" | "charset" | "untimed" | "projection";
+export type DiagramName = "queries" | "cancel" | "mirror" | "convert" | "cron" | "nil" | "service-day" | "charset" | "untimed" | "projection" | "gate";
 
 const RED = "#ff7a6e", GREEN = "#37e29a", YELLOW = "#ffc814", WHITE = "#eef2f5", DIM = "#8d98a5", BOX = "#2c343d";
 const Bug = ({ children }: { children: ReactNode }) => <g className="fx-bug">{children}</g>;
@@ -122,6 +122,20 @@ const art: Record<DiagramName, ReactNode> = {
       <Fix><T x={117} y={122} anchor="middle" fill={DIM}>no time</T><T x={203} y={122} anchor="middle" fill={DIM}>no time</T><T x={160} y={158} anchor="middle" fill={GREEN}>left empty, delay carried on</T></Fix>
     </>
   ),
+  gate: (
+    <>
+      <rect x={12} y={72} width={56} height={62} rx={6} fill="#fff" /><path d="M20 84h16v16H20zM46 84h12v12H46zM20 110h12v12H20zM42 106h6v6h-6zM52 104h8v8h-8zM40 118h8v6h-8zM54 118h6v6h-6z" fill="#15191e" />
+      <T x={40} y={152} anchor="middle" fill={DIM}>pass</T>
+      <rect x={112} y={64} width={48} height={80} rx={9} fill={BOX} stroke={DIM} strokeWidth={2.5} />
+      <T x={136} y={162} anchor="middle" fill={DIM}>scanner</T>
+      <path d="M68 103H112" stroke={DIM} strokeWidth={3} strokeDasharray="7 5" />
+      <path d="M160 84Q190 84 196 62T226 40" fill="none" stroke={DIM} strokeWidth={3} strokeDasharray="7 5" />
+      <Box x={226} y={24} w={80} h={32}>server</Box>
+      <Bug><path d="M186 58L204 76M204 58L186 76" stroke={RED} strokeWidth={4.5} strokeLinecap="round" /><T x={136} y={110} anchor="middle" size={22} weight={800} fill={RED}>…</T><path d="M214 118H306" stroke={RED} strokeWidth={7} strokeLinecap="round" /><T x={306} y={162} anchor="end" weight={800} fill={RED}>no signal, no entry</T></Bug>
+      <Fix><path d="M122 104L133 116L151 92" fill="none" stroke={GREEN} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" /><path d="M214 118L268 66" stroke={GREEN} strokeWidth={7} strokeLinecap="round" /><T x={306} y={162} anchor="end" weight={800} fill={GREEN}>checked on the phone</T></Fix>
+      <rect x={206} y={112} width={14} height={34} rx={3} fill={DIM} />
+    </>
+  ),
   projection: (
     <>
       <path d="M0 70H320" stroke="#46505b" strokeWidth={2} />
@@ -147,15 +161,20 @@ const alt: Record<DiagramName, string> = {
   charset: "The alphabet with the range a to w marked, then a to z. The name mac-cyrillic is cut to mac-c until the range is complete.",
   untimed: "A bus line with two untimed stops. They used to be predicted at 00:03. Now they stay empty.",
   projection: "A road running to the horizon with three signs that shrink with distance.",
+  gate: "A pass is shown to a scanner at a gate. A scanner that has to ask a server is stuck without a signal. With a signed pass it checks the signature itself and the gate opens.",
 };
+// Most drawings are before and after a fix. This one compares two designs.
+const tags: Partial<Record<DiagramName, [string, string]>> = { gate: ["Asks a server", "Signed pass"] };
 
 export function FixDiagram({ name, className = "" }: { name: DiagramName; className?: string }) {
+  const [bad, good] = tags[name] ?? ["Before", "After"];
+  const w = (t: string) => 14 + t.length * 7.6;
   return (
     <svg viewBox="0 0 320 180" role="img" aria-label={alt[name]} data-motion="" className={`fix-diagram ${className}`}>
       {name !== "projection" && (
         <g aria-hidden="true">
-          <Bug><rect x={14} y={14} width={62} height={24} rx={5} fill={RED} /><T x={45} y={31} anchor="middle" weight={800}><tspan fill="#15191e">Before</tspan></T></Bug>
-          <Fix><rect x={14} y={14} width={52} height={24} rx={5} fill={GREEN} /><T x={40} y={31} anchor="middle" weight={800}><tspan fill="#15191e">After</tspan></T></Fix>
+          <Bug><rect x={14} y={14} width={w(bad)} height={24} rx={5} fill={RED} /><T x={14 + w(bad) / 2} y={31} anchor="middle" weight={800}><tspan fill="#15191e">{bad}</tspan></T></Bug>
+          <Fix><rect x={14} y={14} width={w(good)} height={24} rx={5} fill={GREEN} /><T x={14 + w(good) / 2} y={31} anchor="middle" weight={800}><tspan fill="#15191e">{good}</tspan></T></Fix>
         </g>
       )}
       <g aria-hidden="true">{art[name]}</g>

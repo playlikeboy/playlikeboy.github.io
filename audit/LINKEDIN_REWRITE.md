@@ -1,4 +1,6 @@
-# LinkedIn rewrite — linkedin.com/in/sh20raj
+# LinkedIn rewrite: linkedin.com/in/sh20raj
+
+Headline, About, Experience and Featured were updated on 30 December 2026 to match the portfolio. Every number is sourced on https://playlikeboy.github.io/proof.
 
 **Status: draft built from verified sources (resume, portfolio, GitHub).** LinkedIn needs a login, so I couldn't read your current
 headline, About or experience. The before/after audit and the buzzword scan need your current text. Paste a "Save to PDF" export or the
@@ -34,40 +36,40 @@ Read via the LinkedIn API through Composio (connection removed afterwards). The 
 
 ## Headline (≤220 characters)
 
-**A, recommended (186 chars):**
+**A, recommended:**
 ```
-Software Engineer | SDE · DevOps · Open Source | Merged in Google's gemini-cli & MoFA | Tech Lead, Bitotsav '26 (~5,000) | Joint Secretary, ACM BIT Mesra | CSE '28
-```
-
-**B, DevOps-leaning (163 chars):**
-```
-Software Engineer | SDE · DevOps · Open Source | Go fixes in Kmesh & Jaeger, merged in gemini-cli & MoFA | Built SopKit: 4.3M requests in 30 days | BIT Mesra '28
+Software Engineer | 153 PRs merged in open source this year (OneBusAway, ORAS, Gemini CLI) | Founder, CampusLoop | Tech Lead, Bitotsav '26 | BIT Mesra CSE '28
 ```
 
-**C, outcome-first (188 chars):**
+**B, for platform and DevOps roles:**
 ```
-Software Engineer | SDE · DevOps · Open Source | I ship software real users rely on: ~5,000-person festival platform, 605-tool browser suite | Merged upstream in gemini-cli, Preact, MoFA
+Software Engineer | Go · DevOps · Platform | 10 PRs merged in ORAS (CNCF), 67 in OneBusAway | Built SopKit: 4.3M requests in 30 days | BIT Mesra CSE '28
 ```
 
-Start with A. It puts the recruiter search terms first ("Software Engineer", "SDE", "DevOps") and the proof a stranger can check
-(Google's repo) right after them. Switch to B for a month if most of what you apply to is platform/SRE.
+**C, for startups:**
+```
+Founder and Software Engineer | CampusLoop, RUXs, SopKit | 153 PRs merged in open source this year | Tech Lead, Bitotsav '26 | BIT Mesra CSE '28
+```
+
+Start with A. It has the job title recruiters search for, then something they can check. Use B or C while most of what you apply to is that kind of role.
 
 ---
 
-## About (≈190 words, first person)
+## About (first person)
 
 ```
-My code has been merged into Google's gemini-cli, Preact, Editor.js and MoFA by maintainers who had never heard of me. That's the bar I hold my own projects to.
+I build and run my own products, and fix bugs in software I don't maintain.
 
-I'm a B.Tech CSE student at BIT Mesra (graduating 2028) and I build software that real people depend on:
+In the last year, maintainers merged 153 of my pull requests. 67 are in OneBusAway, the software behind public transit apps, where I cut one arrivals request from 426 database queries to 176. Ten are in ORAS, a CNCF project. Others are in Preact, Editor.js and Google's Gemini CLI.
 
-• Bitotsav '26: I was tech lead for a festival of ~5,000 participants. I built registration, team and points workflows, the admin panel and signed-QR entry that keeps working in no-network zones, then ran it live through the event.
-• SopKit: 605+ browser tools that process files on the user's device. I built and run it alone; it served 4.3M+ requests and 213K+ visits in 30 days.
-• Open source: merged fixes in gemini-cli (TypeScript) and MoFA (Rust); Go fixes in review at Kmesh and Jaeger, each starting from a bug I reproduced and filed.
+I was Tech Lead for Bitotsav '26, BIT Mesra's festival. I led and built the platform for about 5,000 participants, with entry passes the scanner can check when there is no mobile signal, and ran it live through the event.
 
-Stack: TypeScript, Go, Python, Node.js, PostgreSQL, Redis, Docker, GitHub Actions, Cloudflare Workers, Linux.
+I founded eight products and I'm the only engineer on each: CampusLoop, a social app for college students; RUXs, one app for a neighbourhood; SopKit, 1,014 free browser tools that served 4.3 million requests in one 30-day window; and five more.
 
-I'm looking for SDE, forward-deployed and DevOps/platform internships and new-grad roles, in India or remote. If you're hiring for one, my portfolio has a page of evidence per role: playlikeboy.github.io. Or email sh20raj@gmail.com.
+I work in TypeScript, Go, Python and SQL. I'm studying Computer Science at BIT Mesra, graduating in 2028, and looking for internships and new-grad roles in software, full-stack, AI, forward deployed or platform engineering, in India or remote.
+
+Every number here has a source you can check: playlikeboy.github.io/proof
+sh20raj@gmail.com
 ```
 
 ---
@@ -95,16 +97,28 @@ ACM BIT Mesra (student chapter)
 
 ```
 Open Source Contributor
-Self-employed / Open source
-2022 – Present
+OneBusAway, ORAS, Gemini CLI and others · Self-employed
+2026 – Present · Remote
 
-• Merged: google-gemini/gemini-cli #20778 (turn cancellation now reaches in-flight chat-compression requests).
-• Merged: mofa-org/mofa #1577, #1587, #1594 (Rust: panic-free cron parsing, #[non_exhaustive] public enums); preactjs/preact #5331; codex-team/editor.js #3040.
-• In review: kmesh-net/kmesh (Go: CNI nil-pointer panic, duplicate DNS refresh loops) and jaegertracing/jaeger #10024 (reject out-of-range sampling config).
-Skills: TypeScript · Go · Rust · Git
+• OneBusAway (67 merged): cut one arrivals request from 426 SQL queries to 176, and fixed trips matched to the wrong day when the clocks change.
+• ORAS, a CNCF project (10 merged): fixed registry mirrors being asked for the wrong path.
+• Google Gemini CLI: cancelling a turn now also stops its background request.
+• Editor.js and Preact: kept formatting when a block is converted, and corrected input types.
+Skills: Go · TypeScript · SQL · Git
 ```
 
-Add SopKit, CampusLoop, IndexFast and Kishan AI under **Projects** (not Experience), each with the live link and the one-line description from the resume.
+```
+Founder and Software Engineer
+CampusLoop, RUXs, SopKit and others · Self-employed
+(your start date) – Present · Ranchi, India
+
+• Design, build and run eight products alone, including billing and support.
+• SopKit: 1,014 free browser tools. Served 4.3M requests and 213K visits in one 30-day window.
+• CampusLoop: social app for college students, on web with an Android beta. The directory lists 35,352 colleges in 199 countries.
+Skills: Next.js · TypeScript · PostgreSQL · Cloudflare Workers
+```
+
+Also add CampusLoop, RUXs, SopKit, IndexFast and Kishan AI under **Projects**, each with the live link and the one-line description from the resume.
 
 **Education:** Birla Institute of Technology, Mesra — Bachelor of Technology, Computer Science & Engineering — 2024 – 2028 (use your real start year). Add CGPA if it's 7.5 or higher.
 
@@ -116,7 +130,7 @@ Add SopKit, CampusLoop, IndexFast and Kishan AI under **Projects** (not Experien
 
 1. **Link:** https://playlikeboy.github.io — "Portfolio, with a page of evidence each for SDE, FDE and DevOps roles"
 2. **Link:** https://github.com/google-gemini/gemini-cli/pull/20778 — "Merged fix in Google's gemini-cli"
-3. **Link:** https://playlikeboy.github.io/projects/sopkit — "SopKit: 605+ browser tools, 4.3M requests in 30 days"
+3. **Link:** https://playlikeboy.github.io/projects/sopkit — "SopKit: 1,014 free tools, 4.3M requests in 30 days"
 4. **Post:** your Bitotsav '26 post (activity 7442608760193216512)
 
 ---

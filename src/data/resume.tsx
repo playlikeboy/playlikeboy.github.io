@@ -28,7 +28,7 @@ export const DATA = {
   location: "Ranchi, India",
   locationLink: "https://www.google.com/maps/place/India",
   description:
-    "Software engineer and open-source builder.",
+    "Software engineer and founder.",
   summary:
     "I'm Shaswat Raj, a CS undergrad at BIT Mesra. In the last year I've had 153 pull requests merged in open-source projects I don't maintain: 67 across six OneBusAway repos (GTFS parsing, realtime vehicle feeds and alerting, mostly in Go), 10 in ORAS, and others in Preact, Editor.js, Radix UI, Openverse, T3 Code and Kiwix/openZIM. More are in review at Kmesh, Svelte, Prometheus and Lexical.\n\nI also build and run my own ventures and side projects end to end, from CampusLoop and RUXs to SketchFlow, Daksha and RAJ.",
   avatarUrl: "https://gitlab.com/uploads/-/system/user/avatar/7770239/avatar.png",

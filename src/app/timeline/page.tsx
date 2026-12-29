@@ -10,10 +10,10 @@ import { TimelineList, type Day } from "@/components/timeline-list";
 const description = `A dated log of Shaswat Raj's work: ${seriesStats.merged} merged pull requests, posts and product launches, day by day.`;
 
 export const metadata: Metadata = {
-  title: { absolute: `Timeline — ${DATA.name}` },
+  title: { absolute: `Timeline | ${DATA.name}` },
   description,
   alternates: { canonical: `${DATA.url}/timeline` },
-  openGraph: { title: `Timeline — ${DATA.name}`, description, url: `${DATA.url}/timeline`, images: ["/og.png"] },
+  openGraph: { title: `Timeline | ${DATA.name}`, description, url: `${DATA.url}/timeline`, images: ["/og.png"] },
 };
 
 export default function TimelinePage() {
@@ -28,7 +28,7 @@ export default function TimelinePage() {
     <Page>
       <PageHead
         sign="miles"
-        title="The road so far, day by day"
+        title="Day by day"
         fields={[
           ["On it", `${seriesStats.merged} merged pull requests, ${posts.length} posts, ${launches.length} launches`],
           ["Merges counted", `From GitHub on ${CONTRIBUTIONS_REFRESHED}`],

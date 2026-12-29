@@ -7,25 +7,28 @@ import { DATA } from "@/data/resume";
 import { cn } from "@/lib/utils";
 import type { Metadata, Viewport } from "next";
 import { Overpass, Overpass_Mono } from "next/font/google";
-import { MotionWatcher } from "@/components/motion";
+import localFont from "next/font/local";
+import { Headlight, MotionWatcher } from "@/components/motion";
 import "./globals.css";
 import "./motion.css";
 
 // Overpass is the open-source typeface drawn from Highway Gothic, the lettering on road signs.
 const fontSans = Overpass({ subsets: ["latin"], variable: "--font-prose", display: "swap" });
 const fontMono = Overpass_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap", preload: false });
+// Overpass stretched tall, as lettering is when it is painted on a road (scripts/pavement-font.py).
+const fontPave = localFont({ src: "../fonts/pavement.woff2", variable: "--font-pave", display: "swap", weight: "400", adjustFontFallback: false });
 
 export const viewport: Viewport = {
-  themeColor: "#ffc814",
+  themeColor: "#080c11",
 };
 
 const SITE_DESCRIPTION =
-  "Software engineer and founder, CS undergrad at BIT Mesra. Builds and runs CampusLoop, RUXs and SopKit. 153 merged PRs in other people's open-source projects in the last year: 67 in OneBusAway, 10 in ORAS (CNCF), plus Preact, Editor.js, Radix UI and Kiwix/openZIM.";
+  "Software engineer, and founder of CampusLoop, RUXs and SopKit. 153 pull requests merged in other people's projects in 12 months, 67 of them in OneBusAway and 10 in ORAS. B.Tech CSE at BIT Mesra, graduating in 2028.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(DATA.url),
   title: {
-    default: "Shaswat Raj — Software Engineer & Open-Source Builder",
+    default: "Shaswat Raj: software engineer and founder",
     template: `%s | ${DATA.name}`,
   },
   description:
@@ -42,11 +45,11 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    title: "Shaswat Raj — Software Engineer & Open-Source Builder",
+    title: "Shaswat Raj: software engineer and founder",
     description:
       SITE_DESCRIPTION,
     url: DATA.url,
-    siteName: "Shaswat Raj Portfolio",
+    siteName: "Shaswat Raj",
     locale: "en_US",
     type: "profile",
     firstName: "Shaswat",
@@ -57,7 +60,7 @@ export const metadata: Metadata = {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "Shaswat Raj — Software Engineer & Open-Source Builder",
+        alt: "Shaswat Raj: software engineer and founder",
       },
     ],
   },
@@ -74,7 +77,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Shaswat Raj — Software Engineer & Open-Source Builder",
+    title: "Shaswat Raj: software engineer and founder",
     description:
       SITE_DESCRIPTION,
     creator: "@SH20RAJ",
@@ -166,7 +169,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" suppressHydrationWarning className={`${fontSans.variable} ${fontMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${fontSans.variable} ${fontMono.variable} ${fontPave.variable}`}>
       <head>
         <script
           type="application/ld+json"
@@ -184,7 +187,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} storageKey="lights" disableTransitionOnChange>
           <Navbar />
           <main id="main" className="flex-1 print:pt-0">
             {children}
@@ -192,6 +195,7 @@ export default function RootLayout({
           <Footer />
           <CommandPalette posts={getPostTitles()} />
           <MotionWatcher />
+          <Headlight />
         </ThemeProvider>
       </body>
     </html>

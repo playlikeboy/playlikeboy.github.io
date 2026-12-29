@@ -7,7 +7,7 @@ import { Flap } from "@/components/flap";
 import { Ext, Page, SectionHeading, State } from "@/components/sign";
 import { communityPatches, mergedByOrg, reviewPatches, seriesStats, type Patch } from "@/lib/series";
 
-const title = `Open source — ${DATA.name}`;
+const title = `Open source | ${DATA.name}`;
 const description = `All ${seriesStats.merged} pull requests by Shaswat Raj merged in projects maintained by other people, grouped by project, and the ${seriesStats.inReview} still in review.`;
 
 export const metadata: Metadata = {
@@ -47,13 +47,13 @@ export default function OpenSourcePage() {
   return (
     <>
     <MergeCity total={seriesStats.merged}>
-      <div className="max-w-[31rem]">
-        <h1 className="text-[length:var(--step-2)]">
-          <Flap value={seriesStats.merged} className="flap-lg mb-4 !block" />
-          pull requests merged in projects I don&apos;t maintain
+      <div className="max-w-[44rem]">
+        <h1>
+          <Flap value={seriesStats.merged} className="flap-lg !block" />
+          <span className="pave mt-5 block text-[length:var(--pave-2)] !leading-[1.14]">Merged</span>
         </h1>
-        <p className="mt-4 max-w-[38ch] text-[length:var(--step-1)] leading-snug">
-          Each building is a project. Each lit window is a fix its maintainers reviewed and merged. Pick one to read it.
+        <p className="mt-3 max-w-[38ch] text-[length:var(--step-1)] leading-snug">
+          Pull requests in projects I don&apos;t maintain. Each building is a project, and each lit window is a fix its maintainers reviewed and merged. Pick one to read it.
         </p>
       </div>
     </MergeCity>

@@ -19,15 +19,15 @@ export function NavActions() {
         onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
         aria-label="Search the site"
         aria-keyshortcuts="Meta+K Control+K"
-        className="inline-flex size-10 items-center justify-center rounded-lg hover:bg-ink/10"
+        className="inline-flex size-10 items-center justify-center rounded-lg hover:bg-white/10"
       >
         <Search className="size-5" strokeWidth={2.25} aria-hidden="true" />
       </button>
       <button
         type="button"
         onClick={() => setTheme(dark ? "light" : "dark")}
-        aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-        className="inline-flex size-10 items-center justify-center rounded-lg hover:bg-ink/10"
+        aria-label={dark ? "Turn the lights on" : "Back to night"}
+        className="inline-flex size-10 items-center justify-center rounded-lg hover:bg-white/10"
       >
         {dark ? <Sun className="size-5" strokeWidth={2.25} aria-hidden="true" /> : <Moon className="size-5" strokeWidth={2.25} aria-hidden="true" />}
       </button>

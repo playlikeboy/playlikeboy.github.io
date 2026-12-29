@@ -1,66 +1,44 @@
 import type { Metadata } from "next";
-import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { shots } from "@/data/shots";
-import { State } from "@/components/sign";
+import { CaseStudy, Part, caseStudyMetadata } from "../case-study";
 
 export const metadata: Metadata = caseStudyMetadata(
   "daksha",
-  "Daksha (formerly Debo): a friendly assistant that remembers your life",
-  "Daksha (formerly Debo) keeps your journal, voice notes and videos in one place and answers questions about your own life with links to the entries it used. Early version at daksha.life, built solo.",
+  "Daksha: an assistant that remembers your life",
+  "Keep a journal by writing, voice or video, then ask Daksha about your own life. Answers link to the entries they came from. An early version, built by one engineer.",
 );
 
 export default function DakshaCaseStudy() {
   return (
     <CaseStudy
-      shot={shots.daksha}
-      title="Daksha (formerly Debo): a friendly assistant that remembers your life"
+      id="daksha"
+      lede={<p>Write, talk or record your day. Later, ask about it in plain words, by text or by voice, and every answer links to the entry it came from.</p>}
       fields={[
-        ["Date", "2025 – present"],
-        ["Status", <span key="s"><State state="live" /> daksha.life (formerly Debo)</span>],
-        ["Stack", "TypeScript, Expo / React Native, Hono, Cloudflare Workers, Neon Postgres, LiveKit, Playwright"],
+        ["Since", "2025"],
+        ["Where it is", "Early version, live on the web, with an Android test build"],
+        ["My part", "Founder and only engineer"],
+        ["Built with", "TypeScript, React Native, Hono, PostgreSQL, LiveKit, Cloudflare Workers"],
       ]}
-      lede={
-        <p>
-          Daksha keeps the bits of your life in one place: your journal, your voice notes and videos. You ask it about your
-          own life in plain words, by text or by voice, and every answer links to the entry it came from. It is an early
-          version, and I build it alone, end to end. It was called Debo until November 2026.
-        </p>
-      }
-      links={[
-        ["Live", "https://daksha.life"],
-        ["Code", "https://github.com/playlikeboy/daksha", "playlikeboy/daksha"],
-        ["Android", "https://github.com/playlikeboy/daksha/releases/latest/download/daksha.apk", "daksha.apk (early test build)"],
-        ["Launch", "https://www.producthunt.com/products/debo", "Product Hunt"],
-      ]}
+      links={[["Android test build", "https://github.com/playlikeboy/daksha/releases/latest/download/daksha.apk"], ["Launch on Product Hunt", "https://www.producthunt.com/products/debo"]]}
     >
-      <h2>The problem</h2>
-      <p>
-        What I save is scattered across voice memos, bookmarks and notes, and keyword search only finds it if I remember the
-        exact words. A chat model alone doesn&apos;t know any of it, and when it guesses it doesn&apos;t say where the answer
-        came from.
-      </p>
-
-      <h2>What it does today</h2>
-      <ul>
-        <li>A journal you keep by writing, by voice or by video.</li>
-        <li>Questions about your own life, answered with links to the entries used. If it has nothing, it says so instead of guessing.</li>
-        <li>Voice calls with built-in characters.</li>
-        <li>Custom people you build from a description or your own chats, with an optional voice copy made only with permission.</li>
-        <li>Connected apps that act only after you approve.</li>
-        <li>Reminders.</li>
-        <li>Your own model keys, if you want to bring them.</li>
-        <li>An Android app, as an early test build, next to the web app.</li>
-      </ul>
-      <p>
-        You can see, fix and forget what Daksha knows, download your data and delete it. Much of this is new and has had
-        little real-world testing.
-      </p>
-
-      <h2>What I took from it</h2>
-      <p>
-        Pure vector search is weak on names, acronyms and IDs, which are exactly what people search their own notes for.
-        Retrieval for personal memory has to handle exact matches as well as meaning.
-      </p>
+      <Part title="Why it exists">
+        <p>What I want to keep is scattered over voice memos, bookmarks and notes. Search finds it only if I remember the exact words. A chat model knows none of it, and when it guesses, it doesn&apos;t tell you.</p>
+      </Part>
+      <Part title="What it does today">
+        <ul>
+          <li>Keeps a journal in writing, voice or video.</li>
+          <li>Answers questions about your own life, with links to the entries. If there is nothing there, it says so.</li>
+          <li>Takes voice calls, with built-in characters or people you describe yourself. A copy of a voice is made only with permission.</li>
+          <li>Reminds you of things, and uses connected apps only after you approve.</li>
+          <li>Works with your own model keys, if you want to bring them.</li>
+        </ul>
+        <p>You can see what it knows, correct it, make it forget, download everything and delete everything.</p>
+      </Part>
+      <Part title="What it isn&apos;t yet">
+        <p>Proven. Much of it is new and has had little testing in real life.</p>
+      </Part>
+      <Part title="What it taught me">
+        <p>Searching by meaning is weak on names, initials and numbers, and those are what people look for in their own notes. A memory has to match the exact word as well as the idea.</p>
+      </Part>
     </CaseStudy>
   );
 }

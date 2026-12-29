@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { BikeSide } from "@/components/pictogram";
 
 /**
  * Marks every [data-motion] element with data-on while it is on screen.
@@ -29,7 +28,21 @@ export function MotionWatcher() {
   return null;
 }
 
-/** The strip of road under the header. The bike shows how far down the page you are. */
+/** The pointer is a headlight: reflective signs (.sheet) glow where it falls. */
+export function Headlight() {
+  useEffect(() => {
+    if (!window.matchMedia("(hover: hover)").matches) return;
+    const root = document.documentElement.style;
+    let raf = 0, x = 0, y = 0;
+    const set = () => { raf = 0; root.setProperty("--hx", `${x}px`); root.setProperty("--hy", `${y}px`); };
+    const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY; raf ||= requestAnimationFrame(set); };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", move); };
+  }, []);
+  return null;
+}
+
+/** The lane marking under the header lights up as you go down the page. */
 export function ScrollRoad() {
   const strip = useRef<HTMLDivElement>(null);
   const path = usePathname();
@@ -39,6 +52,7 @@ export function ScrollRoad() {
       raf = 0;
       const room = document.documentElement.scrollHeight - window.innerHeight;
       strip.current?.style.setProperty("--p", String(room > 0 ? Math.min(1, window.scrollY / room) : 0));
+      strip.current?.parentElement?.toggleAttribute("data-top", window.scrollY < 40);
     };
     const queue = () => { raf ||= requestAnimationFrame(set); };
     set();
@@ -46,9 +60,5 @@ export function ScrollRoad() {
     window.addEventListener("resize", queue);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", queue); window.removeEventListener("resize", queue); };
   }, [path]);
-  return (
-    <div ref={strip} className="scroll-road" aria-hidden="true">
-      <span className="scroll-road-run"><BikeSide className="scroll-road-bike" /></span>
-    </div>
-  );
+  return <div ref={strip} className="scroll-road" aria-hidden="true" />;
 }

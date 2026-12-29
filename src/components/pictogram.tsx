@@ -95,9 +95,3 @@ export function RoadSign({ name, tone = "ink", className = "" }: { name: SignNam
     </svg>
   );
 }
-
-/** The 3D bike from the side, as a picture for small places. */
-export function BikeSide({ className = "" }: { className?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element -- static export: file is pre-sized
-  return <img src="/models/bike-side.webp" width={480} height={400} alt="" className={className} />;
-}

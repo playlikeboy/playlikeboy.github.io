@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "My Story — Shaswat Raj",
+  title: "How I got here | Shaswat Raj",
   description:
-    "The story behind Shaswat Raj's journey from learning to code in Class 7 to building products, contributing to open source, and engineering real-world systems.",
+    "How Shaswat Raj got from small programs in Class 7 to leading a festival platform for 5,000 people, running eight products and fixing other people's open-source code.",
   alternates: {
     canonical: "https://playlikeboy.github.io/story",
   },
   openGraph: {
-    title: "My Story — Shaswat Raj",
+    title: "How I got here | Shaswat Raj",
     description:
-      "From curiosity in Class 7 to open source, products, AI systems, and real-world engineering.",
+      "From small programs in Class 7 to a festival platform for 5,000 people, eight products and open source.",
     url: "https://playlikeboy.github.io/story",
     siteName: "Shaswat Raj",
     locale: "en_US",
@@ -18,9 +18,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "My Story — Shaswat Raj",
+    title: "How I got here | Shaswat Raj",
     description:
-      "The story behind the builder, open-source contributor, and software engineer.",
+      "From small programs in Class 7 to a festival platform for 5,000 people, eight products and open source.",
     creator: "@SH20RAJ",
   },
 };
@@ -30,13 +30,14 @@ export default function StoryLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
+      {children}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "ProfilePage",
-            name: "My Story — Shaswat Raj",
+            name: "How I got here | Shaswat Raj",
             url: "https://playlikeboy.github.io/story",
             mainEntity: {
               "@type": "Person",
@@ -51,7 +52,6 @@ export default function StoryLayout({
           }),
         }}
       />
-      {children}
     </>
   );
 }

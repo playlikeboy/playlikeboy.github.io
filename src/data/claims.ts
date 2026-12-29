@@ -1,91 +1,116 @@
-// Every number and award on the resume, with where to check it.
+// Every number and award on the site and the résumé, with where to check it.
 // "public record" = a reviewer can verify it on GitHub/npm without trusting me.
 // "self-reported" = my own post or dashboard screenshot; the link shows it, but
 // the underlying data is mine.
-// Rendered at /proof and published as /claims.json. Last checked: 2026-12-29 (CLAIMS_CHECKED).
+// Rendered at /proof and published as /claims.json. Last checked: CLAIMS_CHECKED.
 
 export const CLAIMS_CHECKED = "2026-12-29";
 
 export type ClaimKind = "public record" | "self-reported";
 
+/** A question the visitor's own browser can put to GitHub or npm on /proof. */
+export type Check =
+  | { ask: "count"; what: string; q: string; least: number } // GitHub search
+  | { ask: "pull"; repo: string; number: number }
+  | { ask: "commit"; repo: string; sha: string }
+  | { ask: "npm"; maintainer: string; least: number };
+
 export interface Claim {
+  /** The claim in one or two words, set large on /proof. */
+  figure: string;
   claim: string;
   where: string; // where the claim appears
   kind: ClaimKind;
   sources: { label: string; url: string }[];
+  checks?: Check[];
   note?: string;
 }
 
+// My own organisations and accounts, left out of the count of work for others.
+const MINE = ["playlikeboy", "SH20RAJ", "sh20raj-backup", "campusloop-space", "acm-bitmesra", "stack-shade", "playlikemen", "playlikeboy-archive", "craftLayer-studio", "SopKit"];
+const YEAR = `is:pr is:merged author:playlikeboy merged:>=2025-12-29 ${MINE.map((m) => `-user:${m}`).join(" ")}`;
+const mergedIn = (org: string) => `is:pr is:merged author:playlikeboy org:${org}`;
+const search = (q: string, type = "pullrequests") => `https://github.com/search?q=${encodeURIComponent(q)}&type=${type}`;
+const EVERYWHERE = "Website, résumé, GitHub profile";
+
 export const claims: Claim[] = [
   {
-    claim: "153 merged PRs in other people's open-source projects in the last 12 months",
-    where: "Portfolio, resume, GitHub README",
+    figure: "153",
+    claim: "Pull requests merged in other people's projects in the last 12 months",
+    where: EVERYWHERE,
     kind: "public record",
     sources: [
-      {
-        label: "Merged PRs by @playlikeboy since 2025-12-29",
-        url: "https://github.com/search?q=is%3Apr+is%3Amerged+author%3Aplaylikeboy+merged%3A%3E%3D2025-12-29+-user%3Aplaylikeboy+-user%3ASH20RAJ+-user%3Ash20raj-backup+-user%3Acampusloop-space+-user%3Aacm-bitmesra+-user%3Astack-shade+-user%3Aplaylikemen+-user%3Aplaylikeboy-archive+-user%3AcraftLayer-studio+-user%3ASopKit&type=pullrequests",
-      },
+      { label: "GitHub search", url: search(YEAR) },
       { label: "List on this site", url: "/open-source" },
     ],
-    note: "Counted 2026-12-29. Excludes my own orgs and accounts: playlikeboy, SH20RAJ, sh20raj-backup, campusloop-space, acm-bitmesra, stack-shade, playlikemen, playlikeboy-archive, craftLayer-studio, SopKit. Work from my old @SH20RAJ account (gemini-cli, MoFA) is not in this count.",
+    checks: [{ ask: "count", what: "merged since 29 December 2025", q: YEAR, least: 153 }],
+    note: `Counted on 29 December 2026, without my own accounts and organisations: ${MINE.join(", ")}. The gemini-cli and MoFA fixes came from my earlier account, @SH20RAJ, and aren't in this number.`,
   },
   {
-    claim: "67 merged PRs across six OneBusAway repos",
-    where: "Portfolio, resume, GitHub README",
+    figure: "67",
+    claim: "Of those, pull requests merged in OneBusAway, across six repositories",
+    where: EVERYWHERE,
     kind: "public record",
-    sources: [
-      {
-        label: "Merged PRs by @playlikeboy in OneBusAway",
-        url: "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Aplaylikeboy+org%3AOneBusAway",
-      },
-    ],
-    note: "go-gtfs 26, sidecar 12, vehicle-positions 11, wayfinder 10, watchdog 7, maglev 1 (as of 2026-12-29).",
+    sources: [{ label: "GitHub search", url: search(mergedIn("OneBusAway")) }],
+    checks: [{ ask: "count", what: "merged in OneBusAway", q: mergedIn("OneBusAway"), least: 67 }],
+    note: "go-gtfs 26, sidecar 12, vehicle-positions 11, wayfinder 10, watchdog 7, maglev 1, on 29 December 2026.",
   },
   {
-    claim: "One OneBusAway arrivals request went from 426 SQL queries to 176",
-    where: "Portfolio, resume",
+    figure: "426 to 176",
+    claim: "SQL queries for one OneBusAway arrivals request, before and after my change",
+    where: "Website, résumé",
     kind: "public record",
     sources: [
       { label: "maglev #2237", url: "https://github.com/OneBusAway/maglev/pull/2237" },
-      { label: "Write-up", url: "/blog/block-lookup-memoization-in-maglev" },
+      { label: "How it works", url: "/blog/block-lookup-memoization-in-maglev" },
     ],
-    note: "Counted by the project's own query-budget test, TestArrivalsQueryBudget (arrivals for a location): 426 before the change, 176 after. The test now fails above 180.",
+    checks: [{ ask: "pull", repo: "OneBusAway/maglev", number: 2237 }],
+    note: "Counted by the project's own test, TestArrivalsQueryBudget, for arrivals near a location. The test now fails above 180.",
   },
   {
-    claim: "10 merged PRs in ORAS (CNCF) and 4 in openZIM (Kiwix)",
-    where: "Portfolio, resume, GitHub README",
+    figure: "10 and 4",
+    claim: "Pull requests merged in ORAS, a CNCF project, and in openZIM, the format behind Kiwix",
+    where: EVERYWHERE,
     kind: "public record",
     sources: [
-      { label: "Merged PRs in oras-project", url: "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Aplaylikeboy+org%3Aoras-project" },
-      { label: "Merged PRs in openzim", url: "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Aplaylikeboy+org%3Aopenzim" },
+      { label: "ORAS search", url: search(mergedIn("oras-project")) },
+      { label: "openZIM search", url: search(mergedIn("openzim")) },
     ],
-    note: "ORAS: oras-go 9, oras 1. openZIM: warc2zim 2, youtube 1, ifixit 1 (as of 2026-12-29). Some oras-go PRs are backports of the same fix.",
+    checks: [
+      { ask: "count", what: "merged in ORAS", q: mergedIn("oras-project"), least: 10 },
+      { ask: "count", what: "merged in openZIM", q: mergedIn("openzim"), least: 4 },
+    ],
+    note: "ORAS: oras-go 9, oras 1. Some of the oras-go ones carry the same fix to an older release. openZIM: warc2zim 2, youtube 1, ifixit 1.",
   },
   {
-    claim: "Merged fix in google-gemini/gemini-cli (#20778)",
-    where: "Resume, portfolio, GitHub README",
+    figure: "Gemini CLI",
+    claim: "A fix merged in Google's Gemini CLI",
+    where: EVERYWHERE,
     kind: "public record",
     sources: [
-      { label: "Pull request", url: "https://github.com/google-gemini/gemini-cli/pull/20778" },
+      { label: "Pull request #20778", url: "https://github.com/google-gemini/gemini-cli/pull/20778" },
       { label: "Merged commit", url: "https://github.com/google-gemini/gemini-cli/commit/f11bd3d0797f1626929b9d095efcb5816c18900c" },
     ],
-    note: "Authored as @SH20RAJ, my previous account; GitHub shows the PR author as \"ghost\". The commit carries my name.",
+    checks: [{ ask: "commit", repo: "google-gemini/gemini-cli", sha: "f11bd3d0797f1626929b9d095efcb5816c18900c" }],
+    note: "Written from @SH20RAJ, my earlier account, so GitHub shows the pull request's author as “ghost”. The commit carries my name.",
   },
   {
-    claim: "3 merged code PRs and 5 merged docs PRs in mofa-org/mofa (Rust)",
-    where: "Resume, portfolio, GitHub README",
+    figure: "MoFA",
+    claim: "Three code fixes and five documentation fixes merged in MoFA, an agent framework in Rust",
+    where: EVERYWHERE,
     kind: "public record",
     sources: [
       { label: "#1577", url: "https://github.com/mofa-org/mofa/pull/1577" },
       { label: "#1587", url: "https://github.com/mofa-org/mofa/pull/1587" },
       { label: "#1594", url: "https://github.com/mofa-org/mofa/pull/1594" },
     ],
-    note: "Authored as @SH20RAJ. Docs PRs: #1095, #1097, #1098, #1099, #1100.",
+    checks: [1577, 1587, 1594].map((number) => ({ ask: "pull", repo: "mofa-org/mofa", number })),
+    note: "Also from @SH20RAJ. The documentation ones are #1095, #1097, #1098, #1099 and #1100.",
   },
   {
-    claim: "Merged fixes in preactjs/preact (#5331, #5387) and codex-team/editor.js (#3040, #3049)",
-    where: "Resume, portfolio, GitHub README",
+    figure: "Preact, Editor.js",
+    claim: "Four fixes merged in two libraries that many websites load",
+    where: EVERYWHERE,
     kind: "public record",
     sources: [
       { label: "preact #5331", url: "https://github.com/preactjs/preact/pull/5331" },
@@ -93,45 +118,60 @@ export const claims: Claim[] = [
       { label: "editor.js #3040", url: "https://github.com/codex-team/editor.js/pull/3040" },
       { label: "editor.js #3049", url: "https://github.com/codex-team/editor.js/pull/3049" },
     ],
+    checks: [
+      { ask: "pull", repo: "preactjs/preact", number: 5331 },
+      { ask: "pull", repo: "preactjs/preact", number: 5387 },
+      { ask: "pull", repo: "codex-team/editor.js", number: 3040 },
+      { ask: "pull", repo: "codex-team/editor.js", number: 3049 },
+    ],
   },
   {
-    claim: "Pull requests in review at Svelte, Prometheus, Kmesh, Kiwix (openZIM), ORAS, Lexical, OneBusAway and others",
-    where: "Resume, portfolio, GitHub README",
+    figure: "In review",
+    claim: "Pull requests open at Svelte, Prometheus, Kmesh, openZIM, Lexical, OneBusAway and others",
+    where: EVERYWHERE,
     kind: "public record",
     sources: [
-      { label: "Open PRs by @playlikeboy", url: "https://github.com/search?q=author%3Aplaylikeboy+is%3Apr+is%3Aopen&type=pullrequests" },
+      { label: "GitHub search", url: search("author:playlikeboy is:pr is:open") },
       { label: "List on this site", url: "/open-source#review" },
     ],
+    checks: [{ ask: "count", what: "open", q: "author:playlikeboy is:pr is:open", least: 1 }],
   },
   {
-    claim: "Upstream bugs reproduced and filed (Kmesh, Jaeger, ORAS, openZIM, drizzle-orm, JSON Schema)",
-    where: "Portfolio, GitHub README",
+    figure: "Bugs filed",
+    claim: "Bugs I reproduced and reported to Kmesh, Jaeger, ORAS, openZIM, Drizzle and JSON Schema",
+    where: "Website, GitHub profile",
     kind: "public record",
     sources: [
-      { label: "Issues by @playlikeboy", url: "https://github.com/search?q=author%3Aplaylikeboy+is%3Aissue&type=issues" },
+      { label: "GitHub search", url: search("author:playlikeboy is:issue", "issues") },
       { label: "Bug journal", url: "/bugs" },
     ],
+    checks: [{ ask: "count", what: "issues opened", q: "author:playlikeboy is:issue", least: 24 }],
   },
   {
-    claim: "50+ npm packages published",
-    where: "Resume (older versions), GitHub README (older versions)",
+    figure: "50+",
+    claim: "Packages published on npm",
+    where: "Older résumés and GitHub profile",
     kind: "public record",
-    sources: [{ label: "npm ~sh20raj", url: "https://www.npmjs.com/~sh20raj" }],
-    note: "npm search for maintainer:sh20raj returned 57 packages on 2026-11-11.",
+    sources: [{ label: "npm profile", url: "https://www.npmjs.com/~sh20raj" }],
+    checks: [{ ask: "npm", maintainer: "sh20raj", least: 50 }],
+    note: "Counted under one npm account, sh20raj. Tomato Player is published from a second account and is not in this number.",
   },
   {
-    claim: "SopKit: 605+ tools; 4.3M+ requests and 213K+ visits in 30 days",
-    where: "Resume, portfolio, GitHub README",
+    figure: "4.3M",
+    claim: "Requests SopKit served in one 30-day window, from 213,000 visits. It has 1,014 tools today",
+    where: EVERYWHERE,
     kind: "self-reported",
     sources: [
       { label: "Analytics post", url: "https://www.linkedin.com/posts/sh20raj_indiedev-seo-growthhacking-activity-7392263918737498112-Adp_" },
-      { label: "Live site", url: "https://sopkit.github.io" },
+      { label: "Live site", url: "https://sopkit.space" },
       { label: "Code", url: "https://github.com/SopKit/sopkit.github.io" },
     ],
+    note: "The traffic is from the dashboards in the post, when SopKit had 605 tools. The number of tools is on its home page, checked on 30 December 2026.",
   },
   {
-    claim: "Bitotsav '26: tech lead for a festival of ~5,000 participants",
-    where: "Resume, portfolio, GitHub README",
+    figure: "5,000",
+    claim: "People, roughly, at Bitotsav '26, the festival whose technology I led",
+    where: EVERYWHERE,
     kind: "self-reported",
     sources: [
       { label: "Post", url: "https://www.linkedin.com/posts/sh20raj_bitotsav-2026-what-a-journey-what-a-responsibility-activity-7442608760193216512-Y_nn" },
@@ -139,46 +179,51 @@ export const claims: Claim[] = [
     ],
   },
   {
-    claim: "CampusLoop: the college directory lists 35,352 colleges in 199 countries",
-    where: "Resume, portfolio, GitHub README",
+    figure: "35,352",
+    claim: "Colleges in CampusLoop's directory, in 199 countries",
+    where: EVERYWHERE,
     kind: "self-reported",
     sources: [
       { label: "Live site", url: "https://campusloop.space" },
       { label: "Code", url: "https://github.com/playlikeboy/campusloop" },
     ],
-    note: "This counts colleges listed in the directory, as shown on the home page, not users. Until December 2026 this site said 1,442, the number of Indian college domains it was seeded with.",
+    note: "Colleges you can find in the directory, not users. Until December 2026 this site said 1,442, the number of Indian college domains it started with.",
   },
   {
-    claim: "Joint Secretary, ACM BIT Mesra (2026–27)",
-    where: "Resume, portfolio, GitHub README, LinkedIn headline",
+    figure: "ACM",
+    claim: "Joint Secretary of the ACM Student Chapter at BIT Mesra, 2026–27",
+    where: "Website, résumé, GitHub profile, LinkedIn",
     kind: "self-reported",
     sources: [
       { label: "LinkedIn", url: "https://www.linkedin.com/in/sh20raj/" },
-      { label: "Chapter platform PR", url: "https://github.com/acm-bitmesra/acm-bitmesra.github.io/pull/3" },
+      { label: "The chapter's platform, my pull request", url: "https://github.com/acm-bitmesra/acm-bitmesra.github.io/pull/3" },
     ],
   },
   {
-    claim: "Bitotsav '25 web team: festival site frontend, SEO and the first QR entry system",
-    where: "Resume, portfolio",
+    figure: "2025",
+    claim: "Web team of Bitotsav '25: the festival site's frontend, its SEO and the first QR entry system",
+    where: "Website, résumé",
     kind: "self-reported",
     sources: [
       { label: "Post", url: "https://www.linkedin.com/posts/sh20raj_bitotsav2025-bitmesra-webdevelopment-activity-7313430509747888128-vHg3" },
     ],
   },
   {
-    claim: "Adobe University Hackathon 2026: reached Round 3 with OmniAudit-GEO (team of two)",
-    where: "Resume, portfolio",
+    figure: "Round 3",
+    claim: "Adobe University Hackathon 2026, with OmniAudit-GEO, in a team of two",
+    where: "Website, résumé",
     kind: "public record",
     sources: [
-      { label: "Repo README", url: "https://github.com/playlikeboy/omniaudit" },
+      { label: "Code and README", url: "https://github.com/playlikeboy/omniaudit" },
       { label: "Live demo", url: "https://omniaudit.streamlit.app/" },
-      { label: "Challenge", url: "https://unstop.com/hackathons/crp-adobe-university-hackathon-2026-adobe-1715333" },
+      { label: "The challenge", url: "https://unstop.com/hackathons/crp-adobe-university-hackathon-2026-adobe-1715333" },
     ],
-    note: "The README records the Round 3 team submission. The final result is not recorded publicly.",
+    note: "The README records the Round 3 submission. The final result isn't public.",
   },
   {
-    claim: "AICTE Productization Fellowship 2025: national Top 500 (Kishan AI)",
-    where: "Resume, portfolio",
+    figure: "Top 500",
+    claim: "National shortlist of the AICTE Productization Fellowship 2025, with Kishan AI",
+    where: "Website, résumé",
     kind: "self-reported",
     sources: [
       { label: "Post", url: "https://www.linkedin.com/posts/sh20raj_apf2025-yukti2025-aicte-activity-7396536427284447233-9KYM" },
@@ -186,15 +231,20 @@ export const claims: Claim[] = [
     ],
   },
   {
-    claim: "Apify hackathon prize ($100) for a web-scraping actor",
-    where: "Portfolio",
+    figure: "$100",
+    claim: "Prize in an Apify hackathon, for a web scraper",
+    where: "Website",
     kind: "self-reported",
     sources: [{ label: "Apify profile", url: "https://apify.com/express_kingfisher" }],
   },
   {
-    claim: "Technical writing on Dev.to",
-    where: "Portfolio",
+    figure: "Dev.to",
+    claim: "Technical writing, first published there",
+    where: "Website",
     kind: "self-reported",
-    sources: [{ label: "Dev.to profile", url: "https://dev.to/sh20raj" }],
+    sources: [
+      { label: "Dev.to profile", url: "https://dev.to/sh20raj" },
+      { label: "Posts on this site", url: "/blog" },
+    ],
   },
 ];

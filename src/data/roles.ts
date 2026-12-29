@@ -1,17 +1,24 @@
-// Role-specific landing pages (/roles/sde, /roles/fde, /roles/devops, /roles/ai,
-// /roles/fullstack, /roles/founding).
-// Send the matching link with an application so the reviewer sees the
-// evidence for that role first.
+import type { DiagramName } from "@/components/fix-diagram";
+import { shots, type Shot } from "@/data/shots";
+
+// One page per role (/roles/sde, fde, devops, ai, fullstack, founding), so a
+// reviewer sees the evidence for that role first. Send the matching link with an
+// application.
 //
-// Keep this factual: every evidence item must link to something a reviewer
-// can open. PR statuses were last checked on 2026-12-06 — refresh them
-// together with src/data/contributions.ts.
+// Keep it factual: every item links to something a reviewer can open, and every
+// number has a row in src/data/claims.ts. Pull request states were last checked
+// on 2026-12-30; refresh them together with src/data/contributions.ts.
 
 export interface RoleEvidence {
   title: string;
   detail: string;
   href: string;
+  /** Where the link goes, in words. */
+  link: string;
   status?: "merged" | "in review" | "live" | "in progress";
+  /** A capture of the product, or a drawing of the bug. */
+  shot?: Shot;
+  diagram?: DiagramName;
 }
 
 export interface Role {
@@ -26,359 +33,98 @@ export interface Role {
   howIWork: string[];
 }
 
+const PR = (repo: string, n: number) => `https://github.com/${repo}/pull/${n}`;
+
+const E = {
+  maglev: { title: "One request ran 426 SQL queries. Now it runs 176.", detail: "OneBusAway's Go server looked up the same schedules again for every related trip. I made it remember them for the length of a request, and lowered the limit its tests enforce so it can't creep back.", href: "/blog/block-lookup-memoization-in-maglev", link: "How it works", status: "merged", diagram: "queries" },
+  gemini: { title: "Cancel now means cancel in Google's Gemini CLI", detail: "Ctrl+C stopped the answer on screen but not the request compressing the chat behind it. I followed the cancel signal to where it was dropped and passed it on.", href: "/projects/gemini-cli", link: "Case study", status: "merged", diagram: "cancel" },
+  oras: { title: "Ten merged pull requests in ORAS, a CNCF project", detail: "The Go library many tools use to talk to container registries. The main one: mirrors were asked for a path that didn't exist, so every pull fell back to the main registry.", href: "/blog/registry-mirrors-asked-for-the-wrong-path", link: "Read about the mirror bug", status: "merged", diagram: "mirror" },
+  editor: { title: "Bold text that survived in Editor.js", detail: "Turning a paragraph into a quote stripped its bold, italics and links. The new block's field rules were being read as a list of allowed tags.", href: "/blog/converting-a-block-lost-its-bold", link: "Read the write-up", status: "merged", diagram: "convert" },
+  mofa: { title: "A typo in a schedule no longer crashes MoFA", detail: "The Rust agent framework assumed every cron expression was valid. A bad one now gets a clear error, and the other schedules keep running.", href: PR("mofa-org/mofa", 1577), link: "Pull request #1577", status: "merged", diagram: "cron" },
+  kmesh: { title: "Four fixes waiting at Kmesh, a Kubernetes service mesh", detail: "A crash in the network plugin, DNS loops that piled up for as long as the process ran, commands reported as failed when they had worked, and a label that two programs read differently.", href: "/blog/kmesh-cni-nil-crash", link: "Read about the crash", status: "in review", diagram: "nil" },
+  t3: { title: "No more false alarms in T3 Code", detail: "On Windows, a file being read was enough to announce “keybindings updated”. It now speaks up only when something has changed.", href: PR("pingdotgg/t3code", 23775), link: "Pull request #23775", status: "merged" },
+  bitotsav: { title: "I led the platform for a festival of 5,000 people", detail: "Site, registration, teams, points and admin for Bitotsav '26, and gates that kept checking passes with no mobile network. I took the requirements, led the build and ran it live.", href: "/projects/bitotsav-2026", link: "Case study", diagram: "gate" },
+  sopkit: { title: "SopKit: 1,014 tools, 4.3 million requests in 30 days", detail: "Most of the tools work on the visitor's own device, so traffic like that needs almost no server. The traffic is self-reported, from one 30-day window.", href: "/projects/sopkit", link: "Case study", status: "live", shot: shots.sopkit },
+  campusloop: { title: "CampusLoop: a social app for college students", detail: "A campus feed, free courses, events and chat, on the web and as an Android beta. A college email earns a verified tick, and verified students can post without their name.", href: "/projects/campusloop", link: "Case study", status: "live", shot: shots.campusloop },
+  ruxs: { title: "RUXs: one app for a neighbourhood", detail: "Kids' classes, a store, and daily tiffin, water and milk on one monthly bill. Money is kept in whole paise in a ledger that can be added to but never edited.", href: "/projects/ruxs", link: "Case study", status: "live", shot: shots.ruxs },
+  sketchflow: { title: "SketchFlow: diagrams that live in your own GitHub repo", detail: "Drawing and notes side by side. Edits are kept in the browser as you type, and each save becomes one commit, so a save can never be half done.", href: "/projects/sketchflow", link: "Case study", status: "live", shot: shots.sketchflow },
+  scriptly: { title: "ScriptlyStore: payments the browser can't fake", detail: "The server works out every price again before charging, and a file can be downloaded only after the payment has been verified.", href: "/projects/scriptly", link: "Case study", status: "live", shot: shots.scriptly },
+  indexfast: { title: "IndexFast: a tool that AI agents can run", detail: "It finds pages that search engines haven't, and submits them. The MCP server, API, command line and dashboard share one core, and errors come back as something an agent can read and act on.", href: "/blog/an-mcp-server-agents-can-use", link: "How I designed it for agents", status: "live", shot: shots.indexfast },
+  daksha: { title: "Daksha: ask your own life a question", detail: "Keep a journal by writing, voice or video, then ask about it. Answers link to the entries they came from, and if there is nothing there, it says so.", href: "/projects/daksha", link: "Case study", status: "live", shot: shots.daksha },
+  kishan: { title: "Kishan AI: a crop doctor inside Telegram", detail: "A farmer sends a photo and gets a diagnosis, with weather and market prices, in an app they already have. It made the national Top 500 of the AICTE Productization Fellowship 2025.", href: "https://github.com/playlikeboy/KishanAI", link: "Code" },
+  dhwani: { title: "A site for the college music society", detail: "Dhwani's team isn't technical and their event had a fixed date. I took the requirements, designed it, built it and delivered it in time.", href: "https://dhwanibitmesra.in", link: "dhwanibitmesra.in", status: "live" },
+  omniaudit: { title: "OmniAudit: how visible is a brand to AI search?", detail: "It audits a site and turns the findings into a score. Built with one teammate, it reached Round 3 of the Adobe University Hackathon 2026.", href: "https://github.com/playlikeboy/omniaudit", link: "Code" },
+  cicd: { title: "This site builds, deploys and watches itself", detail: "Every push is built and deployed with only the permissions it needs, then mirrored to GitLab. A scheduled job checks my products and publishes the history.", href: "/status", link: "See the uptime record", status: "live" },
+  acm: { title: "Joint Secretary of BIT Mesra's ACM chapter", detail: "I built the chapter's platform, with verified profiles and rankings for its members.", href: PR("acm-bitmesra/acm-bitmesra.github.io", 3), link: "Pull request #3" },
+  writing: { title: "I explain things to people who don't code", detail: "I've presented system designs to college leadership, and I write about bugs and products in plain words.", href: "/blog", link: "Read the posts" },
+} satisfies Record<string, RoleEvidence>;
+
 export const roles: Role[] = [
   {
     slug: "sde",
     short: "SDE",
     title: "Software Development Engineer",
-    headline: "I write code that passes review from people who don't know me.",
-    summary:
-      "Most of my proof is in other people's repositories: reading an unfamiliar codebase, finding the actual cause, writing the fix with tests, and getting it through maintainer review. Alongside that I build and run my own products for real users.",
-    lookingFor:
-      "SDE internships and new-grad roles on product or infrastructure teams. B.Tech CSE, BIT Mesra, graduating 2028.",
-    evidence: [
-      {
-        title: "google-gemini/gemini-cli #20778 — cancellation bug in the core package",
-        detail:
-          "Cancelling a turn did not cancel the background chat-compression request. Traced where AbortSignal propagation stopped and threaded it through the execution and compression layers.",
-        href: "/projects/gemini-cli",
-        status: "merged",
-      },
-      {
-        title: "preactjs/preact #5331, #5387 and codex-team/editor.js #3040",
-        detail:
-          "Two type-definition fixes in Preact (the list attribute on valid input types; capture variants of toggle, dialog and command events) and an inline-toolbar fix in Editor.js. Small, scoped changes in widely used libraries.",
-        href: "https://github.com/preactjs/preact/pull/5331",
-        status: "merged",
-      },
-      {
-        title: "mofa-org/mofa #1577, #1587, #1594 — Rust agent framework",
-        detail:
-          "Replaced an unwrap() that panicked on a bad cron expression with real error handling, and marked public enums #[non_exhaustive] so new variants stop being breaking changes. Merged April 2026 (authored as @SH20RAJ).",
-        href: "https://github.com/mofa-org/mofa/pull/1577",
-        status: "merged",
-      },
-      {
-        title: "Parser edge cases in Lexical and micromark",
-        detail:
-          "Markdown import and ordered-list handling in Lexical, and a CommonMark list-interruption case in micromark.",
-        href: "/open-source",
-        status: "in review",
-      },
-      {
-        title: "SopKit — 605+ browser tools, 4.3M+ requests in 30 days",
-        detail:
-          "A client-side utility platform I built and run solo. Processing happens in the browser (WebAssembly and Web APIs), so there are no uploads and no server compute.",
-        href: "/projects/sopkit",
-        status: "live",
-      },
-      {
-        title: "OneBusAway/maglev #2237 — request-scoped GTFS memoization (426 -> 176 SQL queries)",
-        detail:
-          "Canonicalized active service-ID sets, fanned sorted shift slices across sibling trips cleanly, and tightened arrivals-for-location query budgets in CI.",
-        href: "/blog/block-lookup-memoization-in-maglev",
-        status: "merged",
-      },
-      {
-        title: "Data structures and algorithms",
-        detail:
-          "My coding-platform profiles in one place on Codolio, plus AlgoForge — an interview-prep platform I built around pattern-based problem sets.",
-        href: "https://codolio.com/profile/sh20raj",
-      },
-    ],
-    stack: ["TypeScript", "JavaScript", "C++", "Python", "Go", "Rust", "SQL", "React", "Next.js", "Node.js", "PostgreSQL", "Redis", "Git"],
-    howIWork: [
-      "Reproduce first, then fix: every upstream PR starts from a failing case.",
-      "Small diffs with tests, written so a reviewer can say yes quickly.",
-      "I respond to review instead of defending the first draft.",
-    ],
+    headline: "My code gets past reviewers who have never met me.",
+    summary: "Most of my proof is in other people's projects. I read a codebase I don't know, find the real cause, fix it with a test and get it through review. I also run my own products, so I know what happens after the merge.",
+    lookingFor: "Internships and new-grad roles on product or infrastructure teams",
+    evidence: [E.maglev, E.gemini, E.oras, E.sopkit, E.mofa],
+    stack: ["Go", "TypeScript", "JavaScript", "Python", "C++", "Rust", "SQL", "React", "Next.js", "Node.js", "PostgreSQL", "Redis", "Git"],
+    howIWork: ["I make the bug happen before I touch the code.", "I keep changes small and tested, so a reviewer can say yes quickly.", "I listen in review. I don't defend a first draft."],
   },
   {
     slug: "fde",
     short: "FDE",
     title: "Forward Deployed Engineer",
-    headline: "I ship in the user's environment, with their constraints, on their deadline.",
-    summary:
-      "Forward-deployed work is building next to the people who use the thing: unclear requirements, messy data, and a date that does not move. That is how I have worked on every project that had real users on the other side.",
-    lookingFor:
-      "Forward-deployed, solutions and founding-engineer internships or new-grad roles at startups, where I own a customer problem end to end.",
-    evidence: [
-      {
-        title: "Bitotsav '26 — tech lead for a ~5,000-participant festival",
-        detail:
-          "The users were organisers, gate volunteers and college administration. The constraints were no-network zones, bad data and last-minute changes. I built the entry, team, points and admin systems and ran them live during the event.",
-        href: "/projects/bitotsav-2026",
-        status: "live",
-      },
-      {
-        title: "Kishan AI — an assistant farmers reach through Telegram",
-        detail:
-          "Crop-disease diagnosis from photos, weather, mandi prices and scheme lookup, delivered where the users already are instead of in a new app. Shortlisted in the Top 500 of the AICTE Productization Fellowship 2025.",
-        href: "https://www.linkedin.com/posts/sh20raj_apf2025-yukti2025-aicte-activity-7396536427284447233-9KYM",
-      },
-      {
-        title: "AI systems wired into real workflows",
-        detail:
-          "Daksha is an assistant that answers questions about your own journal, voice notes and videos, with links to its sources. IndexFast lets an AI agent run search indexing end to end through an MCP server, REST API or CLI.",
-        href: "/projects/daksha",
-        status: "live",
-      },
-      {
-        title: "Dhwani — delivered for a client, not for myself",
-        detail:
-          "The music society's site: requirements from a non-technical team, a fixed event date, design and build end to end.",
-        href: "https://dhwanibitmesra.in",
-        status: "live",
-      },
-      {
-        title: "Explaining technical work to non-engineers",
-        detail:
-          "I write publicly on Dev.to and have presented system designs to college leadership. Clear writing is most of the job when the user is not an engineer.",
-        href: "https://dev.to/sh20raj",
-      },
-    ],
-    stack: ["TypeScript", "Python", "Next.js", "FastAPI", "PostgreSQL", "OpenAI / Claude / Gemini APIs", "RAG", "MCP", "Cloudflare Workers", "SQL"],
-    howIWork: [
-      "Start from the user's day, not from the architecture.",
-      "Ship the smallest thing that works on site, then harden it.",
-      "Design for the failure cases first: no network, wrong data, a changed plan.",
-    ],
+    headline: "I build next to the people who'll use it, by their date.",
+    summary: "Unclear requirements, messy data and a deadline that won't move: that's how every project of mine with real users on the other side has gone. I like that part.",
+    lookingFor: "Forward deployed, solutions and early engineering roles where I own a customer's problem from start to finish",
+    evidence: [E.bitotsav, E.kishan, E.indexfast, E.dhwani, E.writing],
+    stack: ["TypeScript", "Python", "Next.js", "FastAPI", "PostgreSQL", "OpenAI, Claude and Gemini APIs", "RAG", "MCP", "Cloudflare Workers", "SQL"],
+    howIWork: ["I start from the user's day, not from the architecture.", "I ship the smallest thing that works on site, then make it sturdy.", "I plan for the bad day first: no network, wrong data, a changed plan."],
   },
   {
     slug: "devops",
     short: "DevOps",
     title: "DevOps / Platform Engineer",
-    headline: "I care about what happens after the merge: deploys, failure modes and observability.",
-    summary:
-      "My infrastructure experience comes from two places: contributing to cloud-native projects (OCI registries and service mesh), and deploying and operating my own services on edge and container platforms with CI/CD that I wrote.",
-    lookingFor:
-      "DevOps, platform, SRE and infrastructure internships or new-grad roles.",
-    evidence: [
-      {
-        title: "ORAS — 10 merged Go PRs in the CNCF project for OCI registries",
-        detail:
-          "Registry mirror locations resolved against the matched prefix, per-mirror certificates, case-insensitive static credentials, and a re-check for dangling symlinks after tar extraction.",
-        href: "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Aplaylikeboy+org%3Aoras-project",
-        status: "merged",
-      },
-      {
-        title: "kmesh-net/kmesh #1977, #1983, #1987, #1989 — service-mesh dataplane & DNS workqueue dedupe",
-        detail:
-          "Four Go fixes, each with a filed issue: keyed client-go delaying workqueue by domain with min-rate resolution to stop unbounded DNS refresh amplification, a CNI nil-pointer panic fix, command exit-status checking, and dataplane-mode label casing.",
-        href: "/blog/deduplicating-dns-workqueues-in-kmesh",
-        status: "in review",
-      },
-      {
-        title: "Isolating OCI referrers in multi-repo backups (ORAS)",
-        detail:
-          "I found signatures and SBOMs leaking between repositories on restore and wrote a fix. The maintainer closed it in favour of a standard storage format; the write-up covers that trade-off.",
-        href: "/blog/isolating-oci-referrers-in-oras-backup",
-      },
-      {
-        title: "CI/CD for this site — build, deploy and mirror on every push",
-        detail:
-          "GitHub Actions builds the static export and deploys it to Pages with scoped permissions and a concurrency group. A second workflow mirrors main to GitLab, which runs its own Pages pipeline.",
-        href: "https://github.com/playlikeboy/playlikeboy.github.io/tree/main/.github/workflows",
-        status: "live",
-      },
-      {
-        title: "Services in production on Cloudflare Workers",
-        detail:
-          "IndexFast, RUXs and ScriptlyStore (Next.js via OpenNext), plus MCP Pure (Hono), run on Workers, with Neon Postgres, Drizzle and cron triggers behind the products. Deployed and operated by me.",
-        href: "https://mcppure.shraj.workers.dev/",
-        status: "live",
-      },
-      {
-        title: "Bitotsav '26 — operating a system during a live event",
-        detail:
-          "Redis in front of PostgreSQL for hot paths, entry scanning that degrades gracefully without network, and on-call through the festival.",
-        href: "/projects/bitotsav-2026",
-        status: "live",
-      },
-      {
-        title: "NetScopeX — observability platform",
-        detail:
-          "A metrics and traces platform in strict TypeScript on PostgreSQL, built to understand the reliability tooling I contribute to.",
-        href: "https://github.com/playlikeboy/netscopex",
-        status: "in progress",
-      },
-    ],
-    stack: ["Linux", "Bash", "Docker", "GitHub Actions", "GitLab CI", "Cloudflare Workers", "PostgreSQL", "Redis", "Go", "TypeScript"],
-    howIWork: [
-      "Fail loudly on bad config instead of running with it.",
-      "Automate the deploy before the second deploy.",
-      "Assume the network will fail and decide what the system does then.",
-    ],
+    headline: "I care about what happens after the merge.",
+    summary: "I fix bugs in the tools platform teams run, such as container registries and a service mesh, and I deploy and operate my own services with pipelines I wrote.",
+    lookingFor: "DevOps, platform, SRE and infrastructure internships or new-grad roles",
+    evidence: [E.oras, E.kmesh, E.cicd, E.maglev, E.bitotsav],
+    stack: ["Linux", "Bash", "Docker", "GitHub Actions", "GitLab CI", "Cloudflare Workers", "Prometheus", "PostgreSQL", "Redis", "Go", "TypeScript"],
+    howIWork: ["Bad config should fail loudly, at startup.", "I automate the deploy before the second deploy.", "I assume the network will fail, and decide now what happens then."],
   },
   {
     slug: "ai",
     short: "AI",
     title: "AI Engineer",
-    headline: "I build LLM systems that run in production, and I fix bugs inside the agent tools other engineers use.",
-    summary:
-      "Two kinds of evidence. Upstream, my fixes are merged in Google's gemini-cli, T3 Code and the MoFA agent framework. In my own products, I run retrieval, MCP servers and agent-facing APIs that real users and real agents call.",
-    lookingFor:
-      "AI engineer, applied AI and LLM product internships or new-grad roles, at AI startups or AI teams in larger companies.",
-    evidence: [
-      {
-        title: "google-gemini/gemini-cli #20778 — cancellation inside an agent CLI",
-        detail:
-          "Pressing Ctrl+C ended the turn but left the chat-compression model calls running. I threaded the turn's AbortSignal into compression in the client and in subagents.",
-        href: "/blog/cancelling-a-turn-in-gemini-cli",
-        status: "merged",
-      },
-      {
-        title: "pingdotgg/t3code #23775 — no more phantom “keybindings updated” toasts",
-        detail:
-          "Windows file-access events made the server announce a keybindings change on every revalidation. It now compares the resolved state structurally and only emits when something actually changed.",
-        href: "https://github.com/pingdotgg/t3code/pull/23775",
-        status: "merged",
-      },
-      {
-        title: "IndexFast — an MCP server built for agents first",
-        detail:
-          "Protocol version negotiation, tool failures returned as readable results, every argument accepting what an agent already knows, and one core shared with the REST API and CLI. Runs on Cloudflare Workers.",
-        href: "/blog/an-mcp-server-agents-can-use",
-        status: "live",
-      },
-      {
-        title: "Daksha (formerly Debo) — an assistant that remembers your life",
-        detail:
-          "Journals by writing, voice or video, answers with links to the entries used, LiveKit voice calls, connected apps with approval, and an Android app. Built solo end to end.",
-        href: "/projects/daksha",
-        status: "live",
-      },
-      {
-        title: "mofa-org/mofa #1577, #1587, #1594 — Rust agent framework",
-        detail:
-          "Replaced a panicking unwrap() in cron parsing with real errors, and made public enums #[non_exhaustive] so new variants stop being breaking changes.",
-        href: "https://github.com/mofa-org/mofa/pull/1577",
-        status: "merged",
-      },
-      {
-        title: "OmniAudit-GEO — Adobe University Hackathon 2026, Round 3",
-        detail:
-          "Audits how visible a brand is to AI search engines and agents and turns the findings into a readiness score. CLI, FastAPI service and Streamlit app; team of two.",
-        href: "https://github.com/playlikeboy/omniaudit",
-      },
-    ],
-    stack: ["TypeScript", "Python", "Rust", "OpenAI / Claude / Gemini APIs", "RAG", "Vector search", "Model Context Protocol", "AI SDK", "FastAPI", "Cloudflare Workers"],
-    howIWork: [
-      "Treat the model's output as untrusted input, and design for the call that fails.",
-      "Write tool responses a model can act on: what happened, and what to do next.",
-      "Evaluate on real data before tuning prompts.",
-    ],
+    headline: "I build with language models, and I fix the tools other AI engineers use.",
+    summary: "My fixes are merged in Google's Gemini CLI, T3 Code and MoFA, an agent framework in Rust. In my own products I run retrieval, an MCP server and APIs that agents call.",
+    lookingFor: "AI engineering, applied AI and LLM product roles, as an intern or a new grad",
+    evidence: [E.gemini, E.indexfast, E.daksha, E.mofa, E.t3, E.omniaudit],
+    stack: ["Python", "TypeScript", "Rust", "OpenAI, Claude and Gemini APIs", "RAG", "Vector search", "Model Context Protocol", "AI SDK", "FastAPI", "Cloudflare Workers"],
+    howIWork: ["I treat a model's output as untrusted input.", "I write tool replies a model can act on: what happened, and what to do next.", "I test on real data before I tune a prompt."],
   },
   {
     slug: "fullstack",
     short: "Full-stack",
     title: "Full-Stack / Product Engineer",
-    headline: "I take a product from an empty repo to people using it, and own every layer in between.",
-    summary:
-      "I've shipped and run student, commerce and developer products alone: schema, API, UI, payments, deploys and support. Upstream, my frontend fixes are merged in Preact and Editor.js, with more in review at Lexical and Radix UI.",
-    lookingFor:
-      "Full-stack, product and frontend engineering internships or new-grad roles, from early-stage startups to large product teams.",
-    evidence: [
-      {
-        title: "CampusLoop — social network for college students",
-        detail:
-          "Verified student badges, a directory of 35,352 colleges in 199 countries, campus feeds, confessions, events, free courses & PYQs, batch chat, and Android beta builds on Next.js 16, Neon Postgres, Upstash Redis and Cloudflare Workers.",
-        href: "/projects/campusloop",
-        status: "live",
-      },
-      {
-        title: "RUXs — operating layer for neighbourhood subscriptions",
-        detail:
-          "Household app, merchant ops portal and admin console backed by integer-paise append-only ledgers, IST cutoffs and Hyperdrive Postgres on Cloudflare Workers.",
-        href: "/projects/ruxs",
-        status: "live",
-      },
-      {
-        title: "SketchFlow — local-first Excalidraw + BlockNote synced to GitHub",
-        detail:
-          "User-partitioned IndexedDB drafts at 0ms, live dark/light stroke contrast sync, and atomic multi-file Git Data Trees commits to a repo you own.",
-        href: "/projects/sketchflow",
-        status: "live",
-      },
-      {
-        title: "ScriptlyStore — payments done on the server",
-        detail:
-          "Razorpay checkout where the server recomputes every price in integer cents, downloads that stream only after a verified purchase, and AES-256-GCM payment links.",
-        href: "/projects/scriptly",
-        status: "live",
-      },
-      {
-        title: "SopKit — 605+ browser tools, 4.3M+ requests in 30 days",
-        detail: "File tools that run on the visitor's device, so there are no uploads and no server to pay for. Built and run solo.",
-        href: "/projects/sopkit",
-        status: "live",
-      },
-      {
-        title: "Frontend fixes in Preact, Editor.js, Lexical and Radix UI",
-        detail:
-          "Merged: Preact's input list-attribute types, Editor.js's inline toolbar and block conversion, and a Radix Select focus fix. In review: Lexical markdown import.",
-        href: "/open-source",
-        status: "merged",
-      },
-    ],
-    stack: ["TypeScript", "React", "Next.js", "Tailwind CSS", "Node.js", "Hono", "PostgreSQL", "Drizzle", "Redis", "Razorpay", "Cloudflare Workers", "Playwright"],
-    howIWork: [
-      "Money and data correctness before visual polish.",
-      "Server-first: the database does the filtering, the client only handles what's interactive.",
-      "Ship a thin slice to real users, then widen it.",
-    ],
+    headline: "From an empty repo to people using it, every layer is mine.",
+    summary: "I've built and run products for students, neighbourhoods and developers on my own: database, API, interface, payments, deploys and support. My frontend fixes are merged in Preact, Editor.js and Radix UI.",
+    lookingFor: "Full-stack, product and frontend internships or new-grad roles",
+    evidence: [E.campusloop, E.ruxs, E.editor, E.sketchflow, E.scriptly, E.sopkit],
+    stack: ["TypeScript", "React", "Next.js", "Svelte", "Tailwind CSS", "Node.js", "Hono", "PostgreSQL", "Drizzle", "Redis", "Razorpay", "Cloudflare Workers", "Playwright"],
+    howIWork: ["Money and data have to be right before anything has to be pretty.", "The database does the filtering. The browser handles what you touch.", "I give a thin slice to real users, then widen it."],
   },
   {
     slug: "founding",
     short: "Founding",
     title: "Founding Engineer",
-    headline: "I've built products from zero and run them alone, and I've led a team through a live event.",
-    summary:
-      "I found and run my own products as the only engineer, so I also own billing, deploys, outages and support. In college I went from one member of the Bitotsav web team to leading its whole platform a year later, and I'm Joint Secretary of the ACM chapter.",
-    lookingFor:
-      "Founding and early engineer roles at YC-stage startups, or zero-to-one teams inside larger companies.",
-    evidence: [
-      {
-        title: "Bitotsav '26 — tech lead, ~5,000 participants",
-        detail:
-          "Took requirements from organisers, volunteers and administration, built the platform, and ran it live through the festival, including entry scanning that worked without network.",
-        href: "/projects/bitotsav-2026",
-        status: "live",
-      },
-      {
-        title: "IndexFast — founder and sole engineer",
-        detail:
-          "Product, pricing and billing (Razorpay prepaid plans), an agent-first MCP server, REST API and npm CLI, and a Workers cron that runs the submission queue.",
-        href: "/projects/indexfast",
-        status: "live",
-      },
-      {
-        title: "RUXs — a business model, not just an app",
-        detail:
-          "Vendors pay and households use it free, with no account needed. Launch scoped to tiffin and water-can vendors in one neighbourhood cluster before widening.",
-        href: "/projects/ruxs",
-        status: "live",
-      },
-      {
-        title: "CampusLoop, RUXs, SketchFlow, Daksha (formerly Debo) & RAJ",
-        detail:
-          "Current ventures (campusloop.space for college students, ruxs.in household operating layer) and side projects (sketchflow.space, daksha.life, raj.campusloop.space Three.js open-world game).",
-        href: "/projects",
-        status: "live",
-      },
-      {
-        title: "ACM BIT Mesra — Joint Secretary, 2026–27",
-        detail: "Built the chapter's student developer platform with verified identities and rankings.",
-        href: "https://github.com/acm-bitmesra/acm-bitmesra.github.io/pull/3",
-        status: "merged",
-      },
-    ],
+    headline: "I've started things from zero, and stayed to run them.",
+    summary: "I founded my products and I'm the only engineer on each, so billing, outages and support are mine as well. In college I went from one person on the festival's web team to leading its whole platform a year later.",
+    lookingFor: "Early roles at startups, or new products inside larger companies",
+    evidence: [E.campusloop, E.bitotsav, E.ruxs, E.indexfast, E.sopkit, E.acm],
     stack: ["TypeScript", "Next.js", "PostgreSQL", "Drizzle", "Cloudflare Workers", "Razorpay", "MCP", "Python", "Go"],
-    howIWork: [
-      "Talk to the user before writing the schema.",
-      "Scope the launch to one group I can actually serve, then widen.",
-      "Own the outcome: if it breaks at 2 a.m., it's mine to fix.",
-    ],
+    howIWork: ["I talk to the user before I write the schema.", "I launch to one group I can serve well, then widen.", "If it breaks at 2 a.m., it's mine to fix."],
   },
 ];
 

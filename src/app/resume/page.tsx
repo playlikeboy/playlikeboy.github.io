@@ -4,9 +4,9 @@ import { ResumeDocument } from "@/components/resume-document";
 import { ResumeChrome } from "@/components/resume-chrome";
 
 export const metadata: Metadata = {
-  title: { absolute: `Resume — ${DATA.name}` },
+  title: { absolute: `Résumé | ${DATA.name}` },
   description:
-    "One-page resume of Shaswat Raj: B.Tech CSE at BIT Mesra (2028), 67 merged pull requests in OneBusAway and 10 in ORAS, tech lead for Bitotsav '26.",
+    "One-page résumé of Shaswat Raj: 153 pull requests merged in other people's projects in 12 months, Tech Lead for Bitotsav '26, B.Tech CSE at BIT Mesra (2028).",
   alternates: { canonical: `${DATA.url}/resume` },
 };
 

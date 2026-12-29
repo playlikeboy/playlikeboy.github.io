@@ -1,13 +1,14 @@
 import {
-  ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, Color, CylinderGeometry, DirectionalLight, Fog, Group, HemisphereLight, IcosahedronGeometry,
-  InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, type Object3D, PerspectiveCamera,
+  AdditiveBlending, BoxGeometry, Color, CylinderGeometry, DirectionalLight, Fog, Group, HemisphereLight, IcosahedronGeometry,
+  InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NeutralToneMapping, type Object3D, PerspectiveCamera,
   PlaneGeometry, PointLight, Raycaster, RepeatWrapping, Scene, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer,
 } from "three";
 import { roadside } from "@/data/roadside";
+import { cloudy, makeFinish, wetRoad } from "@/lib/finish";
 import { HALF_ROAD, SCREEN_GAP, type Prop, type RoadState, type Screen } from "@/lib/road3d-size";
 import { addReflections, addSky, disposeScene, HORIZON, makeBike, models, paint, seeded, softSpot, WHEEL } from "@/lib/scene-kit";
 
-// The 3D night road behind the hero, in /ride and on /projects. The bike stays at x = 0 and
+// The 3D night road in /ride and on /projects. The bike stays at x = 0 and
 // the world slides past it: x runs forward, y up, z to the rider's right, in
 // metres. Models come from models/*.sculta (see scripts/models.mjs).
 
@@ -16,14 +17,14 @@ const LOOP = 160;
 
 const wrap = (x: number, from: number) => ((((x - from) % LOOP) + LOOP) % LOOP) + from;
 
-const lanes = { side: LANE, chase: 0, drive: LANE };
+const lanes = { chase: 0, drive: LANE };
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase" | "drive", screens: Screen[] = []) {
-  const renderer = new WebGLRenderer({ canvas: el, antialias: true, powerPreference: "high-performance" });
-  renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+export async function createRoad(el: HTMLCanvasElement, view: "chase" | "drive", screens: Screen[] = []) {
+  const renderer = new WebGLRenderer({ canvas: el, powerPreference: "high-performance" });
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMappingExposure = 1;
   const scene = new Scene();
   scene.fog = new Fog(HORIZON, 26, 118);
   const camera = new PerspectiveCamera(40, 1, 0.1, 400);
@@ -43,7 +44,7 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase" |
   // ---- light ----
   scene.add(new HemisphereLight("#a9c8ea", "#20262c", 0.85));
   const key = new DirectionalLight("#ffe9c9", 2.1);
-  key.position.set(view === "side" ? 5 : view === "drive" ? -4 : -6, 6, 7);
+  key.position.set(view === "drive" ? -4 : -6, 6, 7);
   const rim = new DirectionalLight("#6fa8ff", 1.6);
   rim.position.set(-7, 4, -6);
   scene.add(key, rim);
@@ -70,9 +71,11 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase" |
   const tarmac = new Mesh(new PlaneGeometry(420, HALF_ROAD * 2), new MeshStandardMaterial({ map: grit, color: "#8f9193", roughness: 0.9 }));
   tarmac.rotation.x = -Math.PI / 2;
   scene.add(ground, tarmac);
+  const water = wetRoad(420, HALF_ROAD * 2, cloudy(random), 0.8);
+  scene.add(water.mirror);
 
-  const white = new MeshStandardMaterial({ color: "#eef2f5", roughness: 0.7, emissive: "#eef2f5", emissiveIntensity: 0.16 });
-  const yellow = new MeshStandardMaterial({ color: "#ffc814", roughness: 0.7, emissive: "#ffb400", emissiveIntensity: 0.3 });
+  const white = new MeshStandardMaterial({ color: "#c9d0d6", roughness: 0.75, emissive: "#eef2f5", emissiveIntensity: 0.07 });
+  const yellow = new MeshStandardMaterial({ color: "#ffc814", roughness: 0.7, emissive: "#ffb400", emissiveIntensity: 0.22 });
   for (const z of [-HALF_ROAD + 0.25, HALF_ROAD - 0.25]) {
     const line = new Mesh(new BoxGeometry(420, 0.012, 0.13), white);
     line.position.set(0, 0.004, z);
@@ -135,13 +138,14 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase" |
     boards.push(front);
     const plate = new Mesh(back, steel);
     board.add(front, plate);
-    const base = view === "side" ? 0.75 : 1.2;
+    const base = 1.2;
     for (const x of [-BW / 2 + 0.6, BW / 2 - 0.6]) {
       const l = new Mesh(leg, steel); l.scale.y = base + 0.1; l.position.set(x, -BH / 2 - base / 2, -0.02); board.add(l);
     }
     board.position.y = base + BH / 2;
-    if (view === "side") { board.position.z = -7.4; board.rotation.y = 0.32; }
-    else { const s = i % 2 ? -1 : 1; board.position.z = s * 6.9; board.rotation.y = -Math.PI / 2 - s * 0.28; }
+    const s = i % 2 ? -1 : 1;
+    board.position.z = s * 6.9;
+    board.rotation.y = -Math.PI / 2 - s * 0.28;
     pass(board, i * 20 + 15);
   });
 
@@ -195,7 +199,7 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase" |
   const LEAVES = 46;
   const trees = new InstancedMesh(new IcosahedronGeometry(1, 1), new MeshStandardMaterial({ color: "#1b3a2c", roughness: 1, flatShading: true }), LEAVES * 2);
   const treeAt = Array.from({ length: LEAVES }, () => {
-    const side = view === "side" || random() < 0.5 ? -1 : 1;
+    const side = random() < 0.5 ? -1 : 1;
     return { x: random() * LOOP, z: side * (15 + random() * 20), s: 0.7 + random() * 0.95 };
   });
   trees.frustumCulled = false;
@@ -212,7 +216,7 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase" |
   const TOWN = 46;
   const town = new InstancedMesh(new BoxGeometry(1, 1, 1), [facade, facade, new MeshBasicMaterial({ color: "#0b1622" }), facade, facade, facade], TOWN);
   const townAt = Array.from({ length: TOWN }, () => {
-    const side = view === "side" || random() < 0.5 ? -1 : 1;
+    const side = random() < 0.5 ? -1 : 1;
     return { x: random() * LOOP, z: side * (40 + random() * 32), w: 6 + random() * 9, h: 5 + random() * random() * 14 };
   });
   town.frustumCulled = false;
@@ -235,7 +239,6 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase" |
 
   // ---- framing ----
   const size = { w: 1, h: 1, top: 0 };
-  const orbit = { angle: 0.62 };
   function frame() {
     if (view === "chase") {
       camera.fov = size.w / size.h > 1 ? 58 : 74;
@@ -244,18 +247,9 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase" |
       camera.updateProjectionMatrix();
       return;
     }
-    if (view === "drive") return; // framed on every draw, because the camera travels
-    // The signs cover the top of the hero, so aim the lens at the free strip
-    // under them and size the bike to that strip.
-    const strip = size.h - size.top;
-    const wide = size.w >= 1024; // narrow screens have buttons under the wheels
-    const perMetre = Math.min(strip * (wide ? 0.76 : 0.72), size.w * 0.62) / 1.66;
-    camera.fov = (Math.atan(size.h / 2 / (perMetre * 7)) * 360) / Math.PI;
-    camera.aspect = size.w / size.h;
-    camera.setViewOffset(size.w, size.h, 0, size.h / 2 - (size.top + strip * (wide ? 0.52 : 0.42)), size.w, size.h);
-    camera.updateProjectionMatrix();
   }
 
+  const finish = makeFinish(renderer, scene, camera, 0.26, 0.97);
   const ray = new Raycaster();
   const at = new Vector2();
 
@@ -302,18 +296,16 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase" |
     onPicture(f: () => void) { redraw = f; },
     resize(w: number, h: number, top: number) {
       Object.assign(size, { w, h, top });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-      renderer.setSize(w, h, false);
+      finish.resize(w, h);
       frame();
     },
     makeProp,
     show(on: boolean) { bike.visible = on; },
-    /** 0 looks at the bike from the side, higher numbers from the front. */
-    look(angle: number) { orbit.angle = angle; },
     draw(s: RoadState) {
       for (const p of passing) p.object.position.x = wrap(p.x - s.dist, p.from);
       dashes.position.x = -(s.dist % STRIDE);
       grit.offset.x = (s.dist / 7.2) % 1;
+      water.move(s.dist);
       for (let i = 0; i < LEAVES; i++) {
         const t = treeAt[i], x = wrap(t.x - s.dist, -70);
         trees.setMatrixAt(i * 2, m.makeScale(t.s, t.s * 1.25, t.s).setPosition(x, t.s * 1.1, t.z));
@@ -338,25 +330,18 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase" |
 
       if (view === "drive") {
         driveBy(s);
-      } else if (view === "chase") {
+      } else {
         camera.position.set(-5.3, 2.5, s.x * 0.62);
         camera.lookAt(7, 0.75, s.x * 0.45);
-      } else {
-        // The helmet rises in a wheelie, so the camera rises with it. Otherwise it
-        // would go behind the signs.
-        const up = s.wheelie * 0.36;
-        const t = { x: 0.05, y: 0.82 + up, z: LANE };
-        camera.position.set(t.x + 7 * Math.sin(orbit.angle), 1.42 + up, t.z + 7 * Math.cos(orbit.angle));
-        camera.lookAt(t.x, t.y, t.z);
       }
-      renderer.render(scene, camera);
+      finish.draw();
     },
     /** The product board under a point, given as 0..1 across the canvas. */
     boardAt(x: number, y: number): string | null {
       ray.setFromCamera(at.set(x * 2 - 1, 1 - y * 2), camera);
       return (ray.intersectObjects(boards, false)[0]?.object.userData.id as string) ?? null;
     },
-    dispose() { disposeScene(scene, renderer); },
+    dispose() { finish.dispose(); disposeScene(scene, renderer); },
   };
 }
 
