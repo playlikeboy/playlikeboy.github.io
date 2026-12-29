@@ -43,7 +43,7 @@ export function CareerRoad({ stops }: { stops: Stop[] }) {
         <path d={PATH} fill="none" stroke="#59636f" strokeWidth={3.5} strokeDasharray="22 17" />
         <path data-ride="" className="career-done" d={PATH} pathLength={1} fill="none" stroke="#ffc814" strokeWidth={5} />
         {[150, 360, 600, 840, 1050].map((x, i) => <circle key={x} cx={x} cy={i % 2 ? 50 : 150} r={11} fill="#ffc814" stroke="#1a1f25" strokeWidth={5} />)}
-        <g data-bike="" transform="translate(1200 96)"><g transform="translate(-34 -58) scale(1.42)"><BikeSideInline /></g></g>
+        <g data-bike="" transform="translate(1200 96)"><image href="/models/bike-side.webp" x={-48} y={-82} width={96} height={80} /></g>
       </svg>
       <div className="career-tall" aria-hidden="true"><span className="career-tall-bike"><BikeSide /></span></div>
       <ol className="career-stops">
@@ -58,5 +58,3 @@ export function CareerRoad({ stops }: { stops: Stop[] }) {
     </div>
   );
 }
-
-const BikeSideInline = () => <svg width="48" height="34" overflow="visible"><BikeSide className="[--jacket:#4d6480]" /></svg>;

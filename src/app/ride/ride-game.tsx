@@ -3,49 +3,15 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { HALF_ROAD, HORIZON, VIEW, place, project, roadPaths } from "@/lib/road";
-import { roadside } from "@/data/roadside";
-import { Board, Lamp, Rider, Skyline } from "@/components/road/parts";
+import { HALF_ROAD, type Prop, type Road } from "@/lib/road3d-size";
 
-const LOOP = 72;
-const RIDER_Z = 2.4;
-const LANES = [-1.6, 0, 1.6];
-const POOL = 16;
-const ROW = 8.5; // road units between rows of bugs
+const LANES = [-2.2, 0, 2.2];
+const ROW = 17; // metres between rows
 const BEST = "ride-best";
-const START = { dist: 0, cam: 0 };
-
-const scenery = [
-  ...roadside.map((s, i) => ({ key: s.id, sign: s, side: 0 as const, x: i % 2 ? -4.6 : 4.6, start: 7 + i * 9 })),
-  ...Array.from({ length: 8 }, (_, i) => ({ key: `lamp${i}`, sign: null, side: (i % 2 ? 1 : -1) as -1 | 1, x: i % 2 ? 3.1 : -3.1, start: 2.5 + i * 9 })),
-];
+const HIT = { ahead: 0.9, across: 0.95 }; // how close counts as touching, in metres
 
 type Phase = "ready" | "riding" | "paused" | "over";
-interface Thing { kind: "bug" | "merge"; x: number; at: number; live: boolean; el: SVGGElement }
-
-function Beetle() {
-  return (
-    <>
-      <ellipse cx={0} cy={0} rx={52} ry={9} fill="#000" opacity={0.4} />
-      <path d="M-30 -22L-56 -34M-32 -12L-58 -8M30 -22L56 -34M32 -12L58 -8M-12 -52L-24 -72M12 -52L24 -72" stroke="#e5392b" strokeWidth={7} strokeLinecap="round" />
-      <path d="M-40 -4Q-42 -46 0 -48Q42 -46 40 -4Z" fill="#e5392b" />
-      <path d="M0 -48V-4" stroke="#7d140d" strokeWidth={5} />
-      <circle cx={-20} cy={-24} r={6.5} fill="#7d140d" /><circle cx={20} cy={-24} r={6.5} fill="#7d140d" />
-      <circle cx={0} cy={-50} r={14} fill="#1a0c0a" />
-    </>
-  );
-}
-
-function MergeSign() {
-  return (
-    <>
-      <ellipse cx={0} cy={0} rx={34} ry={7} fill="#000" opacity={0.4} />
-      <rect x={-34} y={-92} width={68} height={68} rx={11} fill="#0a7a52" stroke="#fff" strokeWidth={5} />
-      <path d="M0 -34V-74M0 -52C0 -60 -16 -58 -17 -70" fill="none" stroke="#fff" strokeWidth={8} strokeLinecap="round" />
-      <path d="M0 -84L11 -68H-11Z" fill="#fff" />
-    </>
-  );
-}
+interface Thing extends Prop { x: number; at: number; live: boolean; taken: number }
 
 /** Dodge the bugs, collect the merges. Three helmets, then it's over. */
 export function RideGame() {
@@ -53,6 +19,7 @@ export function RideGame() {
   const [phase, setPhase] = useState<Phase>("ready");
   const [result, setResult] = useState({ metres: 0, merged: 0, best: 0 });
   const [lives, setLives] = useState(3);
+  const [load, setLoad] = useState<"loading" | "ready" | "failed">("loading");
   const phaseRef = useRef<Phase>("ready");
   const press = useRef({ left: false, right: false });
   const api = useRef<{ start: () => void; resume: () => void; pause: () => void }>(null);
@@ -62,50 +29,48 @@ export function RideGame() {
 
   useEffect(() => {
     const el = root.current!;
-    const q = <T extends Element>(s: string) => el.querySelector<T>(s)!;
-    const road = { surface: q("[data-r=surface]"), left: q("[data-r=left]"), right: q("[data-r=right]"), dashes: q("[data-r=dashes]"), town: q("[data-r=town]") };
-    const rider = q<SVGGElement>("[data-r=rider]"), riderArt = q<SVGGElement>("[data-r=rider] > g");
+    const q = <T extends Element>(name: string) => el.querySelector<T>(name)!;
+    const canvas = q<HTMLCanvasElement>("canvas");
     const out = { metres: q<HTMLElement>("[data-hud=metres]"), merged: q<HTMLElement>("[data-hud=merged]") };
-    const side = scenery.map((s) => ({ ...s, el: q<SVGGElement>(`[data-s="${s.key}"]`) }));
-    const things: Thing[] = [...el.querySelectorAll<SVGGElement>("[data-thing]")].map((n) => ({ kind: n.dataset.thing as Thing["kind"], x: 0, at: 0, live: false, el: n }));
-
-    let view = { ...START }, x = 0, speed = 0, nextRow = 0, merged = 0, left = 3, safeUntil = 0, raf = 0, last = 0;
+    const s = { dist: 0, x: 0, lean: 0, wheelie: 0 };
+    const things: Thing[] = [];
+    let road: Road | null = null, gone = false;
+    let nextRow = 0, merged = 0, left = 3, safeUntil = 0, raf = 0, last = 0;
 
     const spawn = (at: number) => {
       const open = Math.floor(Math.random() * 3); // one lane is always clear
       LANES.forEach((lane, i) => {
         const kind = i === open ? "merge" : "bug";
-        if (i === open ? Math.random() > 0.45 : Math.random() > 0.34 + Math.min(0.4, at / 1600)) return;
-        const t = things.find((n) => !n.live && n.kind === kind);
-        if (t) { t.live = true; t.x = lane; t.at = at; t.el.removeAttribute("hidden"); t.el.parentNode!.prepend(t.el); }
+        if (i === open ? Math.random() > 0.45 : Math.random() > 0.34 + Math.min(0.4, at / 3200)) return;
+        const t = things.find((n) => !n.live && !n.taken && n.kind === kind);
+        if (t) Object.assign(t, { live: true, x: lane, at });
       });
     };
 
-    const draw = (lean = 0) => {
-      const p = roadPaths(view);
-      road.surface.setAttribute("d", p.surface); road.left.setAttribute("d", p.left); road.right.setAttribute("d", p.right); road.dashes.setAttribute("d", p.dashes);
-      road.town.setAttribute("transform", `translate(${(-view.cam * 16 + 60 * Math.sin(view.dist / 47)).toFixed(1)} 0)`);
-      for (const s of side) {
-        const at = place(s.x, s.start, LOOP, view);
-        s.el.setAttribute("transform", at.transform);
-        s.el.setAttribute("opacity", String(at.opacity));
-      }
+    const draw = (dt = 0) => {
+      if (!road) return;
       for (const t of things) {
-        const z = t.at - view.dist;
-        if (!t.live || z < 0.8) { t.live = false; t.el.setAttribute("visibility", "hidden"); continue; }
-        const at = project(t.x, z, view);
-        t.el.setAttribute("visibility", "visible");
-        t.el.setAttribute("transform", `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${(at.s / 100).toFixed(4)})`);
+        const ahead = t.at - s.dist;
+        if (t.live && ahead < -8) t.live = false;
+        if (t.taken) t.taken = Math.max(0, t.taken - dt * 3.2); // a collected sign flies up and shrinks
+        const o = t.object;
+        o.visible = t.live || t.taken > 0;
+        if (!o.visible) continue;
+        o.position.set(t.taken ? 1.2 : ahead, t.taken ? (1 - t.taken) * 2.2 : 0, t.x);
+        if (t.kind === "merge") { o.scale.setScalar(t.taken || 1); o.rotation.y = t.taken * 5; }
+        else o.rotation.y = Math.sin(s.dist * 0.5 + t.at) * 0.12;
       }
-      const r = project(x, RIDER_Z, view);
-      rider.setAttribute("transform", `translate(${r.x.toFixed(1)} ${r.y.toFixed(1)}) rotate(${lean.toFixed(1)}) scale(${(r.s / 100).toFixed(3)})`);
+      road.show(performance.now() > safeUntil || Math.floor(performance.now() / 90) % 2 === 0);
+      road.draw(s);
     };
 
     const finish = () => {
-      const metres = Math.round(view.dist * 4);
+      const metres = Math.round(s.dist);
       let best = metres;
       try { best = Math.max(metres, Number(localStorage.getItem(BEST)) || 0); localStorage.setItem(BEST, String(best)); } catch {}
       setResult({ metres, merged, best });
+      safeUntil = 0;
+      draw();
       go("over");
     };
 
@@ -115,32 +80,51 @@ export function RideGame() {
       const dt = Math.min(0.05, (now - (last || now)) / 1000);
       last = now;
       const want = Number(press.current.right) - Number(press.current.left);
-      x = Math.max(-HALF_ROAD + 0.55, Math.min(HALF_ROAD - 0.55, x + want * 4.4 * dt));
-      view.cam += (x * 0.5 - view.cam) * Math.min(1, dt * 6);
-      speed = Math.min(26, 9 + view.dist / 60);
-      const before = view.dist;
-      view.dist += speed * dt;
-      while (nextRow < view.dist + 60) { spawn(nextRow); nextRow += ROW + Math.random() * 3; }
+      s.x = Math.max(-HALF_ROAD + 0.6, Math.min(HALF_ROAD - 0.6, s.x + want * 6.6 * dt));
+      s.lean += (want * 0.42 - s.lean) * Math.min(1, dt * 9);
+      s.dist += Math.min(44, 16 + s.dist / 70) * dt;
+      while (nextRow < s.dist + 110) { spawn(nextRow); nextRow += ROW + Math.random() * 7; }
       for (const t of things) {
-        if (!t.live || t.at - before < RIDER_Z || t.at - view.dist >= RIDER_Z || Math.abs(t.x - x) > 0.72) continue;
+        if (!t.live || Math.abs(t.at - s.dist) > HIT.ahead || Math.abs(t.x - s.x) > HIT.across) continue;
         if (t.kind === "merge") {
-          merged++; t.live = false; out.merged.textContent = String(merged);
+          t.live = false; t.taken = 1;
+          out.merged.textContent = String(++merged);
         } else if (now > safeUntil) {
-          left--; t.live = false; safeUntil = now + 1100; setLives(left);
-          riderArt.removeAttribute("data-hit"); void riderArt.getBoundingClientRect(); riderArt.setAttribute("data-hit", "");
+          t.live = false; safeUntil = now + 1100; setLives(--left);
         }
       }
-      out.metres.textContent = String(Math.round(view.dist * 4));
-      draw(want * 13);
+      out.metres.textContent = String(Math.round(s.dist));
+      draw(dt);
       if (left <= 0) return finish();
       raf = requestAnimationFrame(tick);
     };
 
+    const fit = () => {
+      if (!road) return;
+      road.resize(el.clientWidth, el.clientHeight, 0);
+      draw();
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    (async () => {
+      try {
+        const { createRoad } = await import("@/lib/road3d");
+        const made = await createRoad(canvas, "chase");
+        if (gone) return made.dispose();
+        road = made;
+        for (const kind of [...Array(12).fill("bug"), ...Array(8).fill("merge")] as Prop["kind"][]) things.push({ ...made.makeProp(kind)!, x: 0, at: 0, live: false, taken: 0 });
+        fit();
+        setLoad("ready");
+      } catch {
+        if (!gone) setLoad("failed");
+      }
+    })();
+
     const run = () => { cancelAnimationFrame(raf); last = 0; go("riding"); raf = requestAnimationFrame(tick); };
     api.current = {
       start: () => {
-        view = { ...START }; x = 0; nextRow = 26; merged = 0; left = 3; safeUntil = 0;
-        things.forEach((t) => { t.live = false; });
+        Object.assign(s, { dist: 0, x: 0, lean: 0 }); nextRow = 55; merged = 0; left = 3; safeUntil = 0;
+        things.forEach((t) => { t.live = false; t.taken = 0; });
         out.merged.textContent = "0"; setLives(3); run();
       },
       resume: run,
@@ -161,9 +145,11 @@ export function RideGame() {
     window.addEventListener("keydown", key);
     window.addEventListener("keyup", key);
     window.addEventListener("blur", away);
-    draw();
     return () => {
+      gone = true;
       cancelAnimationFrame(raf);
+      ro.disconnect();
+      road?.dispose();
       window.removeEventListener("keydown", key);
       window.removeEventListener("keyup", key);
       window.removeEventListener("blur", away);
@@ -179,28 +165,10 @@ export function RideGame() {
     onPointerCancel: () => { press.current[k] = false; },
     onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
   });
-  const first = roadPaths(START);
 
   return (
     <section ref={root} className="hero ride -mb-24" aria-labelledby="ride-h">
-      <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} preserveAspectRatio="xMidYMax slice" className="hero-road" aria-hidden="true">
-        <g data-r="town"><Skyline /></g>
-        <rect x={-10} y={HORIZON} width={VIEW.w + 20} height={VIEW.h - HORIZON} fill="#0d1a17" />
-        <path data-r="surface" d={first.surface} fill="#262c34" />
-        <path data-r="left" d={first.left} fill="#eef2f5" />
-        <path data-r="right" d={first.right} fill="#eef2f5" />
-        <path data-r="dashes" d={first.dashes} fill="#ffc814" />
-        {scenery.map((s) => {
-          const at = place(s.x, s.start, LOOP, START);
-          return <g key={s.key} data-s={s.key} transform={at.transform} opacity={at.opacity}>{s.sign ? <Board {...s.sign} /> : <Lamp side={s.side as -1 | 1} />}</g>;
-        })}
-        <g>
-          {Array.from({ length: POOL }, (_, i) => (
-            <g key={i} data-thing={i % 3 === 2 ? "merge" : "bug"} visibility="hidden">{i % 3 === 2 ? <MergeSign /> : <Beetle />}</g>
-          ))}
-        </g>
-        <g data-r="rider" transform="translate(800 500) scale(.667)"><g><Rider /></g></g>
-      </svg>
+      <div className="hero-road" data-live={load === "ready" || undefined} aria-hidden="true"><canvas /></div>
 
       <div className="ride-hud" aria-hidden={phase === "ready"}>
         <p className="ride-plate"><b data-hud="metres">0</b> m</p>
@@ -230,11 +198,11 @@ export function RideGame() {
               <p className="mt-3 leading-snug">
                 {phase === "over"
                   ? `You merged ${result.merged}. ${result.metres >= result.best ? "That's your best ride." : `Your best is ${result.best} metres.`}`
-                  : "Dodge the bugs and collect the green merge signs. You have three helmets. Steer with the arrow keys, A and D, or the buttons on screen."}
+                  : load === "failed" ? "The road is drawn with WebGL, and this browser has it turned off or couldn't load it." : "Dodge the bugs and collect the green merge signs. You have three helmets. Steer with the arrow keys, A and D, or the buttons on screen."}
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
-                <button ref={button} type="button" className="btn btn-solid" onClick={() => (phase === "paused" ? api.current?.resume() : api.current?.start())}>
-                  {phase === "over" ? "Ride again" : phase === "paused" ? "Keep riding" : "Start"}
+                <button ref={button} type="button" className="btn btn-solid" disabled={load !== "ready"} onClick={() => (phase === "paused" ? api.current?.resume() : api.current?.start())}>
+                  {phase === "over" ? "Ride again" : phase === "paused" ? "Keep riding" : load === "loading" ? "Loading" : "Start"}
                 </button>
                 <Link href="/" className="btn">{phase === "over" ? "See the products" : "Home"}</Link>
               </div>

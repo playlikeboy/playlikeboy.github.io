@@ -1,14 +1,16 @@
 ---
-title: "The road on this site is one division and some SVG"
+title: "My road looked like 3D until I drew a person on it"
 publishedAt: "2026-12-29"
-summary: "No canvas, no 3D library, about 300 lines. Dividing by distance gives you a road that runs to the horizon, and the same code runs a small game."
+summary: "The first version of this site's road was SVG and one division. The road was fine. The rider looked like a torso on a stick, so now it's a real 3D scene."
 topics: ["Web", "Products"]
 diagram: "projection"
 ---
 
-The [home page](/) of this site opens on a road at night. Lane markings come towards you, signs for my products pass on both sides, and the rider leans when you move the mouse. It looks like 3D. It's a handful of SVG paths and one division.
+The [home page](/) of this site opens on a road at night. The first version was drawn in SVG, with no 3D library at all. It went live, and the same day I replaced it.
 
-## The division
+The road was never the problem. The person on it was.
+
+## A road is one division
 
 Things look smaller in proportion to how far away they are. If something is `z` units ahead, its size on screen is:
 
@@ -16,52 +18,53 @@ Things look smaller in proportion to how far away they are. If something is `z` 
 const scale = F / z;
 ```
 
-`F` is a constant that sets how wide the view is. Everything else follows. For a point `X` units to the right of the centre line, sitting on the road:
+`F` is a constant that sets how wide the view is. For a point `X` units to the right of the centre line, sitting on the road:
 
 ```ts
 const x = centre + (X - rider) * scale;
 const y = horizon + eyeHeight * scale;
 ```
 
-When `z` is large, `scale` is close to zero and every point lands on the horizon. When `z` is 1, the road fills the bottom of the picture. A lane marking is four of these points joined up. So is the white edge line.
+When `z` is large, `scale` is close to zero and every point lands on the horizon. When `z` is small, the road fills the bottom of the picture. A lane marking is four of these points joined up.
 
-Subtracting `rider` is the steering. Move the rider right, and near things slide left a lot while far things hardly move, because their scale is small. Nothing in the code handles that. It falls out of the formula.
+Signs are even easier. A sign faces you, so its shape never changes. You draw it once and scale it. That's enough for a convincing road, and it costs almost nothing.
 
-## Signs are easier than the road
+## A person is not
 
-A sign faces you, so it never needs its shape changed. I draw each one once at a fixed size and give the group a new `transform`:
+A sign can be flat because you only ever see its front. A rider on a motorbike has depth: arms reach forward, knees stick out, one part hides another. My flat drawing from behind was a jacket, a red block and a thin black wheel. It read as a torso on a stick.
 
-```ts
-el.setAttribute("transform", `translate(${x} ${y}) scale(${scale / 100})`);
+I could have drawn a better picture. But a picture only works from the angle it was drawn at, and I wanted the camera to move.
+
+## Modelling a bike in text
+
+The bike is now a real model. I didn't open a 3D editor. It's about fifty lines of [Sculta](https://github.com/wrong-nebula/sculta), which turns a short script into a checked mesh:
+
+```python
+tank = ellipsoid(0.27, 0.15, 0.14) | rot(0,8,0) | move(0.8,0,0.84)
+fairing = _side | intersect(_plan) | intersect(_front) | smooth(38)
 ```
 
-There are eight signs and eight lamps. When one passes the rider it goes back to the far end of the road, 72 units ahead. It also moves to the front of its parent in the document, because SVG paints in order and the farthest thing has to be painted first.
+The red fairing is the useful trick. Draw the outline from the side, from above and from the front. Push each outline through space as a solid. Keep only the part that is inside all three. You get a sculpted shape from three flat drawings.
 
-## The bend
+Each wheel turns on its own hub, so the script gives the wheels their own pivots. Everything is in metres: the wheels are 62 cm across, so at 13 metres a second the code knows exactly how fast to spin them.
 
-The road curves gently, and that is a cheat. A true curve needs more geometry. Here each point is pushed sideways by an amount that grows with distance and changes slowly as you ride:
+## Showing it
 
-```ts
-const bend = 260 * (z / FAR) ** 1.6 * Math.sin(distance / 47);
-```
+three.js draws the scene. The bike never moves forward. The road, lamps, boards and town slide backwards past it and wrap round every 160 metres.
 
-Near the wheels the push is zero, so the road is always straight under you. In the distance it swings. Old arcade racing games used the same idea, one screen row at a time.
+The signs with my name cover the top of the screen, so the camera has to put the bike in the strip that's left. The page measures that strip, picks the zoom that fits the bike to it, and shifts the lens down. That is why the signs can't cut the rider's head off any more, which the SVG version did on some screens.
 
-## Being a good guest
+## What it costs
 
-A page that moves all the time costs battery and attention, so the road stops when:
+3D is heavier than a few SVG paths, so the page tries not to make you pay for it:
 
-- it scrolls off screen, using an `IntersectionObserver`
-- the tab is hidden
-- your system asks for reduced motion
-- you press the pause button in the corner
-
-The first frame is drawn on the server by the same function, so the road is there before any JavaScript runs, and without JavaScript it's a picture of a road.
-
-React draws the elements once and then stays out of the way. The animation sets attributes directly. Sending sixty updates a second through component state would do far more work to reach the same eight or nine attributes.
+- The server sends a photo of the first frame. The live scene loads when the browser is idle and fades in over it.
+- The bike file was 572 KB. Most of the waste was measurements stored next to the shapes. Compressed and cleaned, it's 134 KB.
+- It stops when it scrolls off screen, when the tab is hidden, and when you press pause.
+- If your system asks for reduced motion, or has no WebGL, you keep the photo and nothing else is downloaded.
 
 ## Then it became a game
 
-Once there is a road, a rider and a way to place things at a distance, a game is mostly rules. [/ride](/ride) uses the same file. Bugs and merge signs sit in three lanes, and each frame checks whether one has just passed the rider's distance while being close to them sideways. One lane is always clear, so every row can be survived.
+[/ride](/ride) is the same scene with the camera behind the bike. Bugs and merge signs sit in three lanes. One lane is always clear, so every row can be survived.
 
-The code is in [`src/lib/road.ts`](https://github.com/playlikeboy/playlikeboy.github.io/blob/main/src/lib/road.ts), about 90 lines, and [`hero-road.tsx`](https://github.com/playlikeboy/playlikeboy.github.io/blob/main/src/components/road/hero-road.tsx) beside it.
+The models are in [`models/`](https://github.com/playlikeboy/playlikeboy.github.io/tree/main/models) and the scene is in [`src/lib/road3d.ts`](https://github.com/playlikeboy/playlikeboy.github.io/blob/main/src/lib/road3d.ts).

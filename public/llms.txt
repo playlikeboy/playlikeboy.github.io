@@ -34,7 +34,7 @@ CS undergrad at BIT Mesra, India (B.Tech CSE, graduating 2028). 153 merged PRs i
 - 2026-12-29 a-w: the three letters missing from a charset pattern: https://playlikeboy.github.io/blog/one-letter-range-in-a-charset-regex
 - 2026-12-29 Convert to: and your bold text is gone: https://playlikeboy.github.io/blog/converting-a-block-lost-its-bold
 - 2026-12-29 The bus day that starts at 11 pm: https://playlikeboy.github.io/blog/service-days-and-daylight-saving
-- 2026-12-29 The road on this site is one division and some SVG: https://playlikeboy.github.io/blog/a-road-in-svg
+- 2026-12-29 My road looked like 3D until I drew a person on it: https://playlikeboy.github.io/blog/a-road-in-svg
 - 2026-12-06 Isolating OCI referrers across repositories sharing identical digests in ORAS: https://playlikeboy.github.io/blog/isolating-oci-referrers-in-oras-backup
 - 2026-12-06 Building SketchFlow: local-first canvas state, runtime stroke contrast, and atomic Git Tree commits: https://playlikeboy.github.io/blog/local-first-excalidraw-git-tree-sync
 - 2026-12-06 Append-only integer ledgers, IST cutoffs, and Hyperdrive Postgres in RUXs: https://playlikeboy.github.io/blog/append-only-paise-ledgers-in-ruxs
@@ -68,7 +68,7 @@ CS undergrad at BIT Mesra, India (B.Tech CSE, graduating 2028). 153 merged PRs i
 ## Other pages
 
 - Timeline, every merge, post and launch by day: https://playlikeboy.github.io/timeline
-- Ride, a small browser game on the site's own SVG road: https://playlikeboy.github.io/ride
+- Ride, a small browser game on the site's own 3D road: https://playlikeboy.github.io/ride
 
 ## Support & Contact
 

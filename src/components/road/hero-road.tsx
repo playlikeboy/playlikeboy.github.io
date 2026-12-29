@@ -2,140 +2,144 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { HORIZON, VIEW, place, project, roadPaths, type View } from "@/lib/road";
-import { roadside } from "@/data/roadside";
-import { Board, Lamp, Rider, Skyline } from "@/components/road/parts";
 import { pickProduct } from "@/lib/pick-product";
+import type { Road } from "@/lib/road3d-size";
 
-const SPEED = 5.2; // road units per second
-const LOOP = 72;
-const START: View = { dist: 3.4, cam: 0 };
-const RIDER = { x: 1.15, z: 2.75 };
-
-// Boards alternate sides, one every nine units, with lamps between them.
-const items = [
-  ...roadside.map((s, i) => ({ kind: "board" as const, key: s.id, sign: s, x: i % 2 ? -4.5 : 4.5, start: 6 + i * 9 })),
-  ...Array.from({ length: 8 }, (_, i) => ({ kind: "lamp" as const, key: `lamp${i}`, side: (i % 2 ? 1 : -1) as -1 | 1, x: i % 2 ? 3.1 : -3.1, start: 1.5 + i * 9 })),
-].sort((a, b) => place(b.x, b.start, LOOP, START).z - place(a.x, a.start, LOOP, START).z);
-
-const STARS = "M90 60h2M210 130h2M330 40h3M470 96h2M610 30h2M700 150h2M860 52h3M990 118h2M1130 34h2M1260 90h3M1390 48h2M1500 140h2M150 200h2M540 210h2M1080 214h2M1340 200h2";
-
-const riderTransform = (x: number, lean: number) => {
-  const p = project(x, RIDER.z, START);
-  return `translate(${(VIEW.w / 2 + (x * p.s)).toFixed(1)} ${p.y.toFixed(1)}) rotate(${lean.toFixed(2)}) scale(${(p.s / 100).toFixed(3)})`;
-};
+const SPEED = 13; // metres per second
+const REST = 0.62; // camera angle: 0 is side on, higher is more from the front
 
 /**
- * Night road behind the hero. The server draws the first frame; the browser
- * moves it. The pointer steers. It stops when it is off screen, when the
- * visitor asks for reduced motion, and when they press pause.
+ * The night road under the hero signs, in 3D. The server sends a picture of
+ * the first frame; the browser swaps in the live scene once the page is idle.
+ * The pointer steers the bike and swings the camera, a click on a board opens
+ * that product, and a click on the road pulls a wheelie. It stops when it is
+ * off screen, when the tab is hidden and when the visitor presses pause, and
+ * it never starts under reduced motion.
  */
 export function HeroRoad() {
-  const svg = useRef<SVGSVGElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const paused = useRef(false);
   const kick = useRef<() => void>(() => {});
   const [stopped, setStopped] = useState(false);
-  const first = roadPaths(START);
+  const [live, setLive] = useState(false);
 
   useEffect(() => {
-    const root = svg.current;
-    const area = root?.closest("section");
-    if (!root || !area) return;
-    const q = (name: string) => root.querySelector<SVGElement>(`[data-road="${name}"]`)!;
-    const parts = { surface: q("surface"), left: q("left"), right: q("right"), dashes: q("dashes"), rider: q("rider"), town: q("town"), side: q("side") };
-    const placed = items.map((it) => ({ ...it, el: root.querySelector<SVGGElement>(`[data-item="${it.key}"]`)!, z: place(it.x, it.start, LOOP, START).z }));
+    const el = canvas.current!;
+    const area = el.closest("section")!;
+    const signs = area.querySelector<HTMLElement>(".hero-in")!;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const view = { ...START };
-    let target = 0, seen = true, raf = 0, last = 0;
+    let road: Road | null = null;
+    let gone = false, seen = true, raf = 0, last = 0;
+    let steer = 0, wheelieUntil = 0, spin = 0, hover: { x: number; y: number } | null = null;
+    const s = { dist: 4.5, x: 0, lean: 0, wheelie: 0 }; // starts with no board behind the rider
+    let angle = REST;
 
-    const draw = () => {
-      const p = roadPaths(view);
-      parts.surface.setAttribute("d", p.surface);
-      parts.left.setAttribute("d", p.left);
-      parts.right.setAttribute("d", p.right);
-      parts.dashes.setAttribute("d", p.dashes);
-      parts.town.setAttribute("transform", `translate(${(-view.cam * 16 + 60 * Math.sin(view.dist / 47)).toFixed(1)} 0)`);
-      for (const it of placed) {
-        const at = place(it.x, it.start, LOOP, view);
-        if (at.z > it.z + 20) parts.side.prepend(it.el); // gone past: now the farthest, so draw it first
-        it.z = at.z;
-        it.el.setAttribute("transform", at.transform);
-        it.el.setAttribute("opacity", String(at.opacity));
-      }
+    const size = () => {
+      if (!road) return;
+      const box = area.getBoundingClientRect();
+      const top = [...signs.children].reduce((n, c) => Math.max(n, c.getBoundingClientRect().bottom - box.top), 0);
+      road.resize(box.width, box.height, top);
+      road.draw(s);
     };
     const tick = (now: number) => {
       raf = 0;
+      if (!road) return;
       const dt = Math.min(0.05, (now - (last || now)) / 1000);
       last = now;
-      const drift = target - view.cam;
-      view.cam += drift * Math.min(1, dt * 2.6);
-      view.dist += SPEED * dt;
-      parts.rider.setAttribute("transform", riderTransform(RIDER.x + view.cam * 0.35, Math.max(-16, Math.min(16, drift * 13))));
-      draw();
+      s.dist += SPEED * dt;
+      const drift = steer * 1.15 - s.x;
+      s.x += drift * Math.min(1, dt * 2.4);
+      s.lean += (Math.max(-0.42, Math.min(0.42, drift * 0.5)) - s.lean) * Math.min(1, dt * 7);
+      angle += (REST - steer * 0.42 - angle) * Math.min(1, dt * 1.8);
+      road.look(angle);
+      // A spring, so the front wheel comes down with a little weight.
+      spin += ((now < wheelieUntil ? 0.46 : 0) - s.wheelie) * 60 * dt - spin * 9 * dt;
+      s.wheelie = Math.max(0, s.wheelie + spin * dt);
+      road.draw(s);
+      if (hover) area.style.cursor = road.boardAt(hover.x, hover.y) ? "pointer" : "";
       go();
     };
     const go = () => {
-      if (!raf && seen && !paused.current && !calm.matches && !document.hidden) raf = requestAnimationFrame(tick);
+      if (!raf && road && seen && !paused.current && !calm.matches && !document.hidden) raf = requestAnimationFrame(tick);
     };
-    const halt = () => { cancelAnimationFrame(raf); raf = 0; last = 0; };
-    const sync = () => { halt(); go(); };
+    const sync = () => { cancelAnimationFrame(raf); raf = 0; last = 0; go(); };
     kick.current = sync;
 
-    const steer = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
-      const r = area.getBoundingClientRect();
-      target = ((e.clientX - r.left) / r.width - 0.5) * 2.2;
+    const start = async () => {
+      if (gone || road || calm.matches) return;
+      try {
+        const { createRoad } = await import("@/lib/road3d");
+        const made = await createRoad(el, "side");
+        if (gone) return made.dispose();
+        road = made;
+        size();
+        setLive(true);
+        sync();
+      } catch {
+        // No WebGL, or a file didn't load: the picture stays.
+      }
     };
-    const centre = () => { target = 0; };
+    const idle = window.requestIdleCallback ? window.requestIdleCallback(start, { timeout: 1500 }) : window.setTimeout(start, 400);
+
+    const where = (e: MouseEvent) => {
+      const r = area.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    };
+    const onRoad = (e: MouseEvent) => !(e.target as Element).closest(".gantry, a, button");
+    const move = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      const p = where(e);
+      steer = (p.x - 0.5) * 2;
+      hover = onRoad(e) ? p : null;
+      if (!hover) area.style.cursor = "";
+    };
+    const leave = () => { steer = 0; hover = null; area.style.cursor = ""; };
+    const click = (e: MouseEvent) => {
+      if (!road || !onRoad(e)) return;
+      const p = where(e), id = road.boardAt(p.x, p.y);
+      if (id) pickProduct(id, true);
+      else wheelieUntil = performance.now() + 750;
+    };
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); });
-    io.observe(root);
-    area.addEventListener("pointermove", steer);
-    area.addEventListener("pointerleave", centre);
+    const ro = new ResizeObserver(size);
+    io.observe(area);
+    ro.observe(area);
+    area.addEventListener("pointermove", move);
+    area.addEventListener("pointerleave", leave);
+    area.addEventListener("click", click);
     calm.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     return () => {
-      halt();
+      gone = true;
+      cancelAnimationFrame(raf);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle as number); else clearTimeout(idle as number);
       io.disconnect();
-      area.removeEventListener("pointermove", steer);
-      area.removeEventListener("pointerleave", centre);
+      ro.disconnect();
+      area.removeEventListener("pointermove", move);
+      area.removeEventListener("pointerleave", leave);
+      area.removeEventListener("click", click);
       calm.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
+      road?.dispose();
     };
   }, []);
 
   return (
     <>
-      <svg ref={svg} viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} preserveAspectRatio="xMidYMax slice" className="hero-road" aria-hidden="true">
-        <path d={STARS} stroke="#cfe0f2" strokeWidth={2} strokeLinecap="round" opacity={0.7} />
-        <g data-road="town"><Skyline /></g>
-        <rect x={-10} y={HORIZON} width={VIEW.w + 20} height={VIEW.h - HORIZON} fill="#0d1a17" />
-        <path data-road="surface" d={first.surface} fill="#262c34" />
-        <path data-road="left" d={first.left} fill="#eef2f5" />
-        <path data-road="right" d={first.right} fill="#eef2f5" />
-        <path data-road="dashes" d={first.dashes} fill="#ffc814" />
-        <g data-road="side">
-          {items.map((it) => {
-            const at = place(it.x, it.start, LOOP, START);
-            return it.kind === "board" ? (
-              <g key={it.key} data-item={it.key} transform={at.transform} opacity={at.opacity} className="cursor-pointer" onClick={() => pickProduct(it.key, true)}>
-                <Board {...it.sign} />
-              </g>
-            ) : (
-              <g key={it.key} data-item={it.key} transform={at.transform} opacity={at.opacity}><Lamp side={it.side} /></g>
-            );
-          })}
-        </g>
-        <g data-road="rider" transform={riderTransform(RIDER.x, 0)}><Rider /></g>
-      </svg>
-      <button
-        type="button"
-        className="hero-pause"
-        aria-pressed={stopped}
-        onClick={() => { paused.current = !stopped; setStopped(!stopped); kick.current(); }}
-      >
-        {stopped ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
-        <span>{stopped ? "Play road" : "Pause road"}</span>
-      </button>
+      <div className="hero-road" data-live={live || undefined} aria-hidden="true">
+        <canvas ref={canvas} />
+      </div>
+      {live && (
+        <button
+          type="button"
+          className="hero-pause"
+          aria-pressed={stopped}
+          onClick={() => { paused.current = !stopped; setStopped(!stopped); kick.current(); }}
+        >
+          {stopped ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
+          <span>{stopped ? "Play road" : "Pause road"}</span>
+        </button>
+      )}
     </>
   );
 }

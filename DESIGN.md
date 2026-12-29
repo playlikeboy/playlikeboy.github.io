@@ -50,7 +50,7 @@ The rest of `src/components/`:
 
 | File | What it is |
 |---|---|
-| `road/hero-road.tsx`, `road/parts.tsx` | the night road behind the hero, drawn by `src/lib/road.ts` (one perspective division). Boards link to products, the pointer steers, and there is a pause button |
+| `road/hero-road.tsx` | the night road behind the hero: a three.js scene from `src/lib/road3d.ts`, loaded when the page is idle over a still picture of its first frame. The bike, rider and props are Sculta models (`models/`). Boards link to products, the pointer steers, and there is a pause button |
 | `logos.tsx` | the personal mark (an S-bend road in a diamond) and nine product logos, redrawn as SVG so their parts can move |
 | `pictogram.tsx` | diamond page signs, one per inner page: merge, beetle, winding road, and so on. 404 is a dead end |
 | `product-stage.tsx` | pick a logo, see that product's screen. Radio inputs and CSS, no script |
@@ -72,7 +72,7 @@ CSS classes in `globals.css`: `.shell`, `.btn`, `.btn-solid`, `.board`, `.road-l
 
 ## Motion
 
-All of it lives in `src/app/motion.css`, in plain CSS and SVG, with no animation library.
+The road is 3D (three.js, `src/lib/road3d.ts`), in the hero and on `/ride` only. Everything else lives in `src/app/motion.css`, in plain CSS and SVG, with no animation library.
 
 - **At rest, finished.** Each drawing's still state is the complete drawing. Motion plays on top of it.
 - **On screen only.** Loops run inside `[data-on]`, which `motion.tsx` sets while the element is visible. The hero road stops when it scrolls away, when the tab is hidden, or when someone presses Pause.
@@ -86,7 +86,7 @@ All of it lives in `src/app/motion.css`, in plain CSS and SVG, with no animation
 
 ## Résumé
 
-`/resume` and `/resume/<role>` render `src/components/resume-document.tsx` on a white sheet in the system sans, with no road styling, because it prints to a one-page A4 PDF that applicant tracking systems can read (`bun run resume:pdf`).
+`/resume` and `/resume/<role>` render `src/components/resume-document.tsx` on a white sheet in Carlito, with no road styling, because it prints to a one-page A4 PDF that applicant tracking systems can read (`bun run resume:pdf`).
 
 ## Don't
 

@@ -24,12 +24,14 @@
     "remark-rehype": "^11.1.2",
     "shiki": "^1.29.2",
     "tailwind-merge": "^2.6.0",
+    "three": "0.188.0",
     "unified": "^11.0.5"
   },
   "devDependencies": {
     "@types/node": "^20.17.30",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "@types/three": "0.188.0",
     "eslint": "^8.57.1",
     "eslint-config-next": "^16.4.6",
     "postcss": "^8.5.33",

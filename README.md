@@ -22,7 +22,7 @@ Software engineer and founder, B.Tech CSE student at BIT Mesra (2028), Tech Lead
 |------|--------|
 | Framework | Next.js (App Router, static export), React, TypeScript |
 | Styling | Tailwind CSS with the road-sign system in `DESIGN.md`, set in Overpass |
-| Motion | Hand-written SVG and CSS, no animation library. Loops stop off screen and respect reduced motion |
+| Motion | The hero road and `/ride` are a three.js scene with models written in [Sculta](https://github.com/wrong-nebula/sculta). Everything else is hand-written SVG and CSS. Loops stop off screen and respect reduced motion |
 | Content | `src/data/*.ts(x)` and MDX in `content/` |
 | Deploy | GitHub Actions → GitHub Pages on every push to `main` |
 | Mirror | A second workflow pushes `main` to GitLab |
@@ -36,7 +36,9 @@ Where to edit:
 - `src/data/contributions.ts` — upstream pull requests
 - `src/data/launches.ts` — launch dates on the timeline
 - `src/components/logos.tsx`, `pictogram.tsx`, `fix-diagram.tsx` — the animated logos, page signs and fix diagrams
-- `src/lib/road.ts` — the perspective behind the hero road and the `/ride` game
+- `src/lib/road3d.ts` — the 3D scene behind the hero road and the `/ride` game
+- `models/*.sculta` — the motorcycle, rider and roadside props as text; `node scripts/models.mjs` turns them into `public/models/*.glb`
+- `scripts/boards.mjs`, `scripts/road-poster.mjs` — redraw the roadside boards and the still picture shown before the scene loads (both need a build first)
 - `src/components/resume-document.tsx` — the one-page résumé (the PDFs in `public/` are printed from it)
 
 ### Writing a post
@@ -64,6 +66,8 @@ Regenerate the résumé PDF after editing the résumé page (needs `playwright` 
 ```bash
 bun run build && bun run resume:pdf
 ```
+
+For a copy with a phone number or CGPA, set `RESUME_PHONE` and `RESUME_CGPA` on that command. Those copies go to `private-resumes/`, which git ignores.
 
 ## Contact
 

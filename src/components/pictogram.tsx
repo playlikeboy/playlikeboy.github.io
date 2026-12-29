@@ -96,15 +96,8 @@ export function RoadSign({ name, tone = "ink", className = "" }: { name: SignNam
   );
 }
 
-/** The motorbike and rider from the side, riding right. */
+/** The 3D bike from the side, as a picture for small places. */
 export function BikeSide({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 48 34" className={className} aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="3"><circle className="wheel" cx="9" cy="25.5" r="6.5" strokeDasharray="8.2 2" /><circle className="wheel" cx="38" cy="25.5" r="6.5" strokeDasharray="8.2 2" /></g>
-      <path d="M8 18Q14 13.5 21 16H31L28 24H16Q10 23.5 8 18Z" fill="#c8201c" />
-      <path d="M38 25.5L32.5 12H28" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M17 15.5L22 7.5L29.5 12" fill="none" stroke="var(--jacket, #23303f)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="24" cy="4" r="3.9" fill="currentColor" />
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element -- static export: file is pre-sized
+  return <img src="/models/bike-side.webp" width={480} height={400} alt="" className={className} />;
 }
