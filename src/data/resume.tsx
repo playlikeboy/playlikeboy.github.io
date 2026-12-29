@@ -706,47 +706,6 @@ export const DATA = {
       image: "/images/dhwani-poster.jpg",
       video: "",
     },
-    {
-      title: "Unstory",
-      href: "https://unstory.app",
-      dates: "2024",
-      active: true,
-      description:
-        "Strategic intelligence platform tracking AI, markets, and power shifts. Deciphers complex trends for high-agency professionals, founders, and operators through deep analysis and structured tracking.",
-      technologies: ["Next.js", "Tailwind CSS", "AI", "PostgreSQL", "SEO"],
-      links: [
-        {
-          type: "Website",
-          href: "https://unstory.app",
-          icon: "globe",
-        },
-      ],
-      image: "https://unstory.app/og-image.png",
-      video: "",
-    },
-    {
-      title: "Storix",
-      href: "https://storix.linespedia.com",
-      dates: "2026",
-      active: true,
-      description:
-        "A modern, mobile-first, swipe-based text story platform. It brings the addictive vertical swipe UX of TikTok and Shorts into the world of text-based storytelling and immersive experiences.",
-      technologies: ["Next.js", "TypeScript", "Cloudflare", "Tailwind CSS"],
-      links: [
-        {
-          type: "Website",
-          href: "https://storix.linespedia.com",
-          icon: "globe",
-        },
-        {
-          type: "Source",
-          href: "https://github.com/unstory-app/storix",
-          icon: "github",
-        },
-      ],
-      image: "https://storix.linespedia.com/og-image.png",
-      video: "",
-    },
   ],
   projectsDump: [
     {
