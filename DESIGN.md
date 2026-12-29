@@ -51,34 +51,36 @@ The rest of `src/components/`:
 | File | What it is |
 |---|---|
 | `road/hero-road.tsx` | the night road behind the hero: a three.js scene from `src/lib/road3d.ts`, loaded when the page is idle over a still picture of its first frame. The bike, rider and props are Sculta models (`models/`). Boards link to products, the pointer steers, and there is a pause button |
+| `road/night-drive.tsx`, `road/drive-scene.tsx` | `/projects`: the eight products as stops on the same road. Each stop is a normal list item with its sign and screenshot; when the scene is ready the screenshots move onto giant roadside screens and the page's own scroll rides between them. Nothing takes over the scroll. Logos jump to a stop, a click on a screen opens the case study |
+| `merge-city.tsx` | the open-source city (`src/lib/city3d.ts`), on the home page and at the top of `/open-source`: a building per project, a lit window per merged pull request, switched on in merge order. Drag or use the arrows to walk the street, point at a window to read it, click to open it |
 | `logos.tsx` | the personal mark (an S-bend road in a diamond) and nine product logos, redrawn as SVG so their parts can move |
 | `pictogram.tsx` | diamond page signs, one per inner page: merge, beetle, winding road, and so on. 404 is a dead end |
 | `product-stage.tsx` | pick a logo, see that product's screen. Radio inputs and CSS, no script |
-| `merge-board.tsx`, `flap.tsx` | the green distance board with split-flap digits, by project or by month |
+| `merge-board.tsx`, `flap.tsx` | the counts behind the city on a green board with split-flap digits, by project or by month |
 | `fix-diagram.tsx` | before and after of a bug fix as a small looped drawing |
 | `career-road.tsx` | the road from web team to tech lead; the bike follows the scroll |
 | `post-index.tsx`, `date-plate.tsx` | the writing index with search and topics, and its green date plates |
 | `timeline-list.tsx` | merges, posts and launches by day |
 | `motion.tsx` | sets `data-on` and `data-seen` on `[data-motion]` elements; moves the bike in the header |
 
-CSS classes in `globals.css`: `.shell`, `.btn`, `.btn-solid`, `.board`, `.road-line` (dashed lane marking), `.row-link`, `.letter` (long-form prose).
+CSS classes in `globals.css`: `.shell`, `.btn`, `.btn-solid`, `.road-line` (dashed lane marking), `.row-link`, `.letter` (long-form prose).
 
 ## Layout
 
 - `.shell` is the one page width. Coloured grounds run edge to edge; their content stays on the shell.
-- Home order: the road with name and photo, the product stage, the distance board, six fixes, the career road, writing and roles, contact.
+- Home order: the road with name and photo, the product stage, the open-source city, six fixes, the career road, writing and roles, contact.
 - The header has two rows below 1024px; `scroll-padding-top` in `globals.css` matches it.
 - Lists are rows between hairlines, not cards.
 
 ## Motion
 
-The road is 3D (three.js, `src/lib/road3d.ts`), in the hero and on `/ride` only. Everything else lives in `src/app/motion.css`, in plain CSS and SVG, with no animation library.
+One 3D moment per page, each made of real work: the road in the hero and on `/ride`, the night drive on `/projects` (both `src/lib/road3d.ts`), and the city (`src/lib/city3d.ts`). They share `src/lib/scene-kit.ts`, load only when they are about to be seen, draw only while something moves, and leave a finished picture or plain list when WebGL is off. In the city every lit window must be a merged pull request; the skyline behind it has no lights for that reason. Everything else lives in `src/app/motion.css`, in plain CSS and SVG, with no animation library.
 
 - **At rest, finished.** Each drawing's still state is the complete drawing. Motion plays on top of it.
 - **On screen only.** Loops run inside `[data-on]`, which `motion.tsx` sets while the element is visible. The hero road stops when it scrolls away, when the tab is hidden, or when someone presses Pause.
 - **One idea each.** A logo moves the part that means something: SketchFlow draws its strokes, IndexFast leaves a streak, ScriptlyStore's caret blinks.
 - **Easing** is `--ease-out-expo`. No bounce.
-- **`prefers-reduced-motion`** stops every loop, the header bike and the hero road, and shows fix diagrams in their fixed state.
+- **`prefers-reduced-motion`** stops every loop, the header bike and the hero road, shows fix diagrams in their fixed state, keeps `/projects` a plain list, and shows the city with all its lights on.
 
 ## Share cards and icons
 

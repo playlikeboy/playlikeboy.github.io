@@ -207,14 +207,6 @@
   .road-line { height: 6px; background: repeating-linear-gradient(90deg, hsl(var(--yellow)) 0 56px, transparent 56px 96px); }
   .road-line-v { width: 6px; background: repeating-linear-gradient(180deg, hsl(var(--yellow)) 0 40px, transparent 40px 68px); }
 
-  /* The distance board catches the pointer the way a sign catches headlights. */
-  .board { position: relative; isolation: isolate; }
-  .board::after {
-    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0; transition: opacity 400ms var(--ease-out-expo);
-    background: radial-gradient(26rem circle at var(--x, 50%) var(--y, 0%), hsl(150 70% 60% / 0.34), transparent 70%);
-  }
-  .board[data-lit]::after { opacity: 1; }
-
   /* Long-form text for case studies and posts. */
   .letter { max-width: var(--measure); overflow-wrap: break-word; line-height: 1.65; }
   .letter > * + * { margin-top: 1em; }

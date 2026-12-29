@@ -321,34 +321,6 @@ export const DATA = {
       video: "",
     },
     {
-      title: "RUXs",
-      href: "https://ruxs.in/",
-      dates: "2026 – Present",
-      active: true,
-      description:
-        "Operating layer for everyday household life (tiffins, 20L returnable water cans, milk and local services). Four surfaces (public site, household /app + private /c/[token] links, merchant ops portal, admin console) plus Capacitor Android wrapper, backed by integer-paise append-only ledgers, IST cutoffs, Postgres vendor-type triggers and Hyperdrive on Cloudflare Workers.",
-      technologies: ["Next.js", "TypeScript", "Drizzle ORM", "Hyperdrive Postgres", "Cloudflare Workers", "Capacitor", "Playwright"],
-      links: [
-        {
-          type: "Case Study",
-          href: "/projects/ruxs",
-          icon: "globe",
-        },
-        {
-          type: "Website",
-          href: "https://ruxs.in/",
-          icon: "globe",
-        },
-        {
-          type: "Source",
-          href: "https://github.com/playlikeboy/ruxs",
-          icon: "github",
-        },
-      ],
-      image: "",
-      video: "",
-    },
-    {
       title: "SketchFlow",
       href: "https://sketchflow.space/",
       dates: "2024 – Present",

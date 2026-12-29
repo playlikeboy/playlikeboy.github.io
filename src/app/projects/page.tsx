@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { DATA } from "@/data/resume";
-import { Ext, Page, PageHead, SectionHeading, Shot, State } from "@/components/sign";
-import { shots } from "@/data/shots";
-import { Logo, isLogo } from "@/components/logos";
+import { Ext, Page, PageHead, SectionHeading, State } from "@/components/sign";
+import { stage } from "@/data/stage";
+import { Logo } from "@/components/logos";
+import { NightDrive } from "@/components/road/night-drive";
 
 const description =
   "Systems Shaswat Raj built and runs: CampusLoop, RUXs, SketchFlow, Daksha (formerly Debo), RAJ, Bitotsav '26, SopKit, IndexFast and ScriptlyStore, each with links to the code and the live product.";
@@ -29,18 +30,10 @@ type Project = { title: string; href: string; dates: string; description: string
 
 // One-line descriptions, worded the way the sources report them (see src/data/claims.ts).
 const ONE_LINE: Record<string, string> = {
-  "Google Gemini CLI (PR #20778)": "Merged fix: cancelling a turn now also cancels the in-flight chat-compression request.",
-  "SopKit (formerly 30tools)": "605+ browser tools that run on the visitor's device; 4.3M requests and 213K visits in 30 days.",
-  "Bitotsav '26 Tech Platform": "Festival platform for ~5,000 participants, with QR entry that works without network.",
-  CampusLoop: "Social network for college students, with a verified tick for real ones: campus feed, confessions, events, free courses, past papers and chat (Web + Android beta).",
-  "Daksha (formerly Debo)": "A friendly assistant that remembers your life: journal by writing, voice or video, and get answers with sources. Early version.",
-  IndexFast: "Agent-native indexing: an MCP server, API and CLI that submit URLs through official engine channels.",
-  RUXs: "Operating layer for neighbourhood tiffin, 20L water-can and recurring services: integer-paise append-only ledgers, IST cutoffs and monthly billing.",
-  SketchFlow: "Excalidraw + BlockNote backed by your own GitHub repo via atomic Git Data Trees commits and 0ms IndexedDB drafts.",
-  "RAJ — Calcutta 1940": "Open-world 3D crime story in 1940 Calcutta (36 missions, 15 districts) written from scratch in Three.js and playable in the browser.",
-  ScriptlyStore: "Code marketplace where downloads unlock only after a verified Razorpay purchase.",
+  "Google Gemini CLI (PR #20778)": "Merged fix in Google's AI command line: cancelling now also stops the request running in the background.",
+  "Bitotsav '26 Tech Platform": "The platform behind a college festival of about 5,000 people, with QR entry that works without mobile data.",
   "Tomato Player": "Open-source video player split into 25 npm packages: a small core, with every skin, plugin and streaming provider optional.",
-  SopPlayer: "Zero-dependency HTML5 video player served from jsDelivr.",
+  SopPlayer: "A video player for any web page, with no dependencies, served from jsDelivr.",
 };
 
 const CASE_STUDIES = ["gemini-cli", "bitotsav-2026", "sopkit", "campusloop", "ruxs", "sketchflow", "daksha", "raj", "indexfast", "scriptly", "sopplayer"];
@@ -61,34 +54,16 @@ function caseStudyHref(p: Project) {
   return own && CASE_STUDIES.some((slug) => own.endsWith(slug)) ? own : null;
 }
 
-const SHOT_FOR: Record<string, keyof typeof shots> = {
-  "/projects/campusloop": "campusloop",
-  "/projects/ruxs": "ruxs",
-  "/projects/sopkit": "sopkit",
-  "/projects/indexfast": "indexfast",
-  "/projects/scriptly": "scriptly",
-  "/projects/sketchflow": "sketchflow",
-  "/projects/daksha": "daksha",
-  "/projects/raj": "raj",
-};
-
 function Row({ p }: { p: Project }) {
   const study = caseStudyHref(p);
   const state = stateFor(p);
-  const shot = study ? SHOT_FOR[study] : undefined;
-  const logo = p.title === "Tomato Player" ? "tomato-player" : isLogo(shot) ? shot : undefined;
   const external = p.links?.filter((l) => l.type !== "Case Study" && !l.href.startsWith("/")).slice(0, 3) ?? [];
   return (
-    <li className={`border-b border-border py-6 ${shot ? "grid gap-x-10 gap-y-5 md:grid-cols-[20rem_minmax(0,1fr)] md:items-center" : ""}`}>
-      {shot && study && (
-        <Link href={study} aria-label={`${p.title} case study`} className="block">
-          <Shot shot={shots[shot]} sizes="(min-width: 768px) 320px, 100vw" className="shot-edge" />
-        </Link>
-      )}
+    <li className="border-b border-border py-6">
       <div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          {logo && <span data-motion="" className="w-11 shrink-0"><Logo name={logo} /></span>}
-          <h3 className={shot ? "text-2xl" : "text-xl"}>
+          {p.title === "Tomato Player" && <span data-motion="" className="w-11 shrink-0"><Logo name="tomato-player" /></span>}
+          <h3 className="text-xl">
             {study ? <Link href={study} className="decoration-2 underline-offset-4 hover:underline">{p.title}</Link> : p.title}
           </h3>
           {state && <State state={state} />}
@@ -110,43 +85,55 @@ function Row({ p }: { p: Project }) {
 
 export default function ProjectsPage() {
   const projects = DATA.projects as unknown as Project[];
-  const hasShot = (p: Project) => Number(SHOT_FOR[caseStudyHref(p) ?? ""] !== undefined);
-  const withStudy = projects.filter((p) => caseStudyHref(p)).sort((a, b) => hasShot(b) - hasShot(a));
-  const rest = projects.filter((p) => !caseStudyHref(p));
+  const onTheRoad = new Set(stage.map(({ v }) => v.study));
+  const others = projects.filter((p) => !onTheRoad.has(caseStudyHref(p) ?? ""));
+  const withStudy = others.filter((p) => caseStudyHref(p));
+  const rest = others.filter((p) => !caseStudyHref(p));
   return (
-    <Page>
-      <PageHead
-        sign="works"
-        title="Projects"
-        fields={[
-          ["With a case study", `${withStudy.length} of ${projects.length}`],
-          ["In other people's code", <Link key="u" href="/open-source" className="a-link">Open source</Link>],
-        ]}
-      >
-        <p>
-          Products I built and run, then everything else. The numbers are the ones I can source; see{" "}
-          <Link href="/proof" className="a-link">proof</Link>.
+    <>
+      <Page>
+        <PageHead
+          sign="works"
+          title="Eight products, one road"
+          fields={[
+            ["Not in a hurry?", "Scroll. The bike rides past each product, live on its own screen."],
+            ["In a hurry?", <>Pick a logo, or go to <a key="l" href="#more" className="a-link">the other {others.length} projects</a>.</>],
+          ]}
+        >
+          <p>
+            I founded these, built them and keep them running. Every number can be checked on the{" "}
+            <Link href="/proof" className="a-link">proof page</Link>.
+          </p>
+          <ul className="drive-index" data-motion="">
+            {stage.map(({ id, v }) => (
+              <li key={id}><a href={`#${id}`}><Logo name={id} /><span>{v.name.split(":")[0]}</span></a></li>
+            ))}
+          </ul>
+        </PageHead>
+      </Page>
+
+      <NightDrive items={stage} />
+
+      <Page>
+        <SectionHeading id="more" aside={<Link href="/open-source" className="a-link">All open source</Link>}>For other people</SectionHeading>
+        <ul className="border-t-2 border-foreground">
+          {withStudy.map((p) => (
+            <Row key={p.title} p={p} />
+          ))}
+        </ul>
+
+        <SectionHeading>Smaller and older projects</SectionHeading>
+        <ul className="border-t-2 border-foreground">
+          {rest.map((p) => (
+            <Row key={p.title} p={p} />
+          ))}
+        </ul>
+
+        <p className="mt-8">
+          Older experiments are in{" "}
+          <Ext href="https://github.com/playlikeboy-archive">playlikeboy-archive on GitHub</Ext>.
         </p>
-      </PageHead>
-
-      <h2 className="sr-only">Products and case studies</h2>
-      <ul className="-mt-4">
-        {withStudy.map((p) => (
-          <Row key={p.title} p={p} />
-        ))}
-      </ul>
-
-      <SectionHeading>Smaller and older projects</SectionHeading>
-      <ul className="border-t-2 border-foreground">
-        {rest.map((p) => (
-          <Row key={p.title} p={p} />
-        ))}
-      </ul>
-
-      <p className="mt-8">
-        Older experiments are in{" "}
-        <Ext href="https://github.com/playlikeboy-archive">playlikeboy-archive on GitHub</Ext>.
-      </p>
-    </Page>
+      </Page>
+    </>
   );
 }

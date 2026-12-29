@@ -2,7 +2,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { DATA } from "@/data/resume";
 import { CONTRIBUTIONS_REFRESHED } from "@/data/contributions";
-import { Ext, Page, PageHead, SectionHeading, State } from "@/components/sign";
+import { MergeCity } from "@/components/merge-city";
+import { Flap } from "@/components/flap";
+import { Ext, Page, SectionHeading, State } from "@/components/sign";
 import { communityPatches, mergedByOrg, reviewPatches, seriesStats, type Patch } from "@/lib/series";
 
 const title = `Open source — ${DATA.name}`;
@@ -43,20 +45,25 @@ export default function OpenSourcePage() {
   const big = mergedByOrg.filter((o) => o.patches.length >= OWN_SECTION);
   const small = mergedByOrg.filter((o) => o.patches.length < OWN_SECTION).flatMap((o) => o.patches);
   return (
-    <Page>
-      <PageHead
-        sign="merge"
-        title={`${seriesStats.merged} pull requests merged in projects I don't maintain`}
-        fields={[
-          ["In review", `${seriesStats.inReview} open pull requests`],
-          ["Counted", `From GitHub on ${CONTRIBUTIONS_REFRESHED}, without my own organisations`],
-        ]}
-      >
-        <p>
-          Every one was reviewed and merged by that project&apos;s maintainers. The bugs behind many of them are in the{" "}
-          <Link href="/bugs" className="a-link">bug journal</Link>.
+    <>
+    <MergeCity total={seriesStats.merged}>
+      <div className="max-w-[31rem]">
+        <h1 className="text-[length:var(--step-2)]">
+          <Flap value={seriesStats.merged} className="flap-lg mb-4 !block" />
+          pull requests merged in projects I don&apos;t maintain
+        </h1>
+        <p className="mt-4 max-w-[38ch] text-[length:var(--step-1)] leading-snug">
+          Each building is a project. Each lit window is a fix its maintainers reviewed and merged. Pick one to read it.
         </p>
-      </PageHead>
+      </div>
+    </MergeCity>
+    <Page className="pt-12 sm:pt-16">
+      <p className="max-w-measure text-[length:var(--step-1)] leading-snug">
+        The same {seriesStats.merged}, as a list. The bugs behind many of them are in the{" "}
+        <Link href="/bugs" className="a-link">bug journal</Link>, and {seriesStats.inReview} more are{" "}
+        <a href="#review" className="a-link">waiting on review</a>.
+      </p>
+      <p className="mt-3 max-w-measure text-muted-foreground">Counted from GitHub on {CONTRIBUTIONS_REFRESHED}, without my own organisations.</p>
 
       {big.map((o) => (
         <section key={o.name}>
@@ -78,5 +85,6 @@ export default function OpenSourcePage() {
       <SectionHeading id="community" aside="Not counted above">Merged in my own organisation and ACM BIT Mesra</SectionHeading>
       <PatchList patches={communityPatches} />
     </Page>
+    </>
   );
 }

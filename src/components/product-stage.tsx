@@ -1,15 +1,8 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Logo, type LogoName } from "@/components/logos";
+import { Logo } from "@/components/logos";
 import { Ext, Shot } from "@/components/sign";
-import type { Venture } from "@/data/ventures";
-
-export interface StageItem {
-  id: LogoName;
-  v: Venture;
-  bg: string;
-  ink: "light" | "dark";
-}
+import type { StageItem } from "@/data/stage";
 
 /**
  * Pick a logo and the stage shows that product. The choice is a group of radio

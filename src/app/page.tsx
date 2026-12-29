@@ -4,7 +4,8 @@ import { DATA } from "@/data/resume";
 import { roles } from "@/data/roles";
 import { getPostIndex } from "@/data/blog";
 import { DatePlate } from "@/components/date-plate";
-import { campusloop, fixes, products, raj, ruxs } from "@/data/ventures";
+import { fixes } from "@/data/ventures";
+import { stage } from "@/data/stage";
 import { CONTRIBUTIONS_REFRESHED } from "@/data/contributions";
 import { Ext, State } from "@/components/sign";
 import { CareerRoad, type Stop } from "@/components/career-road";
@@ -12,8 +13,8 @@ import { FixDiagram } from "@/components/fix-diagram";
 import { Flap } from "@/components/flap";
 import { HeroRoad } from "@/components/road/hero-road";
 import { MergeBoard } from "@/components/merge-board";
-import { ProductStage, type StageItem } from "@/components/product-stage";
-import { DistanceBoard } from "@/components/distance-board";
+import { ProductStage } from "@/components/product-stage";
+import { MergeCity } from "@/components/merge-city";
 import { seriesStats } from "@/lib/series";
 
 const title = "Shaswat Raj: software engineer and founder";
@@ -37,18 +38,6 @@ export const metadata: Metadata = {
 
 const day = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-
-// The stage opens on CampusLoop. Grounds come from each product's own colours.
-const stage: StageItem[] = [
-  { id: "campusloop", v: campusloop, bg: "#5b2be0", ink: "light" },
-  { id: "ruxs", v: ruxs, bg: "#ffe9b5", ink: "dark" },
-  { id: "sopkit", v: products[0], bg: "#1c4fd6", ink: "light" },
-  { id: "indexfast", v: products[1], bg: "#c8f51e", ink: "dark" },
-  { id: "daksha", v: products[2], bg: "#ffc9bf", ink: "dark" },
-  { id: "sketchflow", v: products[3], bg: "#cfe6d3", ink: "dark" },
-  { id: "scriptly", v: products[4], bg: "#1d2024", ink: "light" },
-  { id: "raj", v: raj, bg: "#5a1a10", ink: "light" },
-];
 
 // The road so far. Dates are on the resume and in src/data/claims.ts.
 const roadLink = "underline decoration-white/50 hover:decoration-white";
@@ -118,28 +107,33 @@ export default function Home() {
         <ProductStage items={stage} />
       </section>
 
-      <section id="series" className="shell pt-20 sm:pt-28" aria-labelledby="oss-h">
-        <DistanceBoard className="sign-green rounded-2xl p-2.5 sm:p-3">
-          <div className="grid gap-x-16 gap-y-10 rounded-[0.7rem] border-[3px] border-white px-5 py-9 sm:p-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:p-12">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <h2 id="oss-h" className="text-[length:var(--step-2)]">
-                <Flap value={seriesStats.merged} className="flap-lg mb-4 !block" />
-                pull requests merged in projects I don&apos;t maintain
-              </h2>
-              <p className="mt-6 max-w-[40ch] text-[length:var(--step-1)] leading-snug">
-                Other people&apos;s code, other people&apos;s reviews. {seriesStats.inReview} more are open.
-              </p>
-              <p className="mt-6">
-                <Link href="/open-source" className="btn border-white bg-white !text-ink hover:!bg-sign-yellow">See every pull request</Link>
-              </p>
-              <p className="mt-6 max-w-[42ch] text-[0.9375rem] text-muted-foreground">
-                Counted from GitHub on {day(CONTRIBUTIONS_REFRESHED)}, without my own organisations. Four are from my earlier account, @SH20RAJ.{" "}
+      <section id="series" className="mt-20 sm:mt-28" aria-labelledby="oss-h">
+        <MergeCity total={seriesStats.merged}>
+          <div className="max-w-[30rem]">
+            <h2 id="oss-h" className="text-[length:var(--step-2)]">
+              <Flap value={seriesStats.merged} className="flap-lg mb-4 !block" />
+              pull requests merged in projects I don&apos;t maintain
+            </h2>
+            <p className="mt-4 max-w-[36ch] text-[length:var(--step-1)] leading-snug">
+              Each building is a project. Each lit window is a fix its maintainers merged.
+            </p>
+            <p className="mt-6">
+              <Link href="/open-source" className="btn border-white bg-white !text-ink hover:!bg-sign-yellow">See every pull request</Link>
+            </p>
+          </div>
+        </MergeCity>
+        <div className="shell">
+          <details className="city-counts sign-green">
+            <summary>The counts, by project and by month</summary>
+            <div className="px-5 pb-8 sm:px-10">
+              <MergeBoard />
+              <p className="mt-6 max-w-measure text-[0.9375rem] text-muted-foreground">
+                Counted from GitHub on {day(CONTRIBUTIONS_REFRESHED)}, without my own organisations. Four are from my earlier account, @SH20RAJ. {seriesStats.inReview} more are open.{" "}
                 <Link href="/proof" className="a-link">Check the count</Link>
               </p>
             </div>
-            <MergeBoard />
-          </div>
-        </DistanceBoard>
+          </details>
+        </div>
       </section>
 
       <section className="shell pt-20 sm:pt-28" aria-labelledby="fixes-h">

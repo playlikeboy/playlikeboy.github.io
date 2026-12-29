@@ -1,53 +1,26 @@
 import {
-  ACESFilmicToneMapping, AdditiveBlending, BackSide, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, Fog, Group,
-  HemisphereLight, IcosahedronGeometry, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  type Object3D, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Points, PointsMaterial, BufferGeometry, Float32BufferAttribute,
-  Raycaster, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer,
+  ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, Color, CylinderGeometry, DirectionalLight, Fog, Group, HemisphereLight, IcosahedronGeometry,
+  InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, type Object3D, PerspectiveCamera,
+  PlaneGeometry, PointLight, Raycaster, RepeatWrapping, Scene, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer,
 } from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { roadside } from "@/data/roadside";
-import { HALF_ROAD, type Prop, type RoadState } from "@/lib/road3d-size";
+import { HALF_ROAD, SCREEN_GAP, type Prop, type RoadState, type Screen } from "@/lib/road3d-size";
+import { addReflections, addSky, disposeScene, HORIZON, makeBike, models, paint, seeded, softSpot, WHEEL } from "@/lib/scene-kit";
 
-// The 3D night road behind the hero and in /ride. The bike stays at x = 0 and
+// The 3D night road behind the hero, in /ride and on /projects. The bike stays at x = 0 and
 // the world slides past it: x runs forward, y up, z to the rider's right, in
 // metres. Models come from models/*.sculta (see scripts/models.mjs).
 
 const LANE = -1.7; // ride on the left, as in India
 const LOOP = 160;
-const HORIZON = "#29425a";
-const WHEEL = 0.31;
 
-/** Numbers that look random but are the same on every visit. */
-const seeded = (seed: number) => () => {
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
-};
 const wrap = (x: number, from: number) => ((((x - from) % LOOP) + LOOP) % LOOP) + from;
 
-function canvas(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
-  const el = Object.assign(document.createElement("canvas"), { width: w, height: h });
-  draw(el.getContext("2d")!);
-  const texture = new CanvasTexture(el);
-  texture.colorSpace = SRGBColorSpace;
-  return texture;
-}
+const lanes = { side: LANE, chase: 0, drive: LANE };
 
-const softSpot = () => canvas(128, 128, (c) => {
-  const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.16, "rgba(255,255,255,.5)");
-  g.addColorStop(0.4, "rgba(255,255,255,.14)");
-  g.addColorStop(0.7, "rgba(255,255,255,.03)");
-  g.addColorStop(1, "rgba(255,255,255,0)");
-  c.fillStyle = g;
-  c.fillRect(0, 0, 128, 128);
-});
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-const lanes = { side: LANE, chase: 0 };
-
-export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase") {
+export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase" | "drive", screens: Screen[] = []) {
   const renderer = new WebGLRenderer({ canvas: el, antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -56,47 +29,32 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase") 
   const camera = new PerspectiveCamera(40, 1, 0.1, 400);
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const loader = models();
   const [bikeFile, propFile, boardArt] = await Promise.all([
     loader.loadAsync("/models/bike.glb"),
     view === "chase" ? loader.loadAsync("/models/props.glb") : null,
     new TextureLoader().loadAsync("/models/boards.webp"),
   ]);
 
-  const env = new PMREMGenerator(renderer);
-  scene.environment = env.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.34;
-  env.dispose();
+  addReflections(scene, renderer, 0.34);
   const spot = softSpot();
   const random = seeded(77);
 
   // ---- light ----
   scene.add(new HemisphereLight("#a9c8ea", "#20262c", 0.85));
   const key = new DirectionalLight("#ffe9c9", 2.1);
-  key.position.set(view === "side" ? 5 : -6, 6, 7);
+  key.position.set(view === "side" ? 5 : view === "drive" ? -4 : -6, 6, 7);
   const rim = new DirectionalLight("#6fa8ff", 1.6);
   rim.position.set(-7, 4, -6);
   scene.add(key, rim);
 
-  // ---- sky ----
-  scene.add(new Mesh(new SphereGeometry(300, 24, 16), new ShaderMaterial({
-    side: BackSide, depthWrite: false, fog: false, toneMapped: false,
-    uniforms: { low: { value: new Color(HORIZON) }, high: { value: new Color("#0a1220") } },
-    vertexShader: "varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: "uniform vec3 low; uniform vec3 high; varying float h; void main(){ gl_FragColor = vec4(mix(low, high, smoothstep(0.0, 0.34, h)), 1.0); \n#include <colorspace_fragment>\n }",
-  })));
-  const starAt: number[] = [];
-  for (let i = 0; i < 420; i++) {
-    const a = random() * Math.PI * 2, h = 0.08 + random() * 0.9, r = Math.sqrt(1 - h * h);
-    starAt.push(280 * r * Math.cos(a), 280 * h, 280 * r * Math.sin(a));
-  }
-  scene.add(new Points(new BufferGeometry().setAttribute("position", new Float32BufferAttribute(starAt, 3)), new PointsMaterial({ color: "#cfe0f2", size: 1.7, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.75 })));
+  addSky(scene, random);
 
   // ---- ground and road ----
   const ground = new Mesh(new PlaneGeometry(420, 420), new MeshStandardMaterial({ color: "#101c18", roughness: 1 }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.03;
-  const grit = canvas(512, 512, (c) => {
+  const grit = paint(512, 512, (c) => {
     c.fillStyle = "#3a4149"; c.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 9000; i++) {
       const v = 40 + random() * 60;
@@ -138,10 +96,11 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase") 
   const poolShape = new PlaneGeometry(13, 9);
   const post = new CylinderGeometry(0.03, 0.05, 6, 8), arm = new CylinderGeometry(0.04, 0.04, 1.7, 8), head = new BoxGeometry(0.62, 0.09, 0.24);
   const bulb = new MeshBasicMaterial({ color: "#ffe6a3", fog: false });
-  const LAMP_GAP = 20;
+  const LAMP_GAP = 20, LAMP_AT = view === "drive" ? 10 : 6; // none in front of the camera at a stop
   for (let i = 0; i < LOOP / LAMP_GAP; i++) {
     const lamp = new Group();
-    const side = view === "chase" && i % 2 ? 1 : -1;
+    // The big screens stand on the left, so on that drive the lamps are on the right.
+    const side = view === "drive" || (view === "chase" && i % 2) ? 1 : -1;
     const pole = new Mesh(post, steel); pole.position.y = 3;
     const reach = new Mesh(arm, steel); reach.position.set(0, 5.95, -side * 0.85); reach.rotation.x = Math.PI / 2;
     const light = new Mesh(head, bulb); light.position.set(0, 5.9, -side * 1.7);
@@ -149,9 +108,9 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase") 
     const patch = new Mesh(poolShape, pool); patch.rotation.x = -Math.PI / 2; patch.position.set(0, 0.02, -side * 2.6);
     lamp.add(pole, reach, light, halo, patch);
     lamp.position.z = side * (HALF_ROAD + 0.9);
-    pass(lamp, i * LAMP_GAP + 6);
+    pass(lamp, i * LAMP_GAP + LAMP_AT);
   }
-  const lampLights = [0, 1].map(() => { const l = new PointLight("#ffd08a", 46, 17, 1.7); l.position.set(0, 5.2, -2.6); scene.add(l); return l; });
+  const lampLights = [0, 1].map(() => { const l = new PointLight("#ffd08a", 46, 17, 1.7); l.position.set(0, 5.2, view === "drive" ? 2.6 : -2.6); scene.add(l); return l; });
 
   // Product boards.
   boardArt.colorSpace = SRGBColorSpace;
@@ -161,12 +120,16 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase") 
   const boards: Mesh[] = [];
   const BW = 4.5, BH = BW * (300 / 1024);
   const leg = new CylinderGeometry(0.06, 0.06, 1, 8), back = new BoxGeometry(BW, BH, 0.09);
-  roadside.forEach((sign, i) => {
-    const face = new PlaneGeometry(BW, BH);
+  /** One product's plate, cut out of the shared picture. */
+  const plateFor = (i: number, w: number) => {
+    const face = new PlaneGeometry(w, w * (300 / 1024));
     const uv = face.attributes.uv, col = i % 2, row = Math.floor(i / 2);
     for (let k = 0; k < uv.count; k++) uv.setXY(k, (col + uv.getX(k)) / 2, 1 - (row + 1 - uv.getY(k)) / 4);
+    return new Mesh(face, new MeshBasicMaterial({ map: boardArt, color: "#dcdcdc", toneMapped: false }));
+  };
+  if (view !== "drive") roadside.forEach((sign, i) => {
     const board = new Group();
-    const front = new Mesh(face, new MeshBasicMaterial({ map: boardArt, color: "#dcdcdc", toneMapped: false }));
+    const front = plateFor(i, BW);
     front.position.z = 0.05;
     front.userData.id = sign.id;
     boards.push(front);
@@ -182,6 +145,52 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase") 
     pass(board, i * 20 + 15);
   });
 
+  // Giant screens, one per product, each lighting the road in its own colour.
+  // Pictures load as the bike gets near them.
+  const SW = 10, SH = 6.25, LEAN_IN = 0.5; // turned towards the traffic
+  const pictures = new TextureLoader();
+  const drive = screens.map((spec, i) => {
+    const stand = new Group();
+    const lit = new Mesh(new PlaneGeometry(SW, SH), new MeshBasicMaterial({ color: "#1a222b", toneMapped: false, fog: false }));
+    lit.position.z = 0.13;
+    lit.userData.id = spec.id;
+    boards.push(lit);
+    const body = new Mesh(new BoxGeometry(SW + 0.36, SH + 0.36, 0.24), steel);
+    stand.add(body, lit);
+    for (const x of [-3.4, 3.4]) {
+      const l = new Mesh(new CylinderGeometry(0.16, 0.2, 2, 12), steel); l.position.set(x, -SH / 2 - 0.9, -0.1); stand.add(l);
+    }
+    const topper = roadside.findIndex((b) => b.id === spec.id);
+    if (topper >= 0) {
+      const plate = plateFor(topper, 3.6); plate.position.set(-SW / 2 + 1.8, SH / 2 + 0.82, 0.02);
+      const edge = new Mesh(new BoxGeometry(3.72, 1.17, 0.1), steel); edge.position.set(plate.position.x, plate.position.y, -0.04);
+      stand.add(plate, edge);
+    }
+    stand.position.set(0, 1.25 + SH / 2, -11.6);
+    stand.rotation.y = -LEAN_IN;
+    const wash = new Mesh(new PlaneGeometry(17, 13), new MeshBasicMaterial({ map: spot, color: spec.glow, blending: AdditiveBlending, transparent: true, opacity: 0.42, depthWrite: false }));
+    wash.rotation.x = -Math.PI / 2; wash.position.set(-2.4, 0.024, -5.4);
+    scene.add(stand, wash);
+    return { stand, wash, lit, spec, x: i * SCREEN_GAP + 7, asked: false };
+  });
+  const screenLight = new PointLight("#ffffff", 0, 26, 1.4);
+  scene.add(screenLight);
+  const tint = new Color();
+  let redraw = () => {};
+  const showPicture = (d: (typeof drive)[number]) => {
+    d.asked = true;
+    pictures.load(d.spec.src, (t) => {
+      t.colorSpace = SRGBColorSpace;
+      t.anisotropy = maxAniso;
+      // Crop to 16:10 from the top, as the product stage does.
+      const shape = t.image.width / t.image.height, want = SW / SH;
+      if (shape > want) { t.repeat.x = want / shape; t.offset.x = (1 - t.repeat.x) / 2; } else { t.repeat.y = shape / want; t.offset.y = 1 - t.repeat.y; }
+      const mat = d.lit.material;
+      mat.map = t; mat.color.set("#f2f2f2"); mat.needsUpdate = true;
+      redraw();
+    });
+  };
+
   // Trees and town, in one mesh each.
   const LEAVES = 46;
   const trees = new InstancedMesh(new IcosahedronGeometry(1, 1), new MeshStandardMaterial({ color: "#1b3a2c", roughness: 1, flatShading: true }), LEAVES * 2);
@@ -192,7 +201,7 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase") 
   trees.frustumCulled = false;
   scene.add(trees);
 
-  const windows = canvas(128, 256, (c) => {
+  const windows = paint(128, 256, (c) => {
     c.fillStyle = "#0b1622"; c.fillRect(0, 0, 128, 256);
     for (let y = 0; y < 12; y++) for (let x = 0; x < 6; x++) if (random() < 0.42) {
       c.fillStyle = random() < 0.8 ? "#ffcf6b" : "#bfe0ff"; c.globalAlpha = 0.45 + random() * 0.55;
@@ -210,33 +219,8 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase") 
   scene.add(town);
 
   // ---- the bike ----
-  const bike = new Group(), tilt = new Group(), art = bikeFile.scene;
-  art.position.x = -0.69;
-  tilt.add(art);
-  bike.add(tilt);
+  const { bike, tilt, art, wheels } = makeBike(bikeFile.scene, spot);
   scene.add(bike);
-  const wheels: Object3D[] = [];
-  art.traverse((n) => { if (/^(rear|front)_(tyre|rim|disc)$/.test(n.name)) wheels.push(n); });
-  art.traverse((n) => {
-    if (!(n instanceof Mesh)) return;
-    const mat = n.material as MeshStandardMaterial;
-    if (mat.name === "taillight") mat.emissiveIntensity = 3;
-    if (mat.name === "headlight") mat.emissiveIntensity = 1.8;
-    if (mat.name === "jacket") mat.color.set("#2c3644");
-    if (mat.name === "jeans") mat.color.set("#3d5678");
-  });
-  const shade = new Mesh(new PlaneGeometry(2.9, 1.25), new MeshBasicMaterial({ map: spot, color: "#000000", transparent: true, opacity: 0.85, depthWrite: false }));
-  shade.rotation.x = -Math.PI / 2; shade.position.y = 0.012;
-  bike.add(shade);
-  const flare = (color: string, size: number, opacity: number, x: number, y: number) => {
-    const s = new Sprite(new SpriteMaterial({ map: spot, color, blending: AdditiveBlending, depthWrite: false, transparent: true, opacity, fog: false }));
-    s.scale.setScalar(size); s.position.set(x, y, 0); tilt.add(s);
-  };
-  flare("#ffd890", 1.05, 0.7, 0.72, 0.79);
-  flare("#ff3a28", 0.8, 0.8, -0.79, 0.88);
-  const beam = new Mesh(new PlaneGeometry(9, 3), new MeshBasicMaterial({ map: spot, color: "#fff0cc", blending: AdditiveBlending, transparent: true, opacity: 0.5, depthWrite: false }));
-  beam.rotation.x = -Math.PI / 2; beam.position.set(5, 0.018, 0);
-  bike.add(beam);
 
   // ---- /ride only ----
   const makeProp = (kind: Prop["kind"]): Prop | null => {
@@ -260,6 +244,7 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase") 
       camera.updateProjectionMatrix();
       return;
     }
+    if (view === "drive") return; // framed on every draw, because the camera travels
     // The signs cover the top of the hero, so aim the lens at the free strip
     // under them and size the bike to that strip.
     const strip = size.h - size.top;
@@ -274,7 +259,47 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase") 
   const ray = new Raycaster();
   const at = new Vector2();
 
+  // On /projects the camera stands behind the bike's shoulder at each screen,
+  // and swings round to follow it down the road in between.
+  function driveBy(s: RoadState) {
+    const k = s.riding ?? 0, turn = s.turn ?? 0;
+    let near = 0;
+    drive.forEach((d, i) => {
+      const x = d.x - s.dist;
+      d.stand.position.x = x;
+      d.wash.position.x = x - 2.4;
+      d.stand.visible = d.wash.visible = x > -30 && x < 130;
+      if (!d.asked && x > -90 && x < 90) showPicture(d);
+      if (Math.abs(x - 7) < Math.abs(drive[near].x - s.dist - 7)) near = i;
+    });
+    if (drive[near]) {
+      const x = drive[near].x - s.dist;
+      screenLight.position.set(x - 2, 4.2, -8.4);
+      screenLight.color.copy(tint.set(drive[near].spec.glow));
+      screenLight.intensity = 95 * Math.max(0, 1 - Math.abs(x - 7) / 20);
+    }
+    bike.rotation.y = turn - s.lean * 0.3;
+
+    const wide = size.w >= 1024, shape = size.w / size.h;
+    // Wide: the screen takes half the width, right of the sign. Narrow: all of it, above the sign.
+    const across = wide ? 0.47 : 0.9;
+    const stopFov = Math.max(wide ? 43 : 50, (Math.atan(Math.tan(0.262) / across / shape) * 360) / Math.PI);
+    camera.fov = mix(stopFov, shape > 1 ? 56 : 72, k);
+    camera.aspect = shape;
+    const a = mix(LEAN_IN, Math.PI / 2, k), far = mix(8.2, 5.6, k), z = LANE + s.x;
+    const sway = s.sway ?? { x: 0, y: 0 };
+    camera.position.set(mix(wide ? 1.4 : -1.1, 0, k) - far * Math.sin(a) + sway.x * 0.9, mix(2.3, 2.45, k) - sway.y * 0.5, z * mix(1, 0.7, k) + far * Math.cos(a));
+    camera.lookAt(mix(7, 9, k), mix(4.1, 1.5, k), mix(-11.6, -1.6, k));
+    // Hang the screen so its name plate clears the page header (size.top).
+    const upper = 4.75 / 20.5 / (2 * Math.tan((stopFov * Math.PI) / 360));
+    const sx = mix(wide ? 0.19 : 0, 0, k), sy = mix(Math.max(size.top / size.h + upper - 0.485, wide ? -0.045 : -1), 0, k);
+    camera.setViewOffset(size.w, size.h, -sx * size.w, -sy * size.h, size.w, size.h);
+    camera.updateProjectionMatrix();
+  }
+
   return {
+    /** Called when a picture arrives while nothing is moving. */
+    onPicture(f: () => void) { redraw = f; },
     resize(w: number, h: number, top: number) {
       Object.assign(size, { w, h, top });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
@@ -300,18 +325,20 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase") 
         town.setMatrixAt(i, m.makeScale(b.w, b.h, b.w).setPosition(wrap(b.x - s.dist * 0.35, -80), b.h / 2, b.z));
       }
       town.instanceMatrix.needsUpdate = true;
-      lampLights.forEach((l, i) => { l.position.x = ((((6 - s.dist) % LAMP_GAP) + LAMP_GAP) % LAMP_GAP) - (i ? LAMP_GAP : 0); });
+      lampLights.forEach((l, i) => { l.position.x = ((((LAMP_AT - s.dist) % LAMP_GAP) + LAMP_GAP) % LAMP_GAP) - (i ? LAMP_GAP : 0); });
 
       bike.position.z = lanes[view] + s.x;
-      bike.position.y = Math.sin(s.dist * 0.85) * 0.006;
+      bike.position.y = Math.sin((s.odo ?? s.dist) * 0.85) * 0.006;
       tilt.rotation.set(s.lean, 0, 0);
       bike.rotation.y = -s.lean * 0.3;
       // A wheelie turns about the rear hub, not the middle of the bike.
       art.rotation.z = s.wheelie;
       art.position.set(-0.69 + WHEEL * Math.sin(s.wheelie), WHEEL * (1 - Math.cos(s.wheelie)), 0);
-      for (const w of wheels) w.rotation.z = -s.dist / WHEEL;
+      for (const w of wheels) w.rotation.z = -(s.odo ?? s.dist) / WHEEL;
 
-      if (view === "chase") {
+      if (view === "drive") {
+        driveBy(s);
+      } else if (view === "chase") {
         camera.position.set(-5.3, 2.5, s.x * 0.62);
         camera.lookAt(7, 0.75, s.x * 0.45);
       } else {
@@ -329,10 +356,7 @@ export async function createRoad(el: HTMLCanvasElement, view: "side" | "chase") 
       ray.setFromCamera(at.set(x * 2 - 1, 1 - y * 2), camera);
       return (ray.intersectObjects(boards, false)[0]?.object.userData.id as string) ?? null;
     },
-    dispose() {
-      scene.traverse((n) => { if (n instanceof Mesh || n instanceof Points) { n.geometry.dispose(); ([] as { dispose(): void }[]).concat(n.material).forEach((x) => x.dispose()); } });
-      renderer.dispose();
-    },
+    dispose() { disposeScene(scene, renderer); },
   };
 }
 
