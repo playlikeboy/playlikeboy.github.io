@@ -39,6 +39,8 @@ const MERGED_ORDER = [
   "codex-team/editor.js#3049",
   "WordPress/openverse#5862",
   "WordPress/openverse#5850",
+  "oras-project/oras-go#1938",
+  "radix-ui/primitives#4252",
   "pingdotgg/t3code#23775",
 ];
 const LEAD_ORG = "OneBusAway";
@@ -70,3 +72,29 @@ export const seriesStats = {
   bugsFiled: bugs.filter((b) => b.issueUrl && !b.status.startsWith("fixed (merged)")).length,
   projects: new Set([...mergedPatches, ...reviewPatches].map((p) => p.repo)).size,
 };
+
+// The distance board on the home page: a project on the left, merged pull
+// requests on the right. Names a reviewer will recognise come first by count;
+// everything else is one summed row, so the numbers always add up to the total.
+const BOARD: { name: string; about: string; match: string }[] = [
+  { name: "OneBusAway", about: "Public transit apps and data feeds", match: "OneBusAway/" },
+  { name: "ORAS", about: "Tools for container registries (CNCF)", match: "oras-project/" },
+  { name: "Editor.js", about: "Block-style text editor", match: "codex-team/editor.js" },
+  { name: "openZIM", about: "Offline websites for Kiwix", match: "openzim/" },
+  { name: "MoFA", about: "AI agent framework in Rust", match: "mofa-org/" },
+  { name: "Preact", about: "UI library", match: "preactjs/preact" },
+  { name: "Openverse", about: "WordPress search for open media", match: "WordPress/openverse" },
+  { name: "Gemini CLI", about: "Google's terminal AI agent", match: "google-gemini/gemini-cli" },
+  { name: "Radix UI", about: "Accessible React components", match: "radix-ui/" },
+];
+const boardRows = BOARD.map((b) => ({ ...b, count: mergedPatches.filter((p) => p.repo.startsWith(b.match)).length }));
+const others = mergedPatches.filter((p) => !BOARD.some((b) => p.repo.startsWith(b.match)));
+export const board = {
+  rows: boardRows,
+  others: { count: others.length, projects: new Set(others.map((p) => p.repo)).size },
+};
+
+// Merged work grouped by project owner, biggest first, for /open-source.
+export const mergedByOrg = [...new Set(mergedPatches.map((p) => org(p.repo)))]
+  .map((name) => ({ name, patches: mergedPatches.filter((p) => org(p.repo) === name).sort((a, b) => b.date.localeCompare(a.date)) }))
+  .sort((a, b) => b.patches.length - a.patches.length);

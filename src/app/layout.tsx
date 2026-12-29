@@ -1,28 +1,24 @@
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import { CommandPalette } from "@/components/command-palette";
+import { getPostTitles } from "@/data/blog";
 import { ThemeProvider } from "@/components/theme-provider";
 import { DATA } from "@/data/resume";
 import { cn } from "@/lib/utils";
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono } from "next/font/google";
+import { Overpass, Overpass_Mono } from "next/font/google";
 import "./globals.css";
 
-const fontMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
+// Overpass is the open-source typeface drawn from Highway Gothic, the lettering on road signs.
+const fontSans = Overpass({ subsets: ["latin"], variable: "--font-prose", display: "swap" });
+const fontMono = Overpass_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap", preload: false });
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#101217" },
-  ],
+  themeColor: "#ffc814",
 };
 
 const SITE_DESCRIPTION =
-  "CS undergrad at BIT Mesra. 73 merged PRs in others' open-source projects in the last year, 30 across OneBusAway; contributing to Kiwix/openZIM and CNCF (Jaeger, Kmesh, ORAS). Building CampusLoop, RUXs, SketchFlow, Daksha and RAJ.";
+  "Software engineer and founder, CS undergrad at BIT Mesra. Builds and runs CampusLoop, RUXs and SopKit. 153 merged PRs in other people's open-source projects in the last year: 67 in OneBusAway, 10 in ORAS (CNCF), plus Preact, Editor.js, Radix UI and Kiwix/openZIM.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(DATA.url),
@@ -168,7 +164,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" suppressHydrationWarning className={fontMono.variable}>
+    <html lang="en" suppressHydrationWarning className={`${fontSans.variable} ${fontMono.variable}`}>
       <head>
         <script
           type="application/ld+json"
@@ -182,7 +178,7 @@ export default function RootLayout({
       <body suppressHydrationWarning className={cn("min-h-dvh flex flex-col")}>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] focus:bg-background focus:px-3 focus:py-2 focus:font-mono focus:text-sm"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] focus:rounded-lg focus:bg-background focus:px-4 focus:py-2 focus:font-bold"
         >
           Skip to content
         </a>
@@ -192,7 +188,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
-          <CommandPalette />
+          <CommandPalette posts={getPostTitles()} />
         </ThemeProvider>
       </body>
     </html>

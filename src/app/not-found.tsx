@@ -1,18 +1,17 @@
 import Link from "next/link";
-import { Page, PageHead, Trailer } from "@/components/mail";
+import { Page, PageHead } from "@/components/sign";
 
 export default function NotFound() {
   return (
     <Page>
-      <PageHead subject="550 no such message" fields={[["Status", "404"]]}>
-        <p>There&apos;s nothing at this address. It may have moved when the site was reorganised.</p>
+      <PageHead title="No road here">
+        <p>There&apos;s no page at this address. It may have moved when the site was rebuilt.</p>
+        <p className="mt-6 flex flex-wrap gap-3 text-base">
+          <Link href="/" className="btn btn-solid">Go to the home page</Link>
+          <Link href="/projects" className="btn">Projects</Link>
+          <Link href="/open-source" className="btn">Open source</Link>
+        </p>
       </PageHead>
-      <div className="mt-6">
-        <Trailer k="Try">
-          <Link href="/" className="a-link">the patch series</Link> · <Link href="/bugs" className="a-link">bug journal</Link> ·{" "}
-          <Link href="/projects" className="a-link">projects</Link> · <Link href="/resume" className="a-link">resume</Link>
-        </Trailer>
-      </div>
     </Page>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { State } from "@/components/mail";
+import { State } from "@/components/sign";
 
 const POST =
   "https://www.linkedin.com/posts/sh20raj_bitotsav-2026-what-a-journey-what-a-responsibility-activity-7442608760193216512-Y_nn";
@@ -14,7 +14,7 @@ export const metadata: Metadata = caseStudyMetadata(
 export default function BitotsavCaseStudy() {
   return (
     <CaseStudy
-      subject="Bitotsav '26: festival platform for ~5,000 participants"
+      title="Bitotsav '26: festival platform for ~5,000 participants"
       fields={[
         ["Role", "Tech Lead, BIT Mesra annual festival"],
         ["Date", "2025 – 2026"],
@@ -27,7 +27,7 @@ export default function BitotsavCaseStudy() {
           participants, then ran it live through the event.
         </p>
       }
-      trailers={[
+      links={[
         ["Source", POST, "LinkedIn post about the event"],
         ["Resume", "/resume", "/resume"],
       ]}

@@ -65,6 +65,15 @@ async function getAllPosts(dir: string) {
   );
 }
 
+/** Slug and title only, without rendering any Markdown. */
+export function getPostTitles() {
+  const dir = path.join(process.cwd(), "content");
+  return getMDXFiles(dir).map((file) => ({
+    slug: path.basename(file, ".mdx"),
+    title: matter(fs.readFileSync(path.join(dir, file), "utf-8")).data.title as string,
+  }));
+}
+
 export async function getBlogPosts() {
   return getAllPosts(path.join(process.cwd(), "content"));
 }

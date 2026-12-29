@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { DATA } from "@/data/resume";
 import { claims } from "@/data/claims";
-import { Ext, Page, PageHead, State, Trailer } from "@/components/mail";
+import { Ext, Page, PageHead, State, Meta } from "@/components/sign";
 
 const description =
   "Every number and award on Shaswat Raj's resume, with a link to where it can be checked, and whether it is a public record or self-reported.";
@@ -19,10 +19,10 @@ export default function ProofPage() {
   return (
     <Page>
       <PageHead
-        subject="check every claim on my resume"
+        title="Check every claim on my résumé"
         fields={[
-          ["Claims", `${claims.length}: ${pub} public record, ${claims.length - pub} self-reported`],
-          ["Also-as", <a key="j" href="/claims.json" className="a-link">claims.json</a>],
+          ["Claims", `${pub} public record, ${claims.length - pub} self-reported`],
+          ["As data", <a key="j" href="/claims.json" className="a-link">claims.json</a>],
         ]}
       >
         <p>
@@ -32,20 +32,20 @@ export default function ProofPage() {
         </p>
       </PageHead>
 
-      <ul className="divide-y divide-border">
+      <ul className="-mt-6 divide-y divide-border">
         {claims.map((c) => (
-          <li key={c.claim} className="py-5">
-            <p className="flex flex-wrap items-baseline gap-x-3">
+          <li key={c.claim} className="py-7">
+            <p className="flex flex-wrap items-center gap-x-3">
               <State state={c.kind} />
-              <span className="font-mono text-[0.75rem] text-muted-foreground">appears on: {c.where}</span>
+              <span className="text-[0.9375rem] text-muted-foreground">{c.where}</span>
             </p>
-            <h2 className="mt-1.5 text-[length:var(--step-1)]">{c.claim}</h2>
+            <h2 className="mt-2.5 max-w-[48ch] text-[1.4rem] leading-tight">{c.claim}</h2>
             {c.note && <p className="mt-1.5 max-w-measure text-muted-foreground">{c.note}</p>}
             <div className="mt-2">
-              <Trailer k="Source">
+              <Meta k="Source">
                 {c.sources.map((s, i) => (
                   <span key={s.url}>
-                    {i > 0 && " · "}
+                    {i > 0 && ", "}
                     {s.url.startsWith("/") ? (
                       <Link href={s.url} className="a-link">{s.label}</Link>
                     ) : (
@@ -53,7 +53,7 @@ export default function ProofPage() {
                     )}
                   </span>
                 ))}
-              </Trailer>
+              </Meta>
             </div>
           </li>
         ))}

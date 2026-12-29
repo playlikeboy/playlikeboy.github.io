@@ -27,31 +27,31 @@ export function StatusClient() {
 
   if (failed) {
     return (
-      <p className="mt-6 font-mono text-[0.8125rem] text-muted-foreground">
-        No check results yet. The first hourly run of the uptime workflow creates them.
+      <p className="text-muted-foreground">
+        No check results yet. The first run of the uptime workflow creates them.
       </p>
     );
   }
-  if (!data) return <p className="mt-6 font-mono text-[0.8125rem] text-muted-foreground">Loading the latest checks…</p>;
+  if (!data) return <p className="text-muted-foreground">Loading the latest checks…</p>;
 
   return (
     <>
-      <p className="trailer mt-4">
-        <b>Last-check:</b> {new Date(data.updated).toUTCString()}
+      <p className="meta">
+        <b>Last check:</b> {new Date(data.updated).toUTCString()}
       </p>
-      <ul className="mt-3 divide-y divide-border border-y border-border font-mono text-[0.8125rem]">
+      <ul className="mt-3 divide-y divide-border border-y border-border">
         {data.sites.map((s) => (
-          <li key={s.url} className="flex items-baseline justify-between gap-3 py-2.5">
+          <li key={s.url} className="flex items-center justify-between gap-4 py-4">
             <div className="min-w-0">
-              <a href={s.url} target="_blank" rel="noopener noreferrer" className="a-link font-semibold">
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-xl font-bold decoration-2 underline-offset-4 hover:underline">
                 {s.name}
               </a>
-              <p className="text-xs text-muted-foreground">
-                {s.uptime30d !== null ? `${s.uptime30d}% up over ${s.checks} checks` : "no data"} · avg {s.avgMs} ms
+              <p className="text-[0.9375rem] tabular-nums text-muted-foreground">
+                {s.uptime30d !== null ? `${s.uptime30d}% up over ${s.checks} checks` : "no data"}, averaging {s.avgMs} ms
               </p>
             </div>
-            <span className={`shrink-0 font-medium uppercase ${s.current.ok ? "state-merged" : "text-destructive"}`}>
-              [{s.current.ok ? `up ${s.current.status}` : `down ${s.current.status || "no response"}`}]
+            <span className={`state ${s.current.ok ? "state-go" : "bg-destructive text-destructive-foreground"}`}>
+              {s.current.ok ? "Up" : `Down (${s.current.status || "no response"})`}
             </span>
           </li>
         ))}

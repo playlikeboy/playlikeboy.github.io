@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
+import { Search } from "lucide-react";
 import { OPEN_PALETTE_EVENT } from "@/components/nav-actions";
 
 interface Item {
@@ -12,7 +13,21 @@ interface Item {
   run: () => void | Promise<void>;
 }
 
-export function CommandPalette() {
+const PROJECTS = [
+  ["campusloop", "CampusLoop", "student network gated by college email"],
+  ["ruxs", "RUXs", "one app for a neighbourhood"],
+  ["sopkit", "SopKit", "browser tools for files, text and code"],
+  ["indexfast", "IndexFast", "gets new pages into search engines"],
+  ["daksha", "Daksha", "assistant that remembers your life"],
+  ["sketchflow", "SketchFlow", "diagrams saved to your GitHub repo"],
+  ["scriptly", "ScriptlyStore", "marketplace for code"],
+  ["raj", "RAJ: Calcutta 1940", "open-world game in the browser"],
+  ["bitotsav-2026", "Bitotsav '26", "festival platform"],
+  ["gemini-cli", "Gemini CLI fix", "merged pull request"],
+  ["sopplayer", "SopPlayer", "HTML5 video player"],
+] as const;
+
+export function CommandPalette({ posts }: { posts: { slug: string; title: string }[] }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
@@ -43,7 +58,8 @@ export function CommandPalette() {
 
   const items: Item[] = useMemo(
     () => [
-      { id: "home", label: "Home", hint: "the patch series", run: go("/") },
+      { id: "home", label: "Home", hint: "products, open source, contact", run: go("/") },
+      { id: "oss", label: "Open source", hint: "every merged pull request", run: go("/open-source") },
       { id: "bugs", label: "Bug journal", hint: "bugs found in code I don't maintain", run: go("/bugs") },
       { id: "proof", label: "Proof", hint: "every claim with its source", run: go("/proof") },
       { id: "sde", label: "Role: SDE", hint: "evidence for software engineering roles", run: go("/roles/sde") },
@@ -53,11 +69,13 @@ export function CommandPalette() {
       { id: "fullstack", label: "Role: Full-Stack / Product", hint: "evidence for product engineering roles", run: go("/roles/fullstack") },
       { id: "founding", label: "Role: Founding Engineer", hint: "evidence for startup roles", run: go("/roles/founding") },
       { id: "projects", label: "Projects", hint: "systems I built and run", run: go("/projects") },
+      ...PROJECTS.map(([slug, label, hint]) => ({ id: slug, label, hint: `case study: ${hint}`, run: go(`/projects/${slug}`) })),
       { id: "status", label: "Status", hint: "live uptime of my products", run: go("/status") },
       { id: "resume", label: "Resume", hint: "one page", run: go("/resume") },
       { id: "pdf", label: "Download resume PDF", hint: "/resume.pdf", run: go("/resume.pdf") },
       { id: "story", label: "Story", hint: "how I got here", run: go("/story") },
       { id: "blog", label: "Blog", hint: "writing", run: go("/blog") },
+      ...posts.map((p) => ({ id: `post-${p.slug}`, label: p.title, hint: "post", run: go(`/blog/${p.slug}`) })),
       { id: "github", label: "GitHub", hint: "github.com/playlikeboy", run: go("https://github.com/playlikeboy") },
       { id: "linkedin", label: "LinkedIn", hint: "linkedin.com/in/sh20raj", run: go("https://www.linkedin.com/in/sh20raj/") },
       { id: "razorpay", label: "Support via Razorpay", hint: "razorpay.me/@iamsh", run: go("https://razorpay.me/@iamsh") },
@@ -85,7 +103,7 @@ export function CommandPalette() {
         },
       },
     ],
-    [go, resolvedTheme, setTheme, close],
+    [go, posts, resolvedTheme, setTheme, close],
   );
 
   const filtered = useMemo(() => {
@@ -114,6 +132,9 @@ export function CommandPalette() {
   }, [open, close]);
 
   useEffect(() => setIndex(0), [query]);
+  useEffect(() => {
+    if (open) document.querySelector('#palette-list [aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [index, open]);
 
   if (!open) return null;
 
@@ -136,16 +157,16 @@ export function CommandPalette() {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center bg-foreground/20 px-4 pt-[12vh]" onClick={close}>
+    <div className="fixed inset-0 z-[100] flex items-start justify-center bg-ink/60 px-4 pt-[12vh]" onClick={close}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Search pages and actions"
-        className="w-full max-w-lg border border-border bg-background shadow-[0_12px_40px_-12px_hsl(var(--foreground)/0.35)]"
+        className="w-full max-w-xl overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-[0_24px_60px_-16px_hsl(var(--ink)/0.55)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2 border-b border-border px-3 font-mono text-sm">
-          <span className="text-muted-foreground" aria-hidden="true">search:</span>
+        <div className="flex items-center gap-3 border-b border-border px-4">
+          <Search className="size-5 text-muted-foreground" aria-hidden="true" />
           <input
             autoFocus
             role="combobox"
@@ -156,12 +177,12 @@ export function CommandPalette() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onInputKey}
-            placeholder="bugs, devops, resume…"
-            className="h-11 flex-1 bg-transparent outline-none placeholder:text-muted-foreground/70"
+            placeholder="campusloop, bugs, devops…"
+            className="h-14 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
           />
-          <kbd className="text-[0.75rem] text-muted-foreground">esc</kbd>
+          <kbd className="font-sans text-sm text-muted-foreground">esc</kbd>
         </div>
-        <ul id="palette-list" role="listbox" className="max-h-[50vh] overflow-y-auto py-1 font-mono text-[0.8125rem]">
+        <ul id="palette-list" role="listbox" className="max-h-[50vh] overflow-y-auto p-2 text-base">
           {filtered.length === 0 && <li className="px-3 py-6 text-center text-muted-foreground">Nothing matches &ldquo;{query}&rdquo;.</li>}
           {filtered.map((item, i) => (
             <li
@@ -171,18 +192,15 @@ export function CommandPalette() {
               aria-selected={i === index}
               onMouseEnter={() => setIndex(i)}
               onClick={() => item.run()}
-              className={`flex cursor-pointer items-baseline justify-between gap-4 px-3 py-1.5 ${i === index ? "bg-accent text-foreground" : "text-foreground/90"}`}
+              className={`flex cursor-pointer items-baseline justify-between gap-4 rounded-lg px-3 pb-1.5 pt-2 ${i === index ? "bg-accent text-accent-foreground" : ""}`}
             >
-              <span>
-                <span className="text-muted-foreground" aria-hidden="true">{i === index ? "> " : "  "}</span>
-                {item.label}
-              </span>
-              <span className="truncate text-muted-foreground">{item.hint}</span>
+              <span className="min-w-0 font-semibold">{item.label}</span>
+              <span className="max-w-[55%] shrink-0 truncate text-sm text-muted-foreground">{item.hint}</span>
             </li>
           ))}
         </ul>
-        <p className="border-t border-border px-3 py-1.5 font-mono text-[0.75rem] text-muted-foreground" aria-live="polite">
-          {notice || "↑↓ to move · enter to open · esc to close"}
+        <p className="border-t border-border px-4 pb-2 pt-2.5 text-sm text-muted-foreground" aria-live="polite">
+          {notice || "Arrow keys to move, Enter to open, Esc to close"}
         </p>
       </div>
     </div>

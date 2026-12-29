@@ -59,10 +59,10 @@ export const roles: Role[] = [
         status: "merged",
       },
       {
-        title: "Parser and UI edge cases in Lexical, micromark and Radix UI",
+        title: "Parser edge cases in Lexical and micromark",
         detail:
-          "Markdown import/ordered-list handling in Lexical, a CommonMark list-interruption case in micromark, and pointer/focus fixes in Radix Select and DismissableLayer.",
-        href: "/#series",
+          "Markdown import and ordered-list handling in Lexical, and a CommonMark list-interruption case in micromark.",
+        href: "/open-source",
         status: "in review",
       },
       {
@@ -150,16 +150,16 @@ export const roles: Role[] = [
     title: "DevOps / Platform Engineer",
     headline: "I care about what happens after the merge: deploys, failure modes and observability.",
     summary:
-      "My infrastructure experience comes from two places: contributing to cloud-native projects (tracing and service mesh), and deploying and operating my own services on edge and container platforms with CI/CD that I wrote.",
+      "My infrastructure experience comes from two places: contributing to cloud-native projects (OCI registries and service mesh), and deploying and operating my own services on edge and container platforms with CI/CD that I wrote.",
     lookingFor:
       "DevOps, platform, SRE and infrastructure internships or new-grad roles.",
     evidence: [
       {
-        title: "jaegertracing/jaeger #10024 — sampling strategy validation (approved)",
+        title: "ORAS — 10 merged Go PRs in the CNCF project for OCI registries",
         detail:
-          "Rejects out-of-range parameters in file-based sampling strategies instead of serving invalid rates to SDKs, plus nil-entry panic protection on hot reload.",
-        href: "https://github.com/jaegertracing/jaeger/pull/10024",
-        status: "in review",
+          "Registry mirror locations resolved against the matched prefix, per-mirror certificates, case-insensitive static credentials, and a re-check for dangling symlinks after tar extraction.",
+        href: "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Aplaylikeboy+org%3Aoras-project",
+        status: "merged",
       },
       {
         title: "kmesh-net/kmesh #1977, #1983, #1987, #1989 — service-mesh dataplane & DNS workqueue dedupe",
@@ -169,11 +169,10 @@ export const roles: Role[] = [
         status: "in review",
       },
       {
-        title: "oras-project/oras #2484 — isolating OCI referrers in multi-repo backups",
+        title: "Isolating OCI referrers in multi-repo backups (ORAS)",
         detail:
-          "Stops oras restore from leaking signatures and SBOMs across repositories that share identical base manifest digests inside one OCI Image Layout.",
+          "I found signatures and SBOMs leaking between repositories on restore and wrote a fix. The maintainer closed it in favour of a standard storage format; the write-up covers that trade-off.",
         href: "/blog/isolating-oci-referrers-in-oras-backup",
-        status: "in review",
       },
       {
         title: "CI/CD for this site — build, deploy and mirror on every push",
@@ -317,8 +316,8 @@ export const roles: Role[] = [
       {
         title: "Frontend fixes in Preact, Editor.js, Lexical and Radix UI",
         detail:
-          "Merged: Preact's input list-attribute types and Editor.js's inline toolbar. In review: Lexical markdown import, Radix Select and DismissableLayer focus handling.",
-        href: "/#series",
+          "Merged: Preact's input list-attribute types, Editor.js's inline toolbar and block conversion, and a Radix Select focus fix. In review: Lexical markdown import.",
+        href: "/open-source",
         status: "merged",
       },
     ],

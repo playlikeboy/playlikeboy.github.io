@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { Ext, State } from "@/components/mail";
+import { Ext, State } from "@/components/sign";
 
 export const metadata: Metadata = caseStudyMetadata(
   "gemini-cli",
@@ -11,7 +11,7 @@ export const metadata: Metadata = caseStudyMetadata(
 export default function GeminiCliCaseStudy() {
   return (
     <CaseStudy
-      subject="gemini-cli: cancelling a turn now cancels chat compression"
+      title="gemini-cli: cancelling a turn now cancels chat compression"
       fields={[
         ["Repo", <Ext key="r" href="https://github.com/google-gemini/gemini-cli">google-gemini/gemini-cli</Ext>],
         ["Status", <span key="s"><State state="merged" /> March 2026</span>],
@@ -24,7 +24,7 @@ export default function GeminiCliCaseStudy() {
           the AbortSignal stopped being passed along and threaded it through. The maintainers merged it.
         </p>
       }
-      trailers={[
+      links={[
         ["Link", "https://github.com/google-gemini/gemini-cli/commit/f11bd3d0797f1626929b9d095efcb5816c18900c", "google-gemini/gemini-cli#20778"],
         ["Merged-commit", "https://github.com/google-gemini/gemini-cli/commit/f11bd3d0797f1626929b9d095efcb5816c18900c", "f11bd3d"],
         ["Reported-in", "https://github.com/google-gemini/gemini-cli/issues/20405", "google-gemini/gemini-cli#20405"],

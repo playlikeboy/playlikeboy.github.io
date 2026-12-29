@@ -3,223 +3,217 @@
 @tailwind utilities;
 
 /*
-  Design system: "the patch series". The site reads like a public mail
-  archive where maintainers review patches. See DESIGN.md.
-  Light is the default because reviewers read this at a desk in daylight,
-  the way mail archives are read; dark follows the system preference.
+  Design system: road signs. Highway lettering (Overpass), sign yellow for
+  "you are here", sign green for merged work, asphalt for the road. See
+  DESIGN.md. The ground is white by default because reviewers read this at a
+  desk; dark follows the system setting and the toggle.
 */
 
 @layer base {
   :root {
+    --yellow: 46 100% 54%;
+    --green: 156 100% 18%;
+    --asphalt: 214 12% 11%;
+    --ink: 214 18% 10%;
+
     --background: 0 0% 100%;
-    --foreground: 222 14% 12%;
-    --muted: 220 20% 96.5%;
-    --muted-foreground: 220 9% 36%;
-    --accent: 220 24% 96%;
-    --accent-foreground: 222 14% 12%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 14% 12%;
+    --foreground: var(--ink);
+    --muted: 210 16% 95%;
+    --muted-foreground: 214 10% 34%;
+    --accent: 46 100% 90%;
+    --accent-foreground: var(--ink);
     --popover: 0 0% 100%;
-    --popover-foreground: 222 14% 12%;
-    --secondary: 220 20% 96.5%;
-    --secondary-foreground: 222 14% 12%;
-    --primary: 221 72% 38%;
-    --primary-foreground: 0 0% 100%;
-    --destructive: 0 70% 42%;
+    --popover-foreground: var(--ink);
+    --destructive: 0 74% 42%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 12% 86%;
-    --input: 220 12% 80%;
-    --ring: 221 72% 38%;
-    --radius: 3px;
+    --border: 212 14% 84%;
+    --input: 212 14% 76%;
+    --ring: 216 90% 34%;
+    --radius: 8px;
+    --link: 216 90% 34%;
 
-    --link: 221 72% 38%;
-    --link-visited: 268 45% 40%;
-    --merged: 146 64% 26%;
-    --review: 30 90% 32%;
-    --quote: 170 35% 28%;
-    --rule: 220 12% 84%;
-
-    --font-prose: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --measure: 70ch;
-    --step--1: 0.8125rem;
-    --step-0: 0.9375rem;
-    --step-1: 1.0625rem;
-    --step-2: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
-    --step-3: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+    --measure: 68ch;
+    --step--1: 0.9375rem;
+    --step-0: 1.0625rem;
+    --step-1: 1.25rem;
+    --step-2: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+    --step-3: clamp(2.25rem, 1.5rem + 3.2vw, 4rem);
+    --step-4: clamp(3.25rem, 1.6rem + 7vw, 6rem);
+    --gutter: clamp(1.25rem, 4vw, 3rem);
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .dark {
-    --background: 222 16% 7%;
-    --foreground: 220 14% 90%;
-    --muted: 222 14% 11%;
-    --muted-foreground: 220 8% 64%;
-    --accent: 222 14% 12%;
-    --accent-foreground: 220 14% 92%;
-    --card: 222 16% 9%;
-    --card-foreground: 220 14% 90%;
-    --popover: 222 16% 9%;
-    --popover-foreground: 220 14% 90%;
-    --secondary: 222 14% 12%;
-    --secondary-foreground: 220 14% 90%;
-    --primary: 218 90% 74%;
-    --primary-foreground: 222 16% 7%;
-    --border: 220 9% 20%;
-    --input: 220 9% 26%;
-    --ring: 218 90% 74%;
+    --background: 214 14% 8%;
+    --foreground: 210 14% 93%;
+    --muted: 214 12% 14%;
+    --muted-foreground: 212 9% 70%;
+    --accent: 214 12% 18%;
+    --accent-foreground: 210 14% 96%;
+    --popover: 214 13% 12%;
+    --popover-foreground: 210 14% 93%;
+    --destructive: 0 84% 72%;
+    --destructive-foreground: 214 14% 8%;
+    --border: 214 9% 24%;
+    --input: 214 9% 32%;
+    --ring: var(--yellow);
+    --link: 208 100% 76%;
+    --asphalt: 214 12% 13%;
+  }
 
-    --link: 218 90% 74%;
-    --link-visited: 268 60% 78%;
-    --merged: 145 50% 62%;
-    --review: 36 90% 62%;
-    --quote: 165 35% 62%;
-    --rule: 220 9% 22%;
+  /* Coloured grounds re-point the tokens, so anything placed on them adapts. */
+  .sign-yellow {
+    --foreground: var(--ink);
+    --muted-foreground: 214 18% 20%;
+    --link: var(--ink);
+    --ring: var(--ink);
+    --border: 42 90% 38%;
+    color: hsl(var(--ink));
+    background-color: hsl(var(--yellow));
+  }
+  .sign-green {
+    --foreground: 0 0% 100%;
+    --muted-foreground: 150 36% 86%;
+    --link: 0 0% 100%;
+    --ring: 0 0% 100%;
+    --border: 155 36% 42%;
+    color: #fff;
+    background-color: hsl(var(--green));
+  }
+  .asphalt {
+    --foreground: 0 0% 98%;
+    --muted-foreground: 212 9% 74%;
+    --link: var(--yellow);
+    --ring: var(--yellow);
+    --border: 214 8% 30%;
+    color: hsl(0 0% 98%);
+    background-color: hsl(var(--asphalt));
   }
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
+  * { @apply border-border; }
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
-    scrollbar-color: hsl(var(--rule)) transparent;
+    scrollbar-color: hsl(var(--input)) transparent;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-size: var(--step-0);
-    line-height: 1.6;
-    font-variant-numeric: tabular-nums;
+    line-height: 1.55;
     caret-color: hsl(var(--link));
+    overflow-x: clip;
   }
   h1, h2, h3, h4 {
-    font-family: var(--font-mono);
-    font-weight: 600;
+    font-weight: 800;
     letter-spacing: -0.02em;
-    line-height: 1.25;
+    line-height: 1.08;
     text-wrap: balance;
   }
+  h3 { line-height: 1.2; text-wrap: pretty; }
   p, li { text-wrap: pretty; }
-  a {
-    text-underline-offset: 0.18em;
-    text-decoration-thickness: 1px;
-  }
-  ::selection {
-    background: hsl(var(--link) / 0.18);
-    color: inherit;
-  }
-  :focus-visible {
-    outline: 2px solid hsl(var(--ring));
-    outline-offset: 2px;
-    border-radius: 2px;
-  }
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-thumb { background: hsl(var(--rule)); border-radius: 0; border: 3px solid hsl(var(--background)); }
+  a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  ::selection { background: hsl(var(--yellow)); color: hsl(var(--ink)); }
+  :focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; border-radius: 4px; }
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--input)); border-radius: 6px; border: 3px solid hsl(var(--background)); }
   ::-webkit-scrollbar-track { background: transparent; }
-  details > summary { list-style: none; cursor: pointer; }
-  details > summary::-webkit-details-marker { display: none; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
 }
 
 @layer components {
-  /* Archive link: blue, underlined, visited purple, like a mail archive. */
-  .a-link {
-    color: hsl(var(--link));
-    text-decoration-line: underline;
-    text-decoration-color: hsl(var(--link) / 0.35);
-  }
-  .a-link:hover { text-decoration-color: currentColor; }
+  .shell { width: 100%; max-width: calc(76rem + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
 
-  /* Mail header block: aligned field names, values wrap under themselves. */
-  .mail-head {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    column-gap: 1ch;
-    row-gap: 0.15rem;
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    line-height: 1.55;
-  }
-  .mail-head dt { color: hsl(var(--muted-foreground)); }
-  .mail-head dd { min-width: 0; overflow-wrap: anywhere; }
+  .a-link { color: hsl(var(--link)); text-decoration-line: underline; text-decoration-color: hsl(var(--link) / 0.4); }
+  .a-link:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 
-  /* Trailer lines: "Merged-by: ...", "Link: ...". */
-  .trailer {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    color: hsl(var(--muted-foreground));
-    line-height: 1.6;
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 2.875rem; padding: 0.15rem 1.15rem 0; border-radius: 8px;
+    border: 2px solid hsl(var(--foreground)); font-weight: 700; line-height: 1.2;
+    transition: background-color 160ms, color 160ms;
   }
-  .trailer b { font-weight: 500; color: hsl(var(--foreground)); }
+  .btn:hover { background: hsl(var(--foreground) / 0.1); }
+  .btn-solid { background: hsl(var(--ink)); border-color: hsl(var(--ink)); color: #fff; }
+  .btn-solid:hover { background: hsl(214 18% 22%); }
 
-  /* Quoted text with a ">" gutter. */
-  .quoted {
-    position: relative;
-    padding-left: 2ch;
-    color: hsl(var(--quote));
-  }
-  .quoted::before {
-    content: ">";
-    position: absolute;
-    left: 0;
-    font-family: var(--font-mono);
+  /* Paints its colour to both window edges from inside the page column. */
+  .page-head {
+    border-image: linear-gradient(hsl(var(--yellow)) 0 0) fill 0 / 0 / 0 100vw;
+    padding-block: clamp(2rem, 5vw, 4rem) clamp(2rem, 5vw, 3.5rem);
+    margin-bottom: 2.5rem;
   }
 
-  /* Thread tree rows: hairline elbow drawn from the parent. */
-  .thread > li { position: relative; padding-left: 2.25ch; }
-  .thread > li::before {
-    content: "";
-    position: absolute;
-    left: 0.5ch;
-    top: 0;
-    bottom: 0;
-    border-left: 1px solid hsl(var(--rule));
+  .facts { display: grid; gap: 0.75rem; font-size: var(--step--1); line-height: 1.4; }
+  .facts > div { border-top: 2px solid hsl(var(--foreground)); padding-top: 0.5rem; }
+  .facts dt { font-weight: 800; }
+  .facts dd { overflow-wrap: anywhere; }
+
+  .meta { font-size: var(--step--1); color: hsl(var(--muted-foreground)); line-height: 1.6; }
+  .meta b { font-weight: 700; color: hsl(var(--foreground)); }
+
+  .state {
+    display: inline-block; white-space: nowrap; border-radius: 5px; padding: 0.2em 0.55em 0.05em;
+    font-size: 0.8125rem; font-weight: 700; line-height: 1.35;
   }
-  .thread > li:last-child::before { bottom: auto; height: 0.95em; }
-  .thread > li::after {
-    content: "";
-    position: absolute;
-    left: 0.5ch;
-    top: 0.95em;
-    width: 1.25ch;
-    border-top: 1px solid hsl(var(--rule));
+  .state::first-letter { text-transform: uppercase; }
+  .state-go { background: hsl(var(--green)); color: #fff; }
+  .state-wait { background: hsl(var(--yellow)); color: hsl(var(--ink)); }
+  .state-plain { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
+
+  .shot { display: block; width: 100%; height: auto; border-radius: 10px; background: hsl(var(--muted)); }
+  .shot-edge { box-shadow: 0 0 0 1px hsl(var(--ink) / 0.12); }
+
+  /* List items marked with a road-dash instead of a bullet. */
+  .dashes > li, li.dash { position: relative; padding-left: 2rem; }
+  .dashes > li::before, li.dash::before {
+    content: ""; position: absolute; left: 0; top: 0.68em; width: 1.15rem; height: 4px; border-radius: 1px; background: hsl(var(--yellow));
   }
 
-  .state-merged { color: hsl(var(--merged)); }
-  .state-review { color: hsl(var(--review)); }
-  .state-reported { color: hsl(var(--muted-foreground)); }
+  /* A row that leads somewhere: the title underlines when the row is hovered. */
+  .row-link:hover .row-title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 
-  /* Prose for case studies and blog posts. */
-  .letter { max-width: var(--measure); }
-  .letter > * + * { margin-top: 0.9em; }
-  .letter h2 { font-size: var(--step-1); margin-top: 2.2em; }
-  .letter h3 { font-size: var(--step-0); margin-top: 1.8em; }
-  .letter a { color: hsl(var(--link)); text-decoration: underline; text-decoration-color: hsl(var(--link) / 0.35); }
+  /* Centre line of the road. */
+  .road-line { height: 6px; background: repeating-linear-gradient(90deg, hsl(var(--yellow)) 0 56px, transparent 56px 96px); }
+  .road-line-v { width: 6px; background: repeating-linear-gradient(180deg, hsl(var(--yellow)) 0 40px, transparent 40px 68px); }
+
+  /* The distance board catches the pointer the way a sign catches headlights. */
+  .board { position: relative; isolation: isolate; }
+  .board::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0; transition: opacity 400ms var(--ease-out-expo);
+    background: radial-gradient(26rem circle at var(--x, 50%) var(--y, 0%), hsl(150 70% 60% / 0.34), transparent 70%);
+  }
+  .board[data-lit]::after { opacity: 1; }
+
+  /* Long-form text for case studies and posts. */
+  .letter { max-width: var(--measure); line-height: 1.65; }
+  .letter > * + * { margin-top: 1em; }
+  .letter h2 { font-size: 1.625rem; margin-top: 2.2em; }
+  .letter h3 { font-size: var(--step-1); margin-top: 1.8em; }
+  .letter a:not(.a-link) { color: hsl(var(--link)); text-decoration: underline; text-decoration-color: hsl(var(--link) / 0.4); }
   .letter ul { list-style: disc; padding-left: 1.25rem; }
   .letter ol { list-style: decimal; padding-left: 1.25rem; }
-  .letter li + li { margin-top: 0.35em; }
-  .letter code { font-family: var(--font-mono); font-size: 0.9em; }
-  .letter :not(pre) > code { background: hsl(var(--muted)); padding: 0.05em 0.3em; border-radius: 2px; }
-  .letter blockquote { padding-left: 2ch; border-left: 1px solid hsl(var(--quote)); color: hsl(var(--quote)); }
-  .letter pre { font-size: var(--step--1); line-height: 1.55; background: hsl(var(--muted)); border: 1px solid hsl(var(--border)); padding: 0.9rem 1rem; overflow-x: auto; }
-
-  /* Expand-in-place disclosure arrow for <details>. */
-  .disclose { display: inline-block; width: 1.5ch; color: hsl(var(--muted-foreground)); transition: transform 200ms var(--ease-out-expo); }
-  details[open] > summary .disclose { transform: rotate(90deg); }
-  details[open] > .patch-body { animation: patch-open 260ms var(--ease-out-expo); }
-  @keyframes patch-open { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+  .letter li::marker { color: hsl(var(--muted-foreground)); }
+  .letter li + li { margin-top: 0.4em; }
+  .letter code { font-family: var(--font-mono); font-size: 0.9em; overflow-wrap: anywhere; }
+  .letter :not(pre) > code { background: hsl(var(--muted)); padding: 0.1em 0.35em 0; border-radius: 4px; }
+  .letter pre code { overflow-wrap: normal; }
+  .letter blockquote { font-size: var(--step-1); font-weight: 700; line-height: 1.35; padding-block: 0.25em; }
+  .letter pre { background: hsl(var(--muted)); border-radius: 10px; padding: 1rem; overflow-x: auto; }
+  .letter table { display: block; overflow-x: auto; border-collapse: collapse; font-size: var(--step--1); }
+  .letter th, .letter td { text-align: left; padding: 0.5rem 1rem 0.5rem 0; border-bottom: 1px solid hsl(var(--border)); vertical-align: top; }
 }
 
-h3 code { @apply !text-lg md:!text-xl; }
 pre { @apply !px-0 overflow-x-auto py-4; }
-pre [data-line] { @apply px-4; }
-code { @apply text-sm md:text-base !leading-loose; }
+pre [data-line] { @apply px-0; }
+pre code { @apply text-sm !leading-relaxed; }
+pre > code { display: block; width: max-content; min-width: 100%; padding-inline: 1rem; }
 pre > code { counter-reset: line; }
 code[data-theme*=" "], code[data-theme*=" "] span { color: var(--shiki-light); background-color: var(--shiki-light-bg); }
-@media (prefers-color-scheme: dark) { code[data-theme*=" "], code[data-theme*=" "] span { color: var(--shiki-dark); background-color: var(--shiki-dark-bg); } }
+.dark code[data-theme*=" "], .dark code[data-theme*=" "] span { color: var(--shiki-dark); background-color: var(--shiki-dark-bg); }
 code[data-line-numbers] { counter-reset: line; }
 code[data-line-numbers] > [data-line]::before { counter-increment: line; content: counter(line); @apply inline-block w-4 mr-4 text-right text-gray-500; }
 code { counter-reset: line; }

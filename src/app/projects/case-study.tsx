@@ -1,43 +1,56 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Ext, Page, PageHead, Trailer } from "@/components/mail";
+import { Ext, Page, PageHead, Shot } from "@/components/sign";
+import type { Shot as ShotData } from "@/data/shots";
 
-export type TrailerLink = [key: string, href: string, label?: string];
+export type CaseLink = [key: string, href: string, label?: string];
 
-/** One case study = one message: Subject + header fields, a letter body, trailers. */
+const TOP_LINKS = ["Live", "Code", "Play"];
+
+/** One case study: the sign, a capture of the product, then the write-up. */
 export function CaseStudy({
-  subject,
+  title,
   fields,
   lede,
-  trailers,
+  links,
+  shot,
   children,
 }: {
-  subject: ReactNode;
+  title: ReactNode;
   fields: [string, ReactNode][];
   lede: ReactNode;
-  trailers: TrailerLink[];
+  links: CaseLink[];
+  shot?: ShotData;
   children: ReactNode;
 }) {
+  const link = ([k, href, label]: CaseLink, className: string) => {
+    const text = label ?? href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+    return href.startsWith("/") ? (
+      <Link href={href} className={className}>{text}</Link>
+    ) : (
+      <Ext href={href} className={className}>{text}</Ext>
+    );
+  };
   return (
     <Page>
-      <p className="mb-6 font-mono text-[0.8125rem]">
-        <Link href="/projects" className="a-link">← projects</Link>
-      </p>
-      <PageHead subject={subject} fields={fields}>
+      <PageHead title={title} fields={fields} back={<Link href="/projects" className="a-link font-semibold">All projects</Link>}>
         {lede}
+        <p className="mt-6 flex flex-wrap gap-3 text-base">
+          {links.filter(([k]) => TOP_LINKS.includes(k)).map((l) => (
+            <span key={l[1]}>{link(l, `btn ${l[0] === "Code" ? "" : "btn-solid"}`)}</span>
+          ))}
+        </p>
       </PageHead>
-      <div className="letter mt-8">{children}</div>
-      <div className="mt-10 border-t border-border pt-4">
-        {trailers.map(([k, href, label]) => (
-          <Trailer key={k + href} k={k}>
-            {href.startsWith("/") ? (
-              <Link href={href} className="a-link">{label ?? href}</Link>
-            ) : (
-              <Ext href={href}>{label ?? href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</Ext>
-            )}
-          </Trailer>
+      {shot && <Shot shot={shot} sizes="(min-width: 1280px) 1216px, 100vw" className="shot-edge mb-12" eager />}
+      <div className="letter">{children}</div>
+      <ul className="mt-12 max-w-measure border-t-2 border-foreground">
+        {links.map((l) => (
+          <li key={l[0] + l[1]} className="flex flex-wrap gap-x-4 border-b border-border py-2.5">
+            <span className="w-32 shrink-0 font-bold">{l[0].replace(/-/g, " ")}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{link(l, "a-link")}</span>
+          </li>
         ))}
-      </div>
+      </ul>
     </Page>
   );
 }

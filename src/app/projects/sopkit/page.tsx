@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { State } from "@/components/mail";
+import { shots } from "@/data/shots";
+import { State } from "@/components/sign";
 
 const POST = "https://www.linkedin.com/posts/sh20raj_indiedev-seo-growthhacking-activity-7392263918737498112-Adp_";
 
@@ -13,7 +14,8 @@ export const metadata: Metadata = caseStudyMetadata(
 export default function SopKitCaseStudy() {
   return (
     <CaseStudy
-      subject="SopKit: 605+ browser tools that never upload your files"
+      shot={shots.sopkit}
+      title="SopKit: 605+ browser tools that never upload your files"
       fields={[
         ["Date", "2024 – present"],
         ["Status", <span key="s"><State state="live" /> sopkit.github.io</span>],
@@ -26,7 +28,7 @@ export default function SopKitCaseStudy() {
           is no server to pay for. I built and run it alone. In one 30-day window it served 4.3M+ requests and 213K+ visits.
         </p>
       }
-      trailers={[
+      links={[
         ["Live", "https://sopkit.github.io"],
         ["Code", "https://github.com/SopKit/sopkit.github.io", "SopKit/sopkit.github.io"],
         ["Source", POST, "LinkedIn post with the analytics (self-reported)"],

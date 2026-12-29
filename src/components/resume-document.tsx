@@ -1,10 +1,16 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { DATA } from "@/data/resume";
 
 // One-page resumes. /resume is the general version; /resume/{sde,fde,devops}
 // reorder and re-weight the same facts for one role. Nothing here may appear
 // in one variant that is not true in all of them. Each is printed to a PDF in
 // public/ by scripts/resume-pdf.mjs.
+
+// The site font is not used here: the page prints to an ATS-friendly PDF.
+const SYSTEM_SANS = {
+  "--font-prose": 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+  fontVariantNumeric: "tabular-nums",
+} as CSSProperties;
 
 export type Variant = "general" | "sde" | "fde" | "devops" | "ai" | "fullstack" | "founding";
 
@@ -28,15 +34,16 @@ const PRS = {
   editorjs: <A href="https://github.com/codex-team/editor.js/pull/3040">codex-team/editor.js #3040</A>,
   t3code: <A href="https://github.com/pingdotgg/t3code/pull/23775">pingdotgg/t3code #23775</A>,
   kmesh: <A href="https://github.com/kmesh-net/kmesh/pulls?q=author%3Aplaylikeboy">kmesh-net/kmesh</A>,
-  jaeger: <A href="https://github.com/jaegertracing/jaeger/pull/10024">jaegertracing/jaeger #10024</A>,
+  oras: <A href="https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Aplaylikeboy+org%3Aoras-project">oras-project</A>,
+  jaeger: <A href="https://github.com/jaegertracing/jaeger/issues?q=author%3Aplaylikeboy">jaegertracing/jaeger</A>,
 };
 
 const OSS = {
   gemini: <>Merged: {PRS.gemini}, turn cancellation now reaches in-flight chat-compression requests (AbortSignal threaded through the execution layers).</>,
-  mofa: <>Merged: {PRS.mofa} (Rust, cron-parsing panic fix), {PRS.t3code}, {PRS.preact} and {PRS.editorjs}; 73 external merged PRs (30 in OneBusAway).</>,
-  review: <>In review: Go fixes in {PRS.kmesh} (CNI nil-pointer panic, DNS workqueue dedupe), {PRS.jaeger} (approved, sampling config validation) and oras-project/oras #2484 (OCI referrers isolation).</>,
+  mofa: <>Merged: {PRS.mofa} (Rust, cron-parsing panic fix), {PRS.t3code}, {PRS.preact} and {PRS.editorjs}; 153 external merged PRs in a year (67 in OneBusAway).</>,
+  review: <>Cloud native: 10 merged Go PRs in {PRS.oras} (registry mirrors, credentials, tar extraction); in review at {PRS.kmesh} (CNI nil-pointer panic, DNS workqueue dedupe).</>,
   infra: <>In review: four Go fixes in the {PRS.kmesh} service-mesh dataplane: a nil-pointer panic in the CNI plugin, DNS refresh loops duplicated per xDS update, success judged by stderr instead of exit status, and a label check that disagreed with the daemon.</>,
-  jaeger: <>In review: {PRS.jaeger} rejects out-of-range sampling parameters at startup and on hot reload instead of serving them to SDKs; filed three more Jaeger SPM metrics bugs.</>,
+  jaeger: <>Merged: 10 Go PRs in {PRS.oras} (registry mirrors, per-mirror certificates, credentials, tar extraction); filed four sampling and SPM metrics bugs in {PRS.jaeger}.</>,
   merged: <>Merged: {PRS.gemini} (TypeScript), {PRS.mofa} (Rust), {PRS.t3code}, {PRS.preact}, {PRS.editorjs}.</>,
 };
 
@@ -69,7 +76,7 @@ const P = {
   campusloop: { name: "CampusLoop", stack: "Next.js 16, Neon Postgres, Cloudflare Workers, Expo", link: "campusloop.space", points: ["Verified student network across 1,442 Indian colleges: campus feeds, confessions, events, free courses & PYQs, chat, Web + Android beta."] },
   daksha: { name: "Daksha (formerly Debo)", stack: "TypeScript, React Native, Hono, Cloudflare, LiveKit", link: "daksha.life", points: ["Assistant that remembers your life (early version): journal by text, voice or video; answers with sources; voice calls; connected apps; Android app. Built solo."] },
   edgeInfra: { name: "MCP Pure and Solus", stack: "Cloudflare Workers, Hono, Neon Postgres, Drizzle, R2", link: "mcppure.shraj.workers.dev", points: ["Edge services I deploy and operate: an MCP server registry and a single-user private social network."] },
-  portfolio: { name: "playlikeboy.github.io", stack: "GitHub Actions, GitHub Pages, GitLab CI", link: "playlikeboy.github.io/status", points: ["CI/CD that builds and deploys on push with scoped permissions, mirrors to GitLab, and runs hourly uptime checks on my products with 30 days of history."] },
+  portfolio: { name: "playlikeboy.github.io", stack: "GitHub Actions, GitHub Pages, GitLab CI", link: "playlikeboy.github.io/status", points: ["CI/CD that builds and deploys on push with scoped permissions, mirrors to GitLab, and runs scheduled uptime checks on my products with public history."] },
   kishanFde: { name: "Kishan AI", stack: "Python, computer vision, Telegram Bot API", link: "", points: ["Built for farmers where they already are (Telegram, not a new app): crop-disease diagnosis from photos, weather and mandi prices. AICTE Productization Fellowship 2025, national Top 500."] },
   omniaudit: { name: "OmniAudit-GEO", stack: "Python, FastAPI, Streamlit", link: "github.com/playlikeboy/omniaudit", points: ["Adobe University Hackathon 2026, Round 3 (team of two): audits a brand's visibility to AI search engines and agents and scores its readiness."] },
   dhwani: { name: "Dhwani, BIT Mesra music society", stack: "Next.js, TypeScript", link: "dhwanibitmesra.in", points: ["Delivered the society's site for a non-technical team against a fixed event date: requirements, design and build end to end."] },
@@ -160,12 +167,12 @@ const SPECS: Record<Variant, Spec> = {
     projects: [P.kishanFde, P.dhwani, P.sopkit],
   },
   devops: {
-    headline: "DevOps / Platform Engineer · Go, Linux, Docker, CI/CD · Fixes in Kmesh (service mesh) and Jaeger (tracing)",
+    headline: "DevOps / Platform Engineer · Go, Linux, Docker, CI/CD · Fixes in ORAS (OCI registries) and Kmesh (service mesh)",
     skills: [
       ["Infrastructure", "Linux, Docker, CI/CD (GitHub Actions, GitLab CI), Cloudflare Workers, GitHub Pages"],
       ["Languages", "Go, Bash, TypeScript, Python, Rust, SQL"],
       ["Data & runtime", "PostgreSQL, Redis, Node.js, Hono"],
-      ["Observability & mesh", "Jaeger (tracing, sampling, SPM), Kmesh / Istio ambient (contributions)"],
+      ["Cloud native", "ORAS / OCI registries, Kmesh / Istio ambient, Jaeger (contributions and bug reports)"],
     ],
     bitotsav: [BITOTSAV.ops, BITOTSAV.qr, BITOTSAV.build],
     oss: [OSS.infra, OSS.jaeger, OSS.merged],
@@ -185,7 +192,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function ResumeDocument({ variant }: { variant: Variant }) {
   const spec = SPECS[variant];
   return (
-    <article className="font-sans bg-white text-[12.5px] leading-[1.42] text-neutral-900 print:text-black print:text-[11.5px] print:leading-[1.42] [&_h1]:font-sans [&_h1]:tracking-tight">
+    <article style={SYSTEM_SANS} className="font-sans bg-white text-[12.5px] leading-[1.42] text-neutral-900 print:text-black print:text-[11.5px] print:leading-[1.42] [&_h1]:font-sans [&_h1]:tracking-tight">
       <div className="text-center">
         <h1 className="text-2xl font-bold">{DATA.name}</h1>
         <p className="mt-0.5 font-semibold">{spec.headline}</p>

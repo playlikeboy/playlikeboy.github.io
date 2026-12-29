@@ -1,7 +1,6 @@
 import { getBlogPosts, getPost } from "@/data/blog";
 import { DATA } from "@/data/resume";
-import { Page, PageHead } from "@/components/mail";
-import { formatDate } from "@/lib/utils";
+import { Page, PageHead } from "@/components/sign";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -14,7 +13,7 @@ const RETIRED: Record<string, string> = {
   "devops-mastery": "/roles/devops",
   "hello-world": "/blog",
   "my-journey": "/story",
-  "open-source-tips": "/#series",
+  "open-source-tips": "/open-source",
   "seo-skills": "/blog",
   "sh20raj-profile": "/story",
   "why-nextjs-15": "/blog",
@@ -93,7 +92,7 @@ export default async function Blog({
       <Page>
         <meta httpEquiv="refresh" content={`0; url=${to}`} />
         <link rel="canonical" href={`${DATA.url}${to === "/" ? "" : to}`} />
-        <PageHead subject="This post was retired">
+        <PageHead title="This post was retired">
           <p>
             It has moved on. Continue to <a href={to} className="a-link">{to}</a>.
           </p>
@@ -148,15 +147,15 @@ export default async function Blog({
       />
       <Page>
         <PageHead
-          subject={post.metadata.title}
+          title={post.metadata.title}
           fields={[
-            ["From", "Shaswat Raj"],
-            ["Date", formatDate(post.metadata.publishedAt)],
+            ["By", "Shaswat Raj"],
+            ["Published", new Date(`${post.metadata.publishedAt}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })],
           ]}
         >
           {post.metadata.summary && <p>{post.metadata.summary}</p>}
         </PageHead>
-        <article className="letter mt-8" dangerouslySetInnerHTML={{ __html: post.source }} />
+        <article className="letter" dangerouslySetInnerHTML={{ __html: post.source }} />
       </Page>
     </section>
   );

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { State } from "@/components/mail";
+import { State } from "@/components/sign";
 
 const POST =
   "https://www.linkedin.com/posts/sh20raj_sopplayer-html5videoplayer-opensourcelove-activity-7279897143249715201-4gO6";
@@ -14,7 +14,7 @@ export const metadata: Metadata = caseStudyMetadata(
 export default function SopPlayerCaseStudy() {
   return (
     <CaseStudy
-      subject="SopPlayer: a video player you add with one script tag"
+      title="SopPlayer: a video player you add with one script tag"
       fields={[
         ["Date", "2024 – present"],
         ["Status", <span key="s"><State state="live" /> served from jsDelivr</span>],
@@ -26,7 +26,7 @@ export default function SopPlayerCaseStudy() {
           <code>&lt;video&gt;</code> element; it handles the controls, skins and Picture-in-Picture.
         </p>
       }
-      trailers={[
+      links={[
         ["Code", "https://github.com/playlikeboy/Sopplayer", "playlikeboy/Sopplayer"],
         ["Source", POST, "LinkedIn post with jsDelivr usage (self-reported)"],
       ]}

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { DATA } from "@/data/resume";
-import { Ext, Page, PageHead, State, ThreadHeading } from "@/components/mail";
+import { Ext, Page, PageHead, SectionHeading, Shot, State } from "@/components/sign";
+import { shots } from "@/data/shots";
 
 const description =
   "Systems Shaswat Raj built and runs: CampusLoop, RUXs, SketchFlow, Daksha (formerly Debo), RAJ, Bitotsav '26, SopKit, IndexFast and ScriptlyStore, each with links to the code and the live product.";
@@ -58,85 +59,88 @@ function caseStudyHref(p: Project) {
   return own && CASE_STUDIES.some((slug) => own.endsWith(slug)) ? own : null;
 }
 
+const SHOT_FOR: Record<string, keyof typeof shots> = {
+  "/projects/campusloop": "campusloop",
+  "/projects/ruxs": "ruxs",
+  "/projects/sopkit": "sopkit",
+  "/projects/indexfast": "indexfast",
+  "/projects/scriptly": "scriptly",
+  "/projects/sketchflow": "sketchflow",
+  "/projects/daksha": "daksha",
+  "/projects/raj": "raj",
+};
+
 function Row({ p }: { p: Project }) {
   const study = caseStudyHref(p);
   const state = stateFor(p);
+  const shot = study ? SHOT_FOR[study] : undefined;
   const external = p.links?.filter((l) => l.type !== "Case Study" && !l.href.startsWith("/")).slice(0, 3) ?? [];
   return (
-    <li className="py-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 className="text-[0.9375rem] font-semibold">
-          {study ? (
-            <Link href={study} className="a-link">{p.title}</Link>
-          ) : (
-            p.title
-          )}
-        </h3>
-        <span className="flex items-baseline gap-2 font-mono text-[0.75rem] text-muted-foreground">
-          {state && <State state={state} />}
-          {p.dates}
-        </span>
-      </div>
-      <p className="mt-1 max-w-measure">{ONE_LINE[p.title] ?? firstSentence(p.description)}</p>
-      {(study || external.length > 0) && (
-        <p className="trailer mt-1 flex flex-wrap gap-x-3">
-          {study && (
-            <span>
-              <b>Case-study:</b> <Link href={study} className="a-link">{study}</Link>
-            </span>
-          )}
-          {external.map((l) => (
-            <span key={l.href}>
-              <b>{l.type.replace(/\s+/g, "-")}:</b>{" "}
-              <Ext href={l.href}>{l.href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</Ext>
-            </span>
-          ))}
-        </p>
+    <li className={`border-b border-border py-6 ${shot ? "grid gap-x-10 gap-y-5 md:grid-cols-[20rem_minmax(0,1fr)] md:items-center" : ""}`}>
+      {shot && study && (
+        <Link href={study} aria-label={`${p.title} case study`} className="block">
+          <Shot shot={shots[shot]} sizes="(min-width: 768px) 320px, 100vw" className="shot-edge" />
+        </Link>
       )}
+      <div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <h3 className={shot ? "text-2xl" : "text-xl"}>
+            {study ? <Link href={study} className="decoration-2 underline-offset-4 hover:underline">{p.title}</Link> : p.title}
+          </h3>
+          {state && <State state={state} />}
+          <span className="text-[0.9375rem] text-muted-foreground">{p.dates}</span>
+        </div>
+        <p className="mt-1.5 max-w-measure text-muted-foreground">{ONE_LINE[p.title] ?? firstSentence(p.description)}</p>
+        {(study || external.length > 0) && (
+          <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 font-semibold">
+            {study && <Link href={study} className="a-link">Case study</Link>}
+            {external.map((l) => (
+              <Ext key={l.href} href={l.href}>{l.type === "Source" ? "Code" : l.type === "Website" ? l.href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") : l.type}</Ext>
+            ))}
+          </p>
+        )}
+      </div>
     </li>
   );
 }
 
 export default function ProjectsPage() {
   const projects = DATA.projects as unknown as Project[];
-  const withStudy = projects.filter((p) => caseStudyHref(p));
+  const hasShot = (p: Project) => Number(SHOT_FOR[caseStudyHref(p) ?? ""] !== undefined);
+  const withStudy = projects.filter((p) => caseStudyHref(p)).sort((a, b) => hasShot(b) - hasShot(a));
   const rest = projects.filter((p) => !caseStudyHref(p));
   return (
     <Page>
       <PageHead
-        subject="systems I built and run"
+        title="Projects"
         fields={[
-          ["Threads", `${projects.length} projects · ${withStudy.length} with a write-up`],
-          ["Upstream", <Link key="u" href="/#series" className="a-link">fixes in code I don&apos;t maintain</Link>],
+          ["With a case study", `${withStudy.length} of ${projects.length}`],
+          ["In other people's code", <Link key="u" href="/open-source" className="a-link">Open source</Link>],
         ]}
       >
         <p>
-          Projects with a write-up come first. Each row links to the code and, where it still runs, the live product.
-          Numbers are the ones I can source; see <Link href="/proof" className="a-link">proof</Link>.
+          Products I built and run, then everything else. The numbers are the ones I can source; see{" "}
+          <Link href="/proof" className="a-link">proof</Link>.
         </p>
       </PageHead>
 
-      <ThreadHeading aside={`${withStudy.length} threads`}>
-        <span className="font-normal text-muted-foreground">Re: </span>with a write-up
-      </ThreadHeading>
-      <ul className="thread divide-y divide-border">
+      <h2 className="sr-only">Products and case studies</h2>
+      <ul className="-mt-4">
         {withStudy.map((p) => (
           <Row key={p.title} p={p} />
         ))}
       </ul>
 
-      <ThreadHeading aside={`${rest.length} threads`}>
-        <span className="font-normal text-muted-foreground">Re: </span>everything else
-      </ThreadHeading>
-      <ul className="thread divide-y divide-border">
+      <SectionHeading>Smaller and older projects</SectionHeading>
+      <ul className="border-t-2 border-foreground">
         {rest.map((p) => (
           <Row key={p.title} p={p} />
         ))}
       </ul>
 
-      <p className="trailer mt-8">
-        <b>Archive:</b> older experiments live at{" "}
-        <Ext href="https://github.com/playlikeboy-archive">github.com/playlikeboy-archive</Ext>
+      <p className="mt-8">
+        Older experiments are in{" "}
+        <Ext href="https://github.com/playlikeboy-archive">playlikeboy-archive on GitHub</Ext>.
       </p>
     </Page>
   );

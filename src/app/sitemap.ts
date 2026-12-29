@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getBlogPosts();
   return [
     page("", 1, "weekly"),
+    page("/open-source", 0.9, "weekly"),
     page("/bugs", 0.9, "weekly"),
     page("/proof", 0.9),
     page("/resume", 0.9),

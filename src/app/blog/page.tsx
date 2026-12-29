@@ -1,6 +1,6 @@
 import { getBlogPosts } from "@/data/blog";
 import Link from "next/link";
-import { Page, PageHead } from "@/components/mail";
+import { Page, PageHead } from "@/components/sign";
 
 export const metadata = {
   title: "Blog — Shaswat Raj",
@@ -32,18 +32,18 @@ export default async function BlogPage() {
   );
   return (
     <Page>
-      <PageHead subject="writing" fields={[["Posts", String(posts.length)]]}>
+      <PageHead title="Writing">
         <p>Notes on software, open source and building products. Longer pieces are on <a href="https://dev.to/sh20raj" className="a-link" target="_blank" rel="noopener noreferrer">Dev.to</a>.</p>
       </PageHead>
       {posts.length === 0 ? (
-        <p className="mt-6 font-mono text-[0.8125rem] text-muted-foreground">No posts yet.</p>
+        <p className="text-muted-foreground">No posts yet.</p>
       ) : (
-        <ul className="divide-y divide-border">
+        <ul className="-mt-4 divide-y divide-border">
           {posts.map((post) => (
             <li key={post.slug}>
-              <Link href={`/blog/${post.slug}`} className="group grid grid-cols-[1fr_auto] items-baseline gap-4 py-3">
-                <span className="font-mono text-[0.875rem] font-semibold group-hover:text-link">{post.metadata.title}</span>
-                <time className="font-mono text-[0.75rem] text-muted-foreground">{post.metadata.publishedAt}</time>
+              <Link href={`/blog/${post.slug}`} className="row-link grid gap-x-10 gap-y-1 py-7 md:grid-cols-[minmax(0,1fr)_8rem]">
+                <span className="row-title text-2xl font-extrabold leading-tight tracking-tight">{post.metadata.title}</span>
+                <time className="text-[0.9375rem] tabular-nums text-muted-foreground md:pt-1.5 md:text-right">{post.metadata.publishedAt}</time>
               </Link>
             </li>
           ))}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { State } from "@/components/mail";
+import { shots } from "@/data/shots";
+import { State } from "@/components/sign";
 
 export const metadata: Metadata = caseStudyMetadata(
   "indexfast",
@@ -11,7 +12,8 @@ export const metadata: Metadata = caseStudyMetadata(
 export default function IndexFastCaseStudy() {
   return (
     <CaseStudy
-      subject="IndexFast: indexing work an AI agent can run end to end"
+      shot={shots.indexfast}
+      title="IndexFast: indexing work an AI agent can run end to end"
       fields={[
         ["Date", "2025 – present"],
         ["Status", <span key="s"><State state="live" /> indexfast.co</span>],
@@ -25,7 +27,7 @@ export default function IndexFastCaseStudy() {
           accept. A person sets it up once; after that an agent in Claude Code or Cursor can run it.
         </p>
       }
-      trailers={[
+      links={[
         ["Live", "https://indexfast.co"],
         ["Code", "https://github.com/playlikeboy/indexfast", "playlikeboy/indexfast"],
         ["CLI", "https://www.npmjs.com/package/indexfast", "npm: indexfast"],

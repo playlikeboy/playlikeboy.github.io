@@ -1,78 +1,73 @@
-# Design system: the patch series
+# Design system: road signs
 
-The site reads like a public mail archive where maintainers review patches (public-inbox, lore.kernel.org). The work arrives as a series of patches with the trailers strangers signed; every page is a message in that archive. It replaces the earlier system, which was a copy of Duolingo's, and is deliberately unlike the category default of hero, avatar, stat cards and project grid.
+The site is set like a highway: yellow and green signs, asphalt, lane markings, and Overpass, the open typeface drawn from US highway lettering. A sign has one job, which is to be read at speed by someone who is only passing, and that is how a recruiter reads a portfolio. The world comes from the subject: the hero photo is Shaswat on a motorbike on a campus road at night, and his largest body of upstream work is in public transit software.
+
+It replaces the mail-archive system ("the patch series"), which was monospace, colourless and had no pictures.
 
 Product truth lives in `PRODUCT.md`. This file records visual decisions only.
 
 ## Principles
 
-1. **Proof is the decoration.** Links to issues, PRs and commits do the work that icons, gradients and illustrations do elsewhere.
-2. **Mono for data, sans for prose.** Headers, subjects, trailers, state tags, diffstats and code are monospace because they are data. Paragraphs never are.
-3. **State is the only colour.** Green means merged or live, amber means in review, grey means reported or self-reported. Blue means "this is a link".
-4. **No chrome.** No cards, shadows, rounded tiles, eyebrow labels, metric grids or icons in headings. Hairline rules separate things.
-5. **Works without JavaScript.** Expand-in-place uses `<details>`. Only the theme toggle, ⌘K palette and `/status` need JS.
+1. **Readable at speed.** Big, heavy, short headings. One idea per sign.
+2. **Show the product.** Every product with an interface is shown by a real screenshot, never an icon or an illustration.
+3. **Colour is a place.** Yellow is the entrance and the exit (page head, footer). Green is a distance board or a "go" state. Asphalt is the road between sections.
+4. **Numbers sit on a board and link to a source.** A merged count reads like a distance, and the claim is checked on `/proof`.
+5. **Works without JavaScript.** Only the theme toggle, the Ctrl+K palette, the board highlight and `/status` need it.
 
 ## Colour
 
-HSL tokens in `src/app/globals.css`, mapped through `tailwind.config.ts`.
+HSL tokens in `src/app/globals.css`, mapped through `tailwind.config.ts`. `.sign-yellow`, `.sign-green` and `.asphalt` re-point the ground, text, border and link tokens, so any component placed on them stays legible without its own variants.
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--background` | white | `222 16% 7%` | page ground |
-| `--foreground` | `222 14% 12%` | `220 14% 90%` | ink |
-| `--muted-foreground` | `220 9% 36%` | `220 8% 64%` | header field names, metadata (≥ 6:1 on ground) |
-| `--link` | `221 72% 38%` | `218 90% 74%` | links, focus ring, selection tint |
-| `--merged` | `146 64% 26%` | `145 50% 62%` | `[MERGED]`, `[LIVE]`, `[PUBLIC RECORD]` |
-| `--review` | `30 90% 32%` | `36 90% 62%` | `[IN REVIEW]`, `[FIX READY]` |
-| `--quote` | `170 35% 28%` | `165 35% 62%` | quoted lines (`>` gutter), blockquotes |
-| `--border`, `--rule` | `220 12% 84–86%` | `220 9% 20–22%` | hairlines, thread tree |
-| `--accent` | `220 24% 96%` | `222 14% 12%` | row hover, selected palette item |
+| Token | Value | Use |
+|---|---|---|
+| `--yellow` | `46 100% 54%` | page head, footer, primary action on dark grounds |
+| `--green` | `156 100% 18%` | distance board, merged and live states |
+| `--ink` | near black | text on yellow, solid buttons |
+| `--asphalt` | dark blue-grey | full-width dark bands |
+| `--link` | blue, lighter in dark mode | links on plain grounds |
 
-Light is the default because reviewers read this at a desk in daylight, the way mail archives are read. Dark follows the system setting and the toggle.
+Yellow and green keep their values in dark mode, as real signs do; only the plain ground changes. Text is ink on yellow and white on green, never the reverse.
 
 ## Type
 
-- **Mono:** JetBrains Mono via `next/font` (`--font-mono`, self-hosted at build). Weight 600 for subjects and headings, 400 for fields and trailers.
-- **Prose:** the platform UI sans (`--font-prose`: system-ui stack), 15px base, line-height 1.6, measure 70ch (`max-w-measure`).
-- **Scale:** `--step--1` 13px (fields, trailers) · `--step-0` 15px (body) · `--step-1` 17px (lead, h3) · `--step-2` 20–24px (thread headings) · `--step-3` 24–36px (page Subject).
-- Headings use `text-wrap: balance`, tracking -0.02em. Numerals are tabular.
+- **Overpass** (`next/font/google`, variable) for everything. Headings 800 with -0.02em tracking, prose 400, links and labels 600 to 700.
+- **Overpass Mono** for code and for the date column in lists.
+- Headings use `text-wrap: balance`; `h3` and prose use `pretty`.
+- Overpass sits high in its box. Buttons and state plates add a little top padding to centre it by eye; keep that when adding a new one.
 
-## Components (`src/components/mail.tsx`)
+## Components (`src/components/sign.tsx`)
 
 | Component | What it is |
 |---|---|
-| `Page` | the one page width (`max-w-page`, 52rem) and gutters |
-| `PageHead` | optional header fields, then `Subject: …` as the h1, then an intro |
-| `MailHead` | aligned `Field: value` grid (`.mail-head`) |
-| `ThreadHeading` | a section opening like a reply: `Re: …` with an optional right-aligned count |
-| `Trailer` | `Key: value` line (`.trailer`), e.g. `Merged-commit:`, `Source:`, `Attachment:` |
-| `State` | `[MERGED]` style tag coloured by state |
-| `Ext` | archive link (`.a-link`), external links open in a new tab |
+| `PageHead` | full-width yellow sign: optional back link, title, intro, and a column of `Facts` |
+| `Facts` | label and value pairs under heavy rules |
+| `State` | small plate: green for merged or live, yellow for in review, plain for reported |
+| `Shot` | responsive screenshot with fixed dimensions from `src/data/shots.ts` |
+| `SectionHeading`, `Meta`, `Ext`, `Page` | section title, source line, external link, page width |
 
-CSS classes in `globals.css`: `.thread` (hairline tree elbows on list items), `.quoted` (`>` gutter), `.letter` (long-form prose for case studies and posts), `.disclose` (the `›` that rotates when a `<details>` opens).
+`src/components/distance-board.tsx` is the green board on the home page. CSS classes in `globals.css`: `.shell`, `.btn`, `.btn-solid`, `.board`, `.road-line` (dashed lane marking), `.row-link`, `.letter` (long-form prose).
 
-## Layout and rhythm
+## Layout
 
-- One column, left-aligned, 52rem max. More space above a thread heading (`mt-14`) than below it (`mb-4`).
-- Lists of messages are separated by `divide-y` hairlines inside a top and bottom rule, never boxed.
-- The header bar is mono, 44px, sticky with a translucent ground; on phones the links wrap to a second row.
-- The footer is a mail signature: `-- ` then name, school, availability and links.
+- `.shell` is the one page width. Coloured grounds run edge to edge; their content stays on the shell.
+- Home order: name and photo, products with screenshots, the game, the distance board, six fixes, the road from web team to tech lead, writing and roles, contact.
+- Lists are rows between hairlines, not cards.
 
 ## Motion
 
-One moment: opening a patch (`<details>`) fades the body in with a 3px rise over 260ms on `cubic-bezier(0.16, 1, 0.3, 1)`, and the `›` rotates. Everything else is static. `prefers-reduced-motion` turns transitions off.
+The distance board brightens under the pointer, the way a sign does under headlights. Links and buttons have short colour transitions. `prefers-reduced-motion` turns transitions off.
 
-## Browser surfaces
+## Share cards and icons
 
-Selection is tinted from `--link`; the caret is `--link`; focus is a 2px `--ring` outline offset 2px; scrollbars use `--rule`; link underlines sit 0.18em below the baseline at 1px.
+`public/og.png` is the hero at 1200x630. Case studies draw their own card in `src/app/projects/og.tsx` with `src/fonts/overpass-800.ttf`. The icon is an ink "S" on yellow.
 
-## Resume
+## Résumé
 
-`/resume` and `/resume/{sde,fde,devops}` render `src/components/resume-document.tsx` on a white sheet in the system sans, with no archive styling, because it prints to an ATS-friendly one-page A4 PDF (`bun run resume:pdf`).
+`/resume` and `/resume/<role>` render `src/components/resume-document.tsx` on a white sheet in the system sans, with no road styling, because it prints to a one-page A4 PDF that applicant tracking systems can read (`bun run resume:pdf`).
 
 ## Don't
 
-- Don't add cards, drop shadows, gradients, glass, eyebrow labels above headings, or big-number stat tiles.
-- Don't set paragraphs in monospace.
-- Don't add colour that isn't a state or a link.
+- Don't put yellow text on white, or white text on yellow.
+- Don't use the green board for anything but counts with a public source.
+- Don't add stock images, generated pictures or decorative icons.
 - Don't add a number without a link to its source (`src/data/claims.ts`).

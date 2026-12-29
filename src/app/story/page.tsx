@@ -1,20 +1,20 @@
 import Link from "next/link";
-import { Ext, Page, PageHead, Trailer } from "@/components/mail";
+import { Page, PageHead } from "@/components/sign";
 
 export default function StoryPage() {
   return (
     <Page>
       <PageHead
-        subject="how I got here"
+        title="How I got here"
         fields={[
-          ["From", "Shaswat Raj"],
           ["Started", "Class 7"],
+          ["Now", "BIT Mesra, graduating May 2028"],
         ]}
       >
         <p>I didn&apos;t set out to build a career. I set out to build things, and kept going.</p>
       </PageHead>
 
-      <div className="letter mt-8">
+      <div className="letter">
         <h2>Curiosity came first</h2>
         <p>
           I started coding before I had a career plan. The first projects were small, sometimes messy, and mostly driven by one
@@ -57,7 +57,7 @@ export default function StoryPage() {
         <h2>Proof matters more than labels</h2>
         <p>
           Then I started contributing to code I don&apos;t own. My pull requests have been merged into Google&apos;s gemini-cli, MoFA,
-          Preact and Editor.js, with more in review at Kmesh, Jaeger, Lexical and Radix UI. Open source taught me humility: a fix
+          Preact, Editor.js, Radix UI, ORAS and dozens of OneBusAway changes, with more in review at Kmesh, Svelte and Lexical. Open source taught me humility: a fix
           isn&apos;t finished because it works on my machine. It has to make sense in an unfamiliar codebase, survive review, and be
           useful to people I may never meet.
         </p>
@@ -80,10 +80,11 @@ export default function StoryPage() {
       </div>
 
       <div className="mt-8">
-        <Trailer k="See-also">
-          <Link href="/" className="a-link">the patch series</Link> · <Link href="/projects" className="a-link">projects</Link> ·{" "}
-          <a href="/resume.pdf" className="a-link">resume.pdf</a> · <Ext href="mailto:sh20raj@gmail.com">email</Ext>
-        </Trailer>
+        <p className="flex flex-wrap gap-3">
+          <a href="/resume.pdf" className="btn btn-solid">Résumé (1 page)</a>
+          <Link href="/projects" className="btn">Projects</Link>
+          <Link href="/open-source" className="btn">Open source</Link>
+        </p>
       </div>
     </Page>
   );

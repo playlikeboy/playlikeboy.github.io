@@ -1,7 +1,7 @@
 // Bugs I found in other people's projects: reproduced, filed upstream, and
 // (where possible) fixed. Every entry links to a public issue, PR or commit.
 // Only describe what the issue and PR themselves say; no extra claims.
-// Last checked: 2026-12-07.
+// Last checked: 2026-12-29.
 
 export type BugStatus = "fixed (merged)" | "fix in review" | "fix ready" | "reported";
 
@@ -28,7 +28,7 @@ export const bugs: Bug[] = [
     issueUrl: "https://github.com/oras-project/oras-go/issues/1860",
     fixUrl: "https://github.com/oras-project/oras-go/pull/1861",
     fixLabel: "PR #1861",
-    status: "fix in review",
+    status: "fixed (merged)",
     date: "2026-12-07",
   },
   {
@@ -40,7 +40,7 @@ export const bugs: Bug[] = [
     issueUrl: "https://github.com/openzim/warc2zim/issues/519",
     fixUrl: "https://github.com/openzim/warc2zim/pull/520",
     fixLabel: "PR #520",
-    status: "fix in review",
+    status: "fixed (merged)",
     date: "2026-12-07",
   },
   {
@@ -52,7 +52,7 @@ export const bugs: Bug[] = [
     issueUrl: "https://github.com/openzim/ifixit/issues/170",
     fixUrl: "https://github.com/openzim/ifixit/pull/171",
     fixLabel: "PR #171",
-    status: "fix in review",
+    status: "fixed (merged)",
     date: "2026-12-07",
   },
   {
@@ -64,7 +64,7 @@ export const bugs: Bug[] = [
     issueUrl: "https://github.com/openzim/youtube/issues/492",
     fixUrl: "https://github.com/openzim/youtube/pull/493",
     fixLabel: "PR #493",
-    status: "fix in review",
+    status: "fixed (merged)",
     date: "2026-12-07",
   },
   {
@@ -75,8 +75,8 @@ export const bugs: Bug[] = [
     fix: "Record each repository's referrers separately instead of reading them from the shared layout.",
     issueUrl: "https://github.com/oras-project/oras/issues/2478",
     fixUrl: "https://github.com/oras-project/oras/pull/2484",
-    fixLabel: "PR #2484",
-    status: "fix in review",
+    fixLabel: "PR #2484 (closed in favour of the maintainer's #2504)",
+    status: "reported",
     date: "2026-12-03",
   },
   {
@@ -234,8 +234,8 @@ export const bugs: Bug[] = [
     fix: "Reject those values at startup and on hot reload.",
     issueUrl: "https://github.com/jaegertracing/jaeger/issues/10023",
     fixUrl: "https://github.com/jaegertracing/jaeger/pull/10024",
-    fixLabel: "PR #10024",
-    status: "fix in review",
+    fixLabel: "PR #10024 (approved, then closed by the repo's issue-label bot)",
+    status: "reported",
     date: "2026-11-02",
   },
   {

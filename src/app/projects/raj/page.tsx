@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { State } from "@/components/mail";
+import { shots } from "@/data/shots";
+import { State } from "@/components/sign";
 
 export const metadata: Metadata = caseStudyMetadata(
   "raj",
@@ -11,7 +12,8 @@ export const metadata: Metadata = caseStudyMetadata(
 export default function RajCaseStudy() {
   return (
     <CaseStudy
-      subject="RAJ — open-world crime story in Calcutta, 1940 (Three.js)"
+      shot={shots.rajRiver}
+      title="RAJ — open-world crime story in Calcutta, 1940 (Three.js)"
       fields={[
         ["Date", "2026"],
         ["Status", <span key="s"><State state="live" /> raj.campusloop.space</span>],
@@ -24,7 +26,7 @@ export default function RajCaseStudy() {
           in 1940 across 15 recreated Calcutta districts, the Hooghly river, and the Sundarbans.
         </p>
       }
-      trailers={[
+      links={[
         ["Play", "https://raj.campusloop.space"],
         ["Code", "https://github.com/playlikeboy/RAJ", "playlikeboy/RAJ"],
       ]}

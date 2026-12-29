@@ -1,0 +1,109 @@
+import type { ReactNode } from "react";
+import type { Shot as ShotData } from "@/data/shots";
+
+/** Label and value pairs, used beside a page title. */
+export function Facts({ fields, className = "" }: { fields: [string, ReactNode][]; className?: string }) {
+  return (
+    <dl className={`facts ${className}`}>
+      {fields.map(([k, v]) => (
+        <div key={k}>
+          <dt>{k}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const stateClass: Record<string, string> = {
+  merged: "state-go",
+  "fixed (merged)": "state-go",
+  live: "state-go",
+  "public record": "state-go",
+  "in review": "state-wait",
+  "fix in review": "state-wait",
+  "fix ready": "state-wait",
+  "in progress": "state-wait",
+};
+
+/** Small sign plate for a status: green is done or live, yellow is waiting on someone. */
+export function State({ state }: { state: string }) {
+  return <span className={`state ${stateClass[state] ?? "state-plain"}`}>{state}</span>;
+}
+
+/** One quiet "label: value" line. */
+export function Meta({ k, children }: { k: string; children: ReactNode }) {
+  return (
+    <p className="meta">
+      <b>{k.replace(/-/g, " ")}:</b> {children}
+    </p>
+  );
+}
+
+export function Ext({ href, children, className = "a-link" }: { href: string; children: ReactNode; className?: string }) {
+  const web = /^https?:/.test(href);
+  return (
+    <a href={href} className={className} {...(web ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+      {children}
+    </a>
+  );
+}
+
+/** A product capture, served at the size the layout needs. */
+export function Shot({ shot, sizes, className = "", eager = false }: { shot: ShotData; sizes: string; className?: string; eager?: boolean }) {
+  const src = (w: number) => `/shots/${shot.name}-${w}.webp`;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- static export: files are pre-sized
+    <img
+      src={src(shot.widths[shot.widths.length - 1])}
+      srcSet={shot.widths.map((w) => `${src(w)} ${w}w`).join(", ")}
+      sizes={sizes}
+      width={shot.width}
+      height={shot.height}
+      alt={shot.alt}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      className={`shot ${className}`}
+    />
+  );
+}
+
+/** The yellow sign every inner page opens with. */
+export function PageHead({
+  title,
+  fields = [],
+  back,
+  children,
+}: {
+  title: ReactNode;
+  fields?: [string, ReactNode][];
+  back?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <header className="page-head sign-yellow">
+      {back && <p className="mb-6">{back}</p>}
+      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-end">
+        <div>
+          <h1 className="max-w-[22ch] text-[length:var(--step-3)]">{title}</h1>
+          {children && <div className="mt-5 max-w-measure text-[length:var(--step-1)] leading-snug">{children}</div>}
+        </div>
+        {fields.length > 0 && <Facts fields={fields} />}
+      </div>
+    </header>
+  );
+}
+
+/** Page container for inner pages. */
+export function Page({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`shell ${className}`}>{children}</div>;
+}
+
+export function SectionHeading({ id, children, aside }: { id?: string; children: ReactNode; aside?: ReactNode }) {
+  return (
+    <div id={id} className="mb-5 mt-16 flex scroll-mt-24 flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+      <h2 className="text-[length:var(--step-2)]">{children}</h2>
+      {aside && <div className="text-muted-foreground">{aside}</div>}
+    </div>
+  );
+}

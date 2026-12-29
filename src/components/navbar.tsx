@@ -1,37 +1,38 @@
 import Link from "next/link";
 import { NavActions } from "@/components/nav-actions";
 
-// The archive's header bar: where you are, the folders, and search.
-export const NAV = [
-  { href: "/#series", label: "patches" },
-  { href: "/bugs", label: "bugs" },
-  { href: "/proof", label: "proof" },
-  { href: "/projects", label: "projects" },
-  { href: "/blog", label: "blog" },
-  { href: "/roles/sde", label: "roles" },
-  { href: "/resume", label: "resume" },
+const NAV = [
+  { href: "/projects", label: "Projects" },
+  { href: "/open-source", label: "Open source" },
+  { href: "/blog", label: "Writing" },
+  { href: "/story", label: "Story" },
 ] as const;
 
 export default function Navbar() {
   return (
-    <header className="print:hidden border-b border-border bg-background/95 supports-[backdrop-filter]:bg-background/85 supports-[backdrop-filter]:backdrop-blur sticky top-0 z-50">
-      <nav
-        aria-label="Site"
-        className="mx-auto flex max-w-page flex-wrap items-center gap-x-5 gap-y-1 px-4 sm:px-6 py-2 sm:py-0 sm:h-11 font-mono text-[0.8125rem]"
-      >
-        <Link href="/" className="shrink-0 font-semibold tracking-tight hover:text-link">
-          playlikeboy<span className="hidden sm:inline text-muted-foreground">.github.io</span>
+    <header className="sign-yellow sticky top-0 z-50 print:hidden">
+      <nav aria-label="Site" className="shell flex flex-wrap items-center gap-x-8 pb-2 pt-2.5 sm:min-h-16 sm:flex-nowrap sm:py-2">
+        <Link href="/" className="shrink-0 pt-1 text-xl font-extrabold leading-none tracking-tight">
+          Shaswat Raj
         </Link>
-        <ul className="order-last sm:order-none flex w-full sm:w-auto min-w-0 sm:flex-1 flex-wrap items-center gap-x-4 gap-y-1">
+        <ul className="order-last flex w-full gap-x-5 pt-1.5 sm:order-none sm:w-auto sm:flex-1 sm:gap-x-7 sm:pt-0">
           {NAV.map((item) => (
-            <li key={item.href} className="shrink-0">
-              <Link href={item.href} className="text-muted-foreground hover:text-foreground">
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className="inline-block whitespace-nowrap py-1 text-[0.9375rem] font-semibold decoration-2 underline-offset-[6px] hover:underline sm:pt-2 sm:text-base"
+              >
                 {item.label}
               </Link>
             </li>
           ))}
         </ul>
-        <div className="ml-auto sm:ml-0"><NavActions /></div>
+        <div className="ml-auto flex items-center gap-1 sm:ml-0">
+          <NavActions />
+          <a href="/resume.pdf" className="btn btn-solid ml-2 !min-h-10 px-4 text-[0.9375rem]">
+            Résumé
+          </a>
+        </div>
       </nav>
     </header>
   );

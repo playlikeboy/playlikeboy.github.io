@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { State } from "@/components/mail";
+import { shots } from "@/data/shots";
+import { State } from "@/components/sign";
 
 export const metadata: Metadata = caseStudyMetadata(
   "sketchflow",
@@ -12,7 +13,8 @@ export const metadata: Metadata = caseStudyMetadata(
 export default function SketchFlowCaseStudy() {
   return (
     <CaseStudy
-      subject="SketchFlow: local-first canvas + Markdown synced via atomic Git Trees"
+      shot={shots.sketchflow}
+      title="SketchFlow: local-first canvas + Markdown synced via atomic Git Trees"
       fields={[
         ["Date", "2024 – present"],
         ["Status", <span key="s"><State state="live" /> sketchflow.space</span>],
@@ -25,7 +27,7 @@ export default function SketchFlowCaseStudy() {
           an atomic commit straight to a GitHub repository you own.
         </p>
       }
-      trailers={[
+      links={[
         ["Live", "https://sketchflow.space"],
         ["Code", "https://github.com/playlikeboy/sketchflow", "playlikeboy/sketchflow"],
         ["Deep-dive", "/blog/local-first-excalidraw-git-tree-sync", "Local-first architecture & Git Tree commits"],

@@ -6,11 +6,12 @@ Software engineer and founder, B.Tech CSE student at BIT Mesra (2028), Tech Lead
 
 - [Résumé](https://playlikeboy.github.io/resume) · [PDF](https://playlikeboy.github.io/resume.pdf)
 - Evidence by role (each with a tailored résumé PDF): [SDE](https://playlikeboy.github.io/roles/sde) · [AI Engineer](https://playlikeboy.github.io/roles/ai) · [Full-Stack / Product](https://playlikeboy.github.io/roles/fullstack) · [Founding Engineer](https://playlikeboy.github.io/roles/founding) · [Forward Deployed](https://playlikeboy.github.io/roles/fde) · [DevOps / Platform](https://playlikeboy.github.io/roles/devops)
-- [Projects](https://playlikeboy.github.io/projects) · [Story](https://playlikeboy.github.io/story) · [Blog](https://playlikeboy.github.io/blog)
+- [Projects](https://playlikeboy.github.io/projects) · [Open source](https://playlikeboy.github.io/open-source) · [Story](https://playlikeboy.github.io/story) · [Blog](https://playlikeboy.github.io/blog)
 
 ## Highlights
 
-- Merged pull requests in [google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli/commit/f11bd3d0797f1626929b9d095efcb5816c18900c), [T3 Code](https://github.com/pingdotgg/t3code/pull/23775), [MoFA](https://github.com/mofa-org/mofa/pull/1577), [Preact](https://github.com/preactjs/preact/pull/5331) ([twice](https://github.com/preactjs/preact/pull/5387)) and [Editor.js](https://github.com/codex-team/editor.js/pull/3040) — 8 upstream code PRs merged; more in review at Jaeger, Kmesh, Lexical and Radix UI.
+- 153 pull requests merged in other people's projects in the last 12 months (counted 29 December 2026), 67 of them in [OneBusAway](https://github.com/OneBusAway) and 10 in [ORAS](https://github.com/oras-project). [Full list](https://playlikeboy.github.io/open-source).
+- Also merged in [google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli/commit/f11bd3d0797f1626929b9d095efcb5816c18900c), [T3 Code](https://github.com/pingdotgg/t3code/pull/23775), [MoFA](https://github.com/mofa-org/mofa/pull/1577), [Preact](https://github.com/preactjs/preact/pull/5331) ([twice](https://github.com/preactjs/preact/pull/5387)) and [Editor.js](https://github.com/codex-team/editor.js/pull/3040). In review at Kmesh, Svelte and Lexical.
 - Tech lead for Bitotsav '26 — the platform behind a ~5,000-participant festival.
 - [SopKit](https://sopkit.github.io) — 605+ client-side browser tools, 4.3M+ requests in 30 days.
 - Founder and sole engineer of [IndexFast](https://playlikeboy.github.io/projects/indexfast), [RUXs](https://playlikeboy.github.io/projects/ruxs), [ScriptlyStore](https://playlikeboy.github.io/projects/scriptly), [CampusLoop](https://playlikeboy.github.io/projects/campusloop) and [Daksha](https://playlikeboy.github.io/projects/daksha).
@@ -20,7 +21,7 @@ Software engineer and founder, B.Tech CSE student at BIT Mesra (2028), Tech Lead
 | Part | Choice |
 |------|--------|
 | Framework | Next.js (App Router, static export), React, TypeScript |
-| Styling | Tailwind CSS, shadcn/ui |
+| Styling | Tailwind CSS with the road-sign system in `DESIGN.md`, set in Overpass |
 | Content | `src/data/*.ts(x)` and MDX in `content/` |
 | Deploy | GitHub Actions → GitHub Pages on every push to `main` |
 | Mirror | A second workflow pushes `main` to GitLab |
@@ -28,9 +29,11 @@ Software engineer and founder, B.Tech CSE student at BIT Mesra (2028), Tech Lead
 Where to edit:
 
 - `src/data/resume.tsx` — profile, experience, education, projects
-- `src/data/roles.ts` — the three role pages
+- `src/data/roles.ts` — the six role pages
+- `src/data/ventures.ts` — the products and fixes on the home page
+- `src/data/shots.ts` — product screenshots (files in `public/shots/`)
 - `src/data/contributions.ts` — upstream pull requests
-- `src/app/resume/page.tsx` — the one-page résumé (`public/resume.pdf` is printed from it)
+- `src/components/resume-document.tsx` — the one-page résumé (the PDFs in `public/` are printed from it)
 
 ## Local development
 
@@ -44,8 +47,6 @@ Regenerate the résumé PDF after editing the résumé page (needs `playwright` 
 ```bash
 bun run build && bun run resume:pdf
 ```
-
-`PLAN.md` tracks what is done and what is next for job applications.
 
 ## Contact
 

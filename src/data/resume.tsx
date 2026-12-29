@@ -30,7 +30,7 @@ export const DATA = {
   description:
     "Software engineer and open-source builder.",
   summary:
-    "I'm Shaswat Raj, a CS undergrad at BIT Mesra. In the last year I've had 73 patches merged in open-source projects I don't maintain, 30 of them across six OneBusAway repos: GTFS parsing, realtime vehicle feeds and alerting, mostly in Go. Preact, Editor.js, Openverse and T3 Code have merged fixes of mine too, and I have changes in review at Jaeger (approved), ORAS, Kmesh, Svelte and Kiwix.\n\nI also build and run my own ventures and side projects end to end, from CampusLoop (1,442 Indian colleges) and RUXs to SketchFlow, Daksha and RAJ.",
+    "I'm Shaswat Raj, a CS undergrad at BIT Mesra. In the last year I've had 153 pull requests merged in open-source projects I don't maintain: 67 across six OneBusAway repos (GTFS parsing, realtime vehicle feeds and alerting, mostly in Go), 10 in ORAS, and others in Preact, Editor.js, Radix UI, Openverse, T3 Code and Kiwix/openZIM. More are in review at Kmesh, Svelte, Prometheus and Lexical.\n\nI also build and run my own ventures and side projects end to end, from CampusLoop (1,442 Indian colleges) and RUXs to SketchFlow, Daksha and RAJ.",
   avatarUrl: "https://gitlab.com/uploads/-/system/user/avatar/7770239/avatar.png",
   skills: [
     "Go",
@@ -184,8 +184,8 @@ export const DATA = {
       end: "Present",
       location: "Remote",
       description:
-        "73 merged pull requests in others' projects in the last year, 30 of them across six OneBusAway repos (GTFS parsing, realtime feeds, alerting). Also merged in Preact, Editor.js, Openverse and T3 Code; in review at Jaeger (approved), ORAS, Kmesh, Svelte and Kiwix. Maintainer of SopKit and SopPlayer.",
-      href: "/#series",
+        "153 merged pull requests in others' projects in the last year, 67 of them across six OneBusAway repos (GTFS parsing, realtime feeds, alerting) and 10 in ORAS. Also merged in Preact, Editor.js, Radix UI, Openverse, T3 Code and Kiwix/openZIM; in review at Kmesh, Svelte, Prometheus and Lexical. Maintainer of SopKit and SopPlayer.",
+      href: "/open-source",
       badges: ["TypeScript", "Go", "Code review"],
       logoUrl: "",
     },

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { State } from "@/components/mail";
+import { shots } from "@/data/shots";
+import { State } from "@/components/sign";
 
 export const metadata: Metadata = caseStudyMetadata(
   "daksha",
@@ -11,7 +12,8 @@ export const metadata: Metadata = caseStudyMetadata(
 export default function DakshaCaseStudy() {
   return (
     <CaseStudy
-      subject="Daksha (formerly Debo): a friendly assistant that remembers your life"
+      shot={shots.daksha}
+      title="Daksha (formerly Debo): a friendly assistant that remembers your life"
       fields={[
         ["Date", "2025 – present"],
         ["Status", <span key="s"><State state="live" /> daksha.life (formerly Debo)</span>],
@@ -24,7 +26,7 @@ export default function DakshaCaseStudy() {
           version, and I build it alone, end to end. It was called Debo until November 2026.
         </p>
       }
-      trailers={[
+      links={[
         ["Live", "https://daksha.life"],
         ["Code", "https://github.com/playlikeboy/daksha", "playlikeboy/daksha"],
         ["Android", "https://github.com/playlikeboy/daksha/releases/latest/download/daksha.apk", "daksha.apk (early test build)"],

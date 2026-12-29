@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { State } from "@/components/mail";
+import { shots } from "@/data/shots";
+import { State } from "@/components/sign";
 
 export const metadata: Metadata = caseStudyMetadata(
   "campusloop",
@@ -11,7 +12,8 @@ export const metadata: Metadata = caseStudyMetadata(
 export default function CampusLoopCaseStudy() {
   return (
     <CaseStudy
-      subject="CampusLoop: a student network gated by college email"
+      shot={shots.campusloop}
+      title="CampusLoop: a student network gated by college email"
       fields={[
         ["Date", "2026 – present"],
         ["Status", <span key="s"><State state="live" /> campusloop.space (Web + Android beta)</span>],
@@ -25,7 +27,7 @@ export default function CampusLoopCaseStudy() {
           Android beta channels.
         </p>
       }
-      trailers={[
+      links={[
         ["Live", "https://campusloop.space"],
         ["Code", "https://github.com/playlikeboy/campusloop", "playlikeboy/campusloop"],
       ]}

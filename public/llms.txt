@@ -1,12 +1,14 @@
 # Shaswat Raj
 
-CS undergrad at BIT Mesra, India (B.Tech CSE, graduating 2028). 73 merged PRs in others' open-source projects in the last year, 30 across OneBusAway; contributing to Kiwix/openZIM and CNCF (Jaeger, Kmesh, ORAS). I also build and run my own ventures and side projects. Looking for Google Summer of Code 2027 / LFX Mentorship, and SDE, forward deployed engineer and DevOps/platform internships and new-grad roles.
+CS undergrad at BIT Mesra, India (B.Tech CSE, graduating 2028). 153 merged PRs in others' open-source projects in the last year, 67 across OneBusAway and 10 in ORAS (CNCF). I also build and run my own ventures and side projects. Looking for Google Summer of Code 2027 / LFX Mentorship, and SDE, forward deployed engineer and DevOps/platform internships and new-grad roles.
 
 ## Summary
 
-- 73 patches merged in projects I don't maintain in the last year (2025-12-06 to 2026-12-06), 30 of them across six OneBusAway repos: go-gtfs (8), sidecar (7), watchdog (6), wayfinder (4), vehicle-positions (4), maglev (1). The work covers GTFS parsing, request-scoped memoization, realtime feeds and alerting.
+- 153 pull requests merged in projects I don't maintain in the last year (2025-12-29 to 2026-12-29), 67 of them across six OneBusAway repos: go-gtfs (26), sidecar (12), vehicle-positions (11), wayfinder (10), watchdog (7), maglev (1). The work covers GTFS parsing, request-scoped memoization, realtime feeds and alerting.
+- 10 merged in ORAS (oras-go 9, oras 1) and 4 in openZIM/Kiwix (warc2zim 2, youtube 1, ifixit 1).
 - Also merged: preactjs/preact (#5331, #5387), codex-team/editor.js (#3040, #3048, #3049), WordPress/openverse (#5850, #5862), pingdotgg/t3code (#23775), pacocartones/free-llm-api-hub (#868, #992, #994, #1095).
-- In review: an approved Jaeger sampling fix (jaegertracing/jaeger#10024), ORAS backup referrer isolation (oras-project/oras#2484), Kmesh (kmesh-net/kmesh#1977, #1983, #1987, #1989), Kiwix / openZIM (openzim/mwoffliner#3015, openzim/python-scraperlib#425), Svelte (sveltejs/svelte#19558).
+- In review: Kmesh (kmesh-net/kmesh#1977, #1983, #1987, #1989), Svelte (sveltejs/svelte#19558), Prometheus (prometheus/client_golang#2266, prometheus/alertmanager#5823), Kiwix / openZIM (openzim/mwoffliner#3015).
+- Full list: https://playlikeboy.github.io/open-source
 - Tech lead for Bitotsav '26, a festival platform for about 5,000 participants.
 - Built and runs SopKit, 605+ client-side browser tools (4.3M+ requests in 30 days).
 - Every claim with its source: https://playlikeboy.github.io/proof

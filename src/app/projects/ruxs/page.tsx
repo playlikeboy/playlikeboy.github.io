@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { State } from "@/components/mail";
+import { shots } from "@/data/shots";
+import { State } from "@/components/sign";
 
 export const metadata: Metadata = caseStudyMetadata(
   "ruxs",
@@ -12,7 +13,8 @@ export const metadata: Metadata = caseStudyMetadata(
 export default function RuxsCaseStudy() {
   return (
     <CaseStudy
-      subject="RUXs: replacing a vendor's WhatsApp chats and paper khata"
+      shot={shots.ruxs}
+      title="RUXs: replacing a vendor's WhatsApp chats and paper khata"
       fields={[
         ["Date", "2026 – present"],
         ["Status", <span key="s"><State state="live" /> ruxs.in</span>],
@@ -27,7 +29,7 @@ export default function RuxsCaseStudy() {
           <code>/merchant-panel</code>), and admin (<code>/admin</code>) — backed by strict integer-paise accounting.
         </p>
       }
-      trailers={[
+      links={[
         ["Live", "https://ruxs.in"],
         ["Code", "https://github.com/playlikeboy/ruxs", "playlikeboy/ruxs"],
         ["Deep-dive", "/blog/append-only-paise-ledgers-in-ruxs", "Append-only paise ledgers & IST cutoffs"],

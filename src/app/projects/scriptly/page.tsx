@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CaseStudy, caseStudyMetadata } from "../case-study";
-import { State } from "@/components/mail";
+import { shots } from "@/data/shots";
+import { State } from "@/components/sign";
 
 export const metadata: Metadata = caseStudyMetadata(
   "scriptly",
@@ -11,7 +12,8 @@ export const metadata: Metadata = caseStudyMetadata(
 export default function ScriptlyCaseStudy() {
   return (
     <CaseStudy
-      subject="ScriptlyStore: selling code without leaking it"
+      shot={shots.scriptly}
+      title="ScriptlyStore: selling code without leaking it"
       fields={[
         ["Date", "2026 – present"],
         ["Status", <span key="s"><State state="live" /> scriptly.store</span>],
@@ -24,7 +26,7 @@ export default function ScriptlyCaseStudy() {
           sales, and every listing is a real downloadable asset that only a verified buyer can fetch.
         </p>
       }
-      trailers={[
+      links={[
         ["Live", "https://scriptly.store"],
         ["Code", "https://github.com/playlikeboy/scriptly.store", "playlikeboy/scriptly.store"],
       ]}
