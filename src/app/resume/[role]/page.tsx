@@ -29,7 +29,7 @@ export default async function TailoredResume({ params }: { params: Promise<{ rol
     <>
       <ResumeChrome pdf={v.pdf} current={v.slug} />
       <div className="mx-auto w-full max-w-[800px] px-4 sm:px-6 pb-8 print:p-0 print:max-w-none">
-        <div className="border border-border p-5 sm:p-8 print:border-0 print:p-0">
+        <div className="border border-border bg-white p-5 sm:p-8 print:border-0 print:p-0">
           <ResumeDocument variant={v.slug} />
         </div>
       </div>

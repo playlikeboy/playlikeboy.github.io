@@ -43,6 +43,16 @@ export const claims: Claim[] = [
     note: "go-gtfs 26, sidecar 12, vehicle-positions 11, wayfinder 10, watchdog 7, maglev 1 (as of 2026-12-29).",
   },
   {
+    claim: "One OneBusAway arrivals request went from 426 SQL queries to 176",
+    where: "Portfolio, resume",
+    kind: "public record",
+    sources: [
+      { label: "maglev #2237", url: "https://github.com/OneBusAway/maglev/pull/2237" },
+      { label: "Write-up", url: "/blog/block-lookup-memoization-in-maglev" },
+    ],
+    note: "Counted by the project's own query-budget test, TestArrivalsQueryBudget (arrivals for a location): 426 before the change, 176 after. The test now fails above 180.",
+  },
+  {
     claim: "10 merged PRs in ORAS (CNCF) and 4 in openZIM (Kiwix)",
     where: "Portfolio, resume, GitHub README",
     kind: "public record",
@@ -64,7 +74,7 @@ export const claims: Claim[] = [
   },
   {
     claim: "3 merged code PRs and 5 merged docs PRs in mofa-org/mofa (Rust)",
-    where: "Portfolio, GitHub README",
+    where: "Resume, portfolio, GitHub README",
     kind: "public record",
     sources: [
       { label: "#1577", url: "https://github.com/mofa-org/mofa/pull/1577" },
@@ -74,13 +84,14 @@ export const claims: Claim[] = [
     note: "Authored as @SH20RAJ. Docs PRs: #1095, #1097, #1098, #1099, #1100.",
   },
   {
-    claim: "Merged fixes in preactjs/preact (#5331, #5387) and codex-team/editor.js (#3040)",
+    claim: "Merged fixes in preactjs/preact (#5331, #5387) and codex-team/editor.js (#3040, #3049)",
     where: "Resume, portfolio, GitHub README",
     kind: "public record",
     sources: [
       { label: "preact #5331", url: "https://github.com/preactjs/preact/pull/5331" },
       { label: "preact #5387", url: "https://github.com/preactjs/preact/pull/5387" },
       { label: "editor.js #3040", url: "https://github.com/codex-team/editor.js/pull/3040" },
+      { label: "editor.js #3049", url: "https://github.com/codex-team/editor.js/pull/3049" },
     ],
   },
   {
@@ -176,15 +187,14 @@ export const claims: Claim[] = [
   },
   {
     claim: "Apify hackathon prize ($100) for a web-scraping actor",
-    where: "Resume, portfolio",
+    where: "Portfolio",
     kind: "self-reported",
     sources: [{ label: "Apify profile", url: "https://apify.com/express_kingfisher" }],
   },
   {
     claim: "Technical writing on Dev.to",
-    where: "Resume",
+    where: "Portfolio",
     kind: "self-reported",
     sources: [{ label: "Dev.to profile", url: "https://dev.to/sh20raj" }],
-    note: "The follower count on the resume is from my Dev.to dashboard.",
   },
 ];

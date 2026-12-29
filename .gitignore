@@ -36,3 +36,6 @@ yarn-error.log*
 next-env.d.ts
 .firecrawl/
 design-studio-data.md
+
+# resumes printed with a phone number or CGPA
+/private-resumes/

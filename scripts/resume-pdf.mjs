@@ -1,7 +1,12 @@
 // Prints the built /resume pages (general + one per role) to PDFs in public/.
 // Usage: bun run build && bun run resume:pdf   (needs `playwright` available)
+//
+// Portals and recruiters often want a phone number and a CGPA, which don't belong
+// on a public website. Set either one and the copies go to private-resumes/
+// (ignored by git) instead:
+//   RESUME_PHONE="+91 ..." RESUME_CGPA="x.xx/10" bun run resume:pdf
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { createRequire } from "node:module";
 
@@ -25,28 +30,44 @@ const server = createServer(async (req, res) => {
 await new Promise((resolve) => server.listen(0, resolve));
 const { port } = server.address();
 
+const { RESUME_PHONE: phone, RESUME_CGPA: cgpa } = process.env;
+const dir = phone || cgpa ? "private-resumes" : "public";
+await mkdir(dir, { recursive: true });
+
 const browser = await chromium.launch();
 const page = await browser.newPage();
 await page.emulateMedia({ media: "print", colorScheme: "light" });
 // The general resume and one tailored version per role.
 const targets = [
-  ["/resume", "public/resume.pdf"],
-  ["/resume/sde", "public/resume-sde.pdf"],
-  ["/resume/fde", "public/resume-fde.pdf"],
-  ["/resume/devops", "public/resume-devops.pdf"],
-  ["/resume/ai", "public/resume-ai.pdf"],
-  ["/resume/fullstack", "public/resume-fullstack.pdf"],
-  ["/resume/founding", "public/resume-founding.pdf"],
+  ["/resume", "resume.pdf"],
+  ["/resume/sde", "resume-sde.pdf"],
+  ["/resume/fde", "resume-fde.pdf"],
+  ["/resume/devops", "resume-devops.pdf"],
+  ["/resume/ai", "resume-ai.pdf"],
+  ["/resume/fullstack", "resume-fullstack.pdf"],
+  ["/resume/founding", "resume-founding.pdf"],
 ];
-for (const [route, path] of targets) {
+for (const [route, file] of targets) {
+  const path = `${dir}/${file}`;
   await page.goto(`http://localhost:${port}${route}`, { waitUntil: "networkidle" });
-  await page.evaluate(() => document.fonts.ready);
-  await page.pdf({
+  await page.evaluate(
+    (fill) => {
+      for (const [key, text] of Object.entries(fill)) {
+        const slot = document.querySelector(`[data-private="${key}"]`);
+        if (text && slot) slot.replaceWith(text);
+      }
+      return document.fonts.ready;
+    },
+    { phone: phone && `${phone} · `, cgpa: cgpa && `CGPA ${cgpa} · ` },
+  );
+  const pdf = await page.pdf({
     path,
     format: "A4",
     margin: { top: "12mm", bottom: "12mm", left: "13mm", right: "13mm" },
   });
-  console.log(`wrote ${path}`);
+  const pages = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length;
+  if (pages !== 1) process.exitCode = 1;
+  console.log(`${pages === 1 ? "wrote" : "NOT ONE PAGE:"} ${path}${pages === 1 ? "" : ` (${pages})`}`);
 }
 await browser.close();
 server.close();
