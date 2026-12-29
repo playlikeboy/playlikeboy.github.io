@@ -2,6 +2,8 @@
 title: "Cutting 426 database round-trips per transit stop down to 176 in OneBusAway Maglev"
 publishedAt: "2026-12-05"
 summary: "Why a single arrivals-for-location request amplified identical GTFS block lookups into 426 queries, and the slice-key canonicalization, sibling cache population, and defensive cloning invariants in PR #2237."
+topics: ["Open source","Databases"]
+diagram: "queries"
 ---
 
 An arrivals endpoint is mostly read-only join work over static schedule tables: routes, trips, stop times, shapes, frequencies, and blocks. In [OneBusAway Maglev](https://github.com/OneBusAway/maglev), [PR #2237](https://github.com/OneBusAway/maglev/pull/2237) (merged on 28 November 2026, fixing [#2163](https://github.com/OneBusAway/maglev/issues/2163)) dropped the SQLite query count of `TestArrivalsQueryBudget/for_location` from **426 queries to 176**.

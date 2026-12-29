@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { RoadSign, type SignName } from "@/components/pictogram";
 import type { Shot as ShotData } from "@/data/shots";
 
 /** Label and value pairs, used beside a page title. */
@@ -73,22 +74,37 @@ export function PageHead({
   title,
   fields = [],
   back,
+  sign,
+  mark,
   children,
 }: {
   title: ReactNode;
   fields?: [string, ReactNode][];
   back?: ReactNode;
+  /** Pictogram that says what the page is about. */
+  sign?: SignName;
+  /** A product's logo, shown in the same place. */
+  mark?: ReactNode;
   children?: ReactNode;
 }) {
+  const side = Boolean(sign || mark);
   return (
     <header className="page-head sign-yellow">
       {back && <p className="mb-6">{back}</p>}
-      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-end">
+      <div className={`grid gap-x-12 gap-y-8 lg:items-center ${side || fields.length > 0 ? "lg:grid-cols-[minmax(0,1fr)_19rem]" : ""}`}>
         <div>
+          {sign && <RoadSign name={sign} className="mb-5 !w-24 lg:hidden" />}
+          {mark && <div data-motion="" className="mb-5 w-20 lg:hidden">{mark}</div>}
           <h1 className="max-w-[22ch] text-[length:var(--step-3)]">{title}</h1>
           {children && <div className="mt-5 max-w-measure text-[length:var(--step-1)] leading-snug">{children}</div>}
         </div>
-        {fields.length > 0 && <Facts fields={fields} />}
+        {(side || fields.length > 0) && (
+          <div className={fields.length ? "" : "hidden lg:block"}>
+            {sign && <RoadSign name={sign} className={`hidden !w-44 lg:block ${fields.length ? "mb-7" : ""}`} />}
+            {mark && <div data-motion="" className={`hidden w-32 lg:block ${fields.length ? "mb-7" : ""}`}>{mark}</div>}
+            {fields.length > 0 && <Facts fields={fields} />}
+          </div>
+        )}
       </div>
     </header>
   );
@@ -101,7 +117,7 @@ export function Page({ children, className = "" }: { children: ReactNode; classN
 
 export function SectionHeading({ id, children, aside }: { id?: string; children: ReactNode; aside?: ReactNode }) {
   return (
-    <div id={id} className="mb-5 mt-16 flex scroll-mt-24 flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+    <div id={id} className="mb-5 mt-16 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
       <h2 className="text-[length:var(--step-2)]">{children}</h2>
       {aside && <div className="text-muted-foreground">{aside}</div>}
     </div>

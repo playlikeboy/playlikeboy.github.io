@@ -1,0 +1,307 @@
+---
+title: "Beyond binary search: a deterministic multi-pivot search"
+publishedAt: "2026-04-29"
+summary: "Splitting the array into six parts instead of two cuts the steps by about 60%, and still does more work. Here is why, with numbers."
+topics: ["Algorithms"]
+source: "https://dev.to/sh20raj/beyond-binary-search-building-a-deterministic-multi-pivot-search-dmps-2ha0"
+---
+
+Binary search is one of the most elegant algorithms in computer science. It’s fast, simple, and provably optimal (under standard assumptions).
+
+![](/blog/multi-pivot-search-1.webp)
+
+But what if we **change the way we pick pivots**?
+
+Instead of always splitting into 2 parts, what if we split into **k+1 parts using k pivots**?
+
+This article walks through:
+
+* The idea
+* Implementation
+* Benchmarks (real results)
+* Mathematical analysis
+* When it actually makes sense
+
+---
+
+## The Intuition
+
+Binary search:
+
+* Pick **1 midpoint**
+* Reduce space by **½**
+
+New idea:
+
+* Pick **k equally spaced pivots**
+* Reduce space by **1 / (k+1)**
+
+---
+
+### Side by side
+
+Binary search:
+
+```plaintext
+|---------MID---------|
+```
+
+Multi-pivot (k = 5):
+
+```plaintext
+|--P1--|--P2--|--P3--|--P4--|--P5--|
+```
+
+Now you:
+
+* Compare target with all pivots
+* Select the correct segment
+* Repeat
+
+---
+
+## Implementation (JavaScript)
+
+Here’s the full deterministic version (no randomness):
+
+```javascript
+function multiPivotSearch(arr, target, k = 5) {
+  let left = 0;
+  let right = arr.length - 1;
+  let steps = 0;
+
+  while (left <= right) {
+    steps++;
+
+    // Small range → fallback
+    if (right - left < k) {
+      for (let i = left; i <= right; i++) {
+        if (arr[i] === target) return { index: i, steps };
+      }
+      return { index: -1, steps };
+    }
+
+    const gap = (right - left) / (k + 1);
+    const pivots = [];
+
+    for (let i = 1; i <= k; i++) {
+      pivots.push((left + i * gap) | 0);
+    }
+
+    // Direct match check
+
+    for (let i = 0; i < k; i++) {
+      if (arr[pivots[i]] === target) {
+        return { index: pivots[i], steps };
+      }
+    }
+
+    // Decide segment
+    if (target < arr[pivots[0]]) {
+      right = pivots[0] - 1;
+    } else if (target > arr[pivots[k - 1]]) {
+      left = pivots[k - 1] + 1;
+    } else {
+      for (let i = 0; i < k - 1; i++) {
+        if (target > arr[pivots[i]] && target < arr[pivots[i + 1]]) {
+          left = pivots[i] + 1;
+          right = pivots[i + 1] - 1;
+          break;
+        }
+      }
+    }
+  }
+
+  return { index: -1, steps };
+}
+```
+
+---
+
+## Benchmark Script
+
+To compare with binary search:
+
+```javascript
+function binarySearch(arr, target) {
+  let left = 0, right = arr.length - 1;
+  let steps = 0;
+
+  while (left <= right) {
+    steps++;
+    const mid = (left + right) >> 1;
+
+    if (arr[mid] === target) return { index: mid, steps };
+    if (arr[mid] < target) left = mid + 1;
+    else right = mid - 1;
+  }
+
+  return { index: -1, steps };
+}
+```
+
+---
+
+## Results
+
+```plaintext
+Array Size: 100000
+Tests Run: 200
+Pivot Count (k): 5
+
+Binary Search:
+Avg Steps: 15.73
+
+Multi-Pivot Search:
+Avg Steps: 6.42
+```
+
+**~60% fewer iterations**
+
+---
+
+## The catch
+
+Each step:
+
+### Binary Search
+
+* 1 comparison
+
+### Multi-Pivot
+
+* k comparisons
+
+So total work:
+
+```plaintext
+Binary ≈ 15.7 * 1 = 15.7 ops
+Multi  ≈ 6.4 * 5 = 32 ops
+```
+
+**More work overall**
+
+---
+
+## Mathematical Analysis
+
+### Iterations:
+
+```plaintext
+steps ≈ log_(k+1)(n)
+```
+
+### Total work:
+
+```plaintext
+T(k) ≈ k · log_(k+1)(n)
+```
+
+Convert:
+
+```plaintext
+T(k) = k · log(n) / log(k+1)
+```
+
+To minimize:
+
+```plaintext
+f(k) = k / log(k+1)
+```
+
+---
+
+## Key Result
+
+Minimum occurs at:
+
+```plaintext
+k = 1  → Binary Search
+```
+
+---
+
+## So… Is This Useless?
+
+Not at all.
+
+It shows a trade-off that turns up all over systems work:
+
+> Reducing depth increases branching cost.
+
+This is exactly what happens in:
+
+* **B-Trees (databases)**
+* **Search engines**
+* **Cache-optimized algorithms**
+
+---
+
+## When Multi-Pivot Becomes Powerful
+
+Splitting more ways pays off when:
+
+### 1. Parallel comparisons exist
+
+(SIMD / GPU)
+
+* Compare 5 values in one instruction
+* Cost ≈ 1 instead of 5
+
+Then it can beat binary search
+
+---
+
+### 2. Memory access dominates cost
+
+(common in real systems)
+
+Fewer levels = fewer cache misses
+
+---
+
+### 3. Learned indexes / AI systems
+
+Predict region → then narrow
+
+---
+
+## The Real Insight
+
+Binary search is not “perfect” — it’s optimal **under a specific cost model**:
+
+* Sequential comparisons
+* Equal cost per operation
+
+Change the model → different optimal solution.
+
+---
+
+## Big Takeaway
+
+> Binary search is just a special case of a more general idea:
+
+```plaintext
+k-pivot search (k = 1)
+```
+
+---
+
+## Where You Can Take This Next
+
+This can evolve into:
+
+### Adaptive Search
+
+```js
+k = dynamic based on range size
+```
+
+### Hardware-aware Search
+
+* CPU → small k
+* GPU → large k
+
+### Learned search
+
+Predict index using ML, then refine

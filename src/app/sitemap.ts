@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getBlogPosts } from "@/data/blog";
+import { getPostIndex } from "@/data/blog";
 import { roles } from "@/data/roles";
 
 export const dynamic = "force-static";
@@ -15,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency,
     priority,
   });
-  const posts = await getBlogPosts();
+  const posts = getPostIndex().filter((p) => !p.source); // Dev.to is canonical for the rest
   return [
     page("", 1, "weekly"),
     page("/open-source", 0.9, "weekly"),
@@ -27,10 +27,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...PROJECTS.map((p) => page(`/projects/${p}`, 0.7)),
     page("/status", 0.5, "weekly"),
     page("/story", 0.5),
+    page("/timeline", 0.7, "weekly"),
+    page("/ride", 0.4),
     page("/blog", 0.6, "weekly"),
     ...posts.map((post) => ({
       url: `${BASE}/blog/${post.slug}`,
-      lastModified: new Date(post.metadata.publishedAt),
+      lastModified: new Date(post.publishedAt),
       changeFrequency: "monthly" as const,
       priority: 0.5,
     })),

@@ -128,14 +128,14 @@ export const claims: Claim[] = [
     ],
   },
   {
-    claim: "CampusLoop: sign-up accepts the email domains of 1,442 Indian colleges",
+    claim: "CampusLoop: the college directory lists 35,352 colleges in 199 countries",
     where: "Resume, portfolio, GitHub README",
     kind: "self-reported",
     sources: [
       { label: "Live site", url: "https://campusloop.space" },
       { label: "Code", url: "https://github.com/playlikeboy/campusloop" },
     ],
-    note: "This counts supported college domains seeded in the repository README and database, not users.",
+    note: "This counts colleges listed in the directory, as shown on the home page, not users. Until December 2026 this site said 1,442, the number of Indian college domains it was seeded with.",
   },
   {
     claim: "Joint Secretary, ACM BIT Mesra (2026–27)",

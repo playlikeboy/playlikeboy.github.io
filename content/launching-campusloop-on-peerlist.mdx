@@ -1,0 +1,47 @@
+---
+title: "We launched CampusLoop on Peerlist: what shipped to get there"
+publishedAt: "2026-12-10"
+summary: "Fifteen commits in one Sunday, a directory that went worldwide, an invite loop, and the deploy that broke."
+topics: ["Products"]
+source: "https://dev.to/sh20raj/we-launched-campusloop-on-peerlist-this-week-heres-what-shipped-to-get-there-3afg"
+---
+
+Launch week has a specific smell: 2 a.m. deploys, a deploy that fails because a storage bucket got disabled, and a founder refreshing a launch page like it'll change faster if you stare harder.
+
+CampusLoop went live on Peerlist Launchpad (Week 50) on Monday. Here's the honest build-in-public version of what it took to get there — and what students actually get out of it.
+
+## The launch
+
+CampusLoop is now live at [peerlist.io/sh20raj/project/campusloop](https://peerlist.io/sh20raj/project/campusloop). It's a free platform for college students: notes and previous-year papers, free courses with certificates, anonymous confessions, campus polls, communities, events and fests — plus Campus Match, dating for verified students aged 18 and over, where a like only shows when it's mutual.
+
+We launched pre-revenue and proprietary, and the page says so plainly. No inflated numbers, no "we're the biggest" — just what the thing does.
+
+## What shipped in the final burst
+
+The last code push before launch day was a 15-commit Sunday (6 December). The highlights:
+
+- **CampusLoop went global.** The directory now lists 35,352 colleges worldwide, with country badges and a world-ready frontend. The landing page shows colleges and countries instead of assuming one country.
+- **The invite loop.** Invites now come with applause, connector badges and campus milestones — inviting a classmate actually feels like doing something, not filling a form. And invites survive in-app browsers and sign-out, which was the bug that used to silently eat them.
+- **Newcomer onboarding that actually onboards.** Social Learn, newcomer replies, a get-started checklist and day-1 nudges, plus welcome posts for new members — so a new student doesn't land on an empty feed and leave.
+- **One-tap reply chips.** Comments match the design system, replies are one tap, and welcome posts tag a buddy and link to games.
+- **Optional Plus and Pro passes.** One-time passes for students who want extra perks. Joining, notes, past papers and courses stay free either way.
+
+## The deploy that broke (and what it taught us)
+
+Mid-burst, every deploy started failing: R2 storage was disabled on the Cloudflare account, so provisioning the R2 cache killed the build. The fix was unglamorous — run without R2 while it's disabled and let media fall back to KV. The site stayed up; the launch stayed on schedule.
+
+That's the least sexy lesson of build-in-public and the most useful one: the launch isn't the feature list. It's the boring fix at 1 p.m. that keeps the site up while you do the fun part.
+
+## What students get, free, right now
+
+- **9,269 notes and past papers** by branch, free to open
+- **Free courses with certificates** — CS50x, CS50's Introduction to Programming with Python, CS50's Introduction to AI with Python
+- **Confessions, polls, events and fests** for your own campus
+- **A verified badge** for real students (college email or GitHub Student Pack)
+- **Three reports hide a post** — moderation that actually acts within 24 hours
+
+## What's next
+
+Launch week isn't over. We're reading every comment on the Peerlist page, fixing the deploy rough edges, and the next shipping burst is already lined up. If you're a student, come look around — and if something's broken, tell us. That's the whole point of building in public.
+
+[campusloop.space](https://campusloop.space/) — free to join with any email.

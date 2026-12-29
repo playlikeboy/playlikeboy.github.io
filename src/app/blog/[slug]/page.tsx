@@ -1,6 +1,9 @@
-import { getBlogPosts, getPost } from "@/data/blog";
+import { getPost, getPostIndex } from "@/data/blog";
+import Link from "next/link";
+import { FixDiagram } from "@/components/fix-diagram";
+import { longDate, shortDate } from "@/lib/dates";
 import { DATA } from "@/data/resume";
-import { Page, PageHead } from "@/components/sign";
+import { Ext, Page, PageHead } from "@/components/sign";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -21,9 +24,8 @@ const RETIRED: Record<string, string> = {
 
 export const dynamicParams = false;
 
-export async function generateStaticParams() {
-  const posts = await getBlogPosts();
-  return [...posts.map((post) => ({ slug: post.slug })), ...Object.keys(RETIRED).map((slug) => ({ slug }))];
+export function generateStaticParams() {
+  return [...getPostIndex().map((post) => ({ slug: post.slug })), ...Object.keys(RETIRED).map((slug) => ({ slug }))];
 }
 
 export async function generateMetadata({
@@ -49,7 +51,8 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
-      canonical: `${DATA.url}/blog/${post.slug}`,
+      // Posts that appeared on Dev.to first point search engines there.
+      canonical: post.metadata.source ?? `${DATA.url}/blog/${post.slug}`,
     },
     openGraph: {
       title,
@@ -105,6 +108,10 @@ export default async function Blog({
   if (!post) {
     notFound();
   }
+  const { title, summary, publishedAt, mergedAt, pr, source, diagram, topics } = post.metadata;
+  const index = getPostIndex();
+  const at = index.findIndex((p) => p.slug === slug);
+  const around = [["Newer", index[at - 1]], ["Older", index[at + 1]]] as const;
 
   return (
     <section id="blog">
@@ -147,15 +154,34 @@ export default async function Blog({
       />
       <Page>
         <PageHead
-          title={post.metadata.title}
+          sign={topics.includes("Open source") ? "merge" : topics.includes("Products") ? "works" : "lines"}
+          title={title}
+          back={<Link href="/blog" className="a-link font-semibold">All writing</Link>}
           fields={[
-            ["By", "Shaswat Raj"],
-            ["Published", new Date(`${post.metadata.publishedAt}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })],
+            ["Published", `${longDate(publishedAt)}, ${post.minutes} min read`],
+            ...(mergedAt && pr ? [["Fix merged", <Ext key="pr" href={pr}>{longDate(mergedAt)}</Ext>] as [string, React.ReactNode]] : []),
+            ...(source ? [["First published", <Ext key="s" href={source}>On Dev.to</Ext>] as [string, React.ReactNode]] : []),
           ]}
         >
-          {post.metadata.summary && <p>{post.metadata.summary}</p>}
+          <p>{summary}</p>
         </PageHead>
+        {diagram && <FixDiagram name={diagram} className="mb-10 max-w-[42rem]" />}
         <article className="letter" dangerouslySetInnerHTML={{ __html: post.source }} />
+        {source && (
+          <p className="mt-10 max-w-measure text-muted-foreground">
+            This post first appeared <Ext href={source}>on Dev.to</Ext> on {longDate(publishedAt)}. Links are updated and it is lightly trimmed here.
+          </p>
+        )}
+        <nav aria-label="More posts" className="mt-14 grid gap-4 sm:grid-cols-2">
+          {around.map(([label, p]) =>
+            p ? (
+              <Link key={label} href={`/blog/${p.slug}`} className={`turn row-link ${label === "Older" ? "sm:col-start-2 sm:text-right" : ""}`}>
+                <span className="text-[0.9375rem]">{label}, {shortDate(p.publishedAt)}</span>
+                <span className="row-title mt-1 block text-xl font-extrabold leading-tight">{p.title}</span>
+              </Link>
+            ) : null,
+          )}
+        </nav>
       </Page>
     </section>
   );

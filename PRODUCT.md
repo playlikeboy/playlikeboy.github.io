@@ -26,13 +26,13 @@ Founder and engineer. The home page opens with the products he founded and runs 
 
 - Static Next.js export on GitHub Pages, deployed by GitHub Actions on push to main and mirrored to GitLab.
 - Reviewers move between this site, `/resume.pdf`, github.com/playlikeboy and LinkedIn.
-- Routes that matter: home, `/open-source` (every merged and open pull request), `/roles/{sde,ai,fullstack,founding,fde,devops}` (one evidence page per target role), `/bugs`, `/proof`, `/status`, `/projects` and case studies, `/resume`, `/story`, `/blog`.
+- Routes that matter: home, `/open-source` (every merged and open pull request), `/roles/{sde,ai,fullstack,founding,fde,devops}` (one evidence page per target role), `/bugs`, `/proof`, `/status`, `/projects` and case studies, `/resume`, `/story`, `/blog` (write-ups, plus Dev.to posts under their original dates), `/timeline` (merges, posts and launches by day). `/ride` is a small game and is only for fun.
 - `/resume` is also printed to a one-page A4 PDF by `scripts/resume-pdf.mjs`; its print layout must stay one page.
 
 ## Capabilities and Constraints
 
 - No backend. Data lives in `src/data/*.ts`; `/status` reads JSON from the repo's `status` branch at runtime.
-- Must work with JavaScript disabled for all content except the status page and the command palette.
+- Must work with JavaScript disabled for all content except the status page, the command palette, post search and the game.
 - Old URLs of removed pages must not 404 for people holding old links.
 
 ## Brand Commitments

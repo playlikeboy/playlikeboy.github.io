@@ -6,7 +6,7 @@ Software engineer and founder, B.Tech CSE student at BIT Mesra (2028), Tech Lead
 
 - [Résumé](https://playlikeboy.github.io/resume) · [PDF](https://playlikeboy.github.io/resume.pdf)
 - Evidence by role (each with a tailored résumé PDF): [SDE](https://playlikeboy.github.io/roles/sde) · [AI Engineer](https://playlikeboy.github.io/roles/ai) · [Full-Stack / Product](https://playlikeboy.github.io/roles/fullstack) · [Founding Engineer](https://playlikeboy.github.io/roles/founding) · [Forward Deployed](https://playlikeboy.github.io/roles/fde) · [DevOps / Platform](https://playlikeboy.github.io/roles/devops)
-- [Projects](https://playlikeboy.github.io/projects) · [Open source](https://playlikeboy.github.io/open-source) · [Story](https://playlikeboy.github.io/story) · [Blog](https://playlikeboy.github.io/blog)
+- [Projects](https://playlikeboy.github.io/projects) · [Open source](https://playlikeboy.github.io/open-source) · [Writing](https://playlikeboy.github.io/blog) · [Timeline](https://playlikeboy.github.io/timeline) · [Story](https://playlikeboy.github.io/story) · [Ride the road](https://playlikeboy.github.io/ride)
 
 ## Highlights
 
@@ -22,6 +22,7 @@ Software engineer and founder, B.Tech CSE student at BIT Mesra (2028), Tech Lead
 |------|--------|
 | Framework | Next.js (App Router, static export), React, TypeScript |
 | Styling | Tailwind CSS with the road-sign system in `DESIGN.md`, set in Overpass |
+| Motion | Hand-written SVG and CSS, no animation library. Loops stop off screen and respect reduced motion |
 | Content | `src/data/*.ts(x)` and MDX in `content/` |
 | Deploy | GitHub Actions → GitHub Pages on every push to `main` |
 | Mirror | A second workflow pushes `main` to GitLab |
@@ -33,7 +34,23 @@ Where to edit:
 - `src/data/ventures.ts` — the products and fixes on the home page
 - `src/data/shots.ts` — product screenshots (files in `public/shots/`)
 - `src/data/contributions.ts` — upstream pull requests
+- `src/data/launches.ts` — launch dates on the timeline
+- `src/components/logos.tsx`, `pictogram.tsx`, `fix-diagram.tsx` — the animated logos, page signs and fix diagrams
+- `src/lib/road.ts` — the perspective behind the hero road and the `/ride` game
 - `src/components/resume-document.tsx` — the one-page résumé (the PDFs in `public/` are printed from it)
+
+### Writing a post
+
+Add `content/<slug>.mdx`. The front matter fields are:
+
+| Field | Meaning |
+|------|--------|
+| `title`, `summary`, `topics` | shown in the index and used by search |
+| `publishedAt` | the day the post first went up, here or on Dev.to. Never backdated |
+| `source` | Dev.to address, if it appeared there first. The page then names Dev.to as canonical |
+| `pr`, `mergedAt` | the pull request the post is about, and its merge day |
+| `diagram` | a drawing from `fix-diagram.tsx` |
+| `image` | a picture in `public/blog/` |
 
 ## Local development
 

@@ -7,7 +7,9 @@ import { DATA } from "@/data/resume";
 import { cn } from "@/lib/utils";
 import type { Metadata, Viewport } from "next";
 import { Overpass, Overpass_Mono } from "next/font/google";
+import { MotionWatcher } from "@/components/motion";
 import "./globals.css";
+import "./motion.css";
 
 // Overpass is the open-source typeface drawn from Highway Gothic, the lettering on road signs.
 const fontSans = Overpass({ subsets: ["latin"], variable: "--font-prose", display: "swap" });
@@ -189,6 +191,7 @@ export default function RootLayout({
           </main>
           <Footer />
           <CommandPalette posts={getPostTitles()} />
+          <MotionWatcher />
         </ThemeProvider>
       </body>
     </html>

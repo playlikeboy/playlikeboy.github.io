@@ -1,0 +1,49 @@
+---
+title: "Zero is a time: bus stops that arrived at midnight"
+publishedAt: "2026-12-29"
+mergedAt: "2026-12-29"
+summary: "A stop with no scheduled time was stored as 0. Add a three-minute delay to 0 and you predict a bus at 00:03."
+topics: ["Open source"]
+diagram: "untimed"
+pr: "https://github.com/OneBusAway/go-gtfs/pull/464"
+---
+
+Not every bus stop has a time. Agencies often publish times for the main stops and leave the ones between them blank. Usually a reader can fill the gaps by estimating, and when it can't, the stop stays untimed.
+
+[go-gtfs](https://github.com/OneBusAway/go-gtfs), the Go library OneBusAway uses to read schedules, marks those stops with a flag, `TimesMissing`. It also sets their arrival and departure offsets to zero. That's Go's default for an empty value, and it's also a valid time of day: `00:00:00`.
+
+The function that combines the schedule with live updates read the offsets and never checked the flag.
+
+## Two wrong answers
+
+**Buses at midnight.** Say a trip is running three minutes late in the afternoon. For each later stop, the function adds three minutes to the scheduled time. For an untimed stop that is `00:00:00 + 3 min`, so it predicted an arrival at 00:03.
+
+**Buses that are hours late.** Sometimes the live feed gives an exact time for an untimed stop. The function worked out the delay by subtracting the scheduled time, so a bus due at an untimed stop at 16:30 was "16 hours 30 minutes late". Delays carry forward along a trip, so every timed stop after it inherited that number.
+
+The second is worse. One stop with missing data spoiled stops whose data was fine.
+
+## The fix
+
+If a stop has no scheduled time, there is nothing to add a delay to and nothing to subtract from:
+
+- With no live time, the prediction stays empty.
+- With an exact live time, that time is used, and no delay is worked out from it.
+- With only a delay, the prediction stays empty, but the delay is still carried to the next timed stop, because that part is real.
+
+```go
+if event.Time != nil {
+	predicted := *event.Time
+	if timesMissing {
+		return &predicted, nil
+	}
+	// ...
+}
+```
+
+The new test fails on the old code with predictions at `00:01:00` and `00:03:00`, and with the wrong delay carried into the timed stop that follows.
+
+It was merged on 29 December 2026 as [#464](https://github.com/OneBusAway/go-gtfs/pull/464).
+
+## Empty is not zero
+
+This bug isn't special to Go or to buses. A price of 0, a temperature of 0 and a timestamp of 0 are all real values, and all of them get used to mean "we don't know". If your type can't tell the two apart, somebody downstream will do arithmetic on the unknown one. A flag beside the value helps only if every reader remembers to look at it. An empty value that can't be added to anything is harder to forget.

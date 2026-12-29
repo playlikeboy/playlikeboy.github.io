@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function StatusPage() {
   return (
     <Page>
-      <PageHead title="Products I run, checked a few times a day" fields={[["Checked by", "GitHub Actions, since 11 November 2026"]]}>
+      <PageHead sign="lights" title="Products I run, checked a few times a day" fields={[["Checked by", "GitHub Actions, since 11 November 2026"]]}>
         <p>
           A scheduled job requests each site and keeps the results on this repo&apos;s{" "}
           <Ext href="https://github.com/playlikeboy/playlikeboy.github.io/tree/status">status branch</Ext>. The{" "}

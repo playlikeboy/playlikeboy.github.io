@@ -1,3 +1,4 @@
+import { Logo, isLogo } from "@/components/logos";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Ext, Page, PageHead, Shot } from "@/components/sign";
@@ -33,7 +34,7 @@ export function CaseStudy({
   };
   return (
     <Page>
-      <PageHead title={title} fields={fields} back={<Link href="/projects" className="a-link font-semibold">All projects</Link>}>
+      <PageHead mark={shot && isLogo(shot.name) ? <Logo name={shot.name} /> : undefined} title={title} fields={fields} back={<Link href="/projects" className="a-link font-semibold">All projects</Link>}>
         {lede}
         <p className="mt-6 flex flex-wrap gap-3 text-base">
           {links.filter(([k]) => TOP_LINKS.includes(k)).map((l) => (

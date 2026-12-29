@@ -31,6 +31,8 @@
     --ring: 216 90% 34%;
     --radius: 8px;
     --link: 216 90% 34%;
+    --go: 156 100% 18%;
+    --lane: 212 10% 30%;
 
     --measure: 68ch;
     --step--1: 0.9375rem;
@@ -59,6 +61,8 @@
     --ring: var(--yellow);
     --link: 208 100% 76%;
     --asphalt: 214 12% 13%;
+    --go: 155 62% 46%;
+    --lane: 214 9% 24%;
   }
 
   /* Coloured grounds re-point the tokens, so anything placed on them adapts. */
@@ -96,6 +100,8 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    /* The header has two rows below 1024px. */
+    scroll-padding-top: 7.5rem;
     scrollbar-color: hsl(var(--input)) transparent;
   }
   body {
@@ -105,7 +111,9 @@
     caret-color: hsl(var(--link));
     overflow-x: clip;
   }
+  @media (min-width: 1024px) { html { scroll-padding-top: 5.5rem; } }
   h1, h2, h3, h4 {
+    overflow-wrap: break-word;
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1.08;
@@ -176,6 +184,25 @@
   /* A row that leads somewhere: the title underlines when the row is hovered. */
   .row-link:hover .row-title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 
+  /* Dates, filters and next-page signs. */
+  .date-plate {
+    display: grid; align-content: center; justify-items: center; width: 3.6rem; height: 4.1rem; padding-top: 0.2rem; border-radius: 9px; flex: none;
+    background: hsl(var(--green)); color: #fff; box-shadow: inset 0 0 0 2px hsl(var(--green)), inset 0 0 0 4px rgb(255 255 255 / 0.85); line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .date-plate span { font-size: 0.875rem; font-weight: 700; }
+  .date-plate b { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; }
+  .post-row { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: 1.1rem; padding-block: 1.4rem; }
+  .row-link .date-plate { transition: transform 320ms var(--ease-out-expo); }
+  .row-link:hover .date-plate { transform: translateY(-3px); }
+  @media (min-width: 640px) { .post-row { gap: 1.6rem; } }
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.5rem; padding: 0.15rem 0.95rem 0; border-radius: 8px; border: 2px solid hsl(var(--input)); font-weight: 700;
+    transition: background-color 160ms, color 160ms, border-color 160ms;
+  }
+  .chip:hover { border-color: hsl(var(--foreground)); }
+  .chip[aria-pressed="true"] { background: hsl(var(--yellow)); border-color: hsl(var(--yellow)); color: hsl(var(--ink)); }
+  .turn { display: block; padding: 1.1rem 1.35rem 1rem; border-radius: 12px; border: 3px solid hsl(var(--green)); box-shadow: inset 0 0 0 2px #fff; background: hsl(var(--green)); color: #fff; }
+
   /* Centre line of the road. */
   .road-line { height: 6px; background: repeating-linear-gradient(90deg, hsl(var(--yellow)) 0 56px, transparent 56px 96px); }
   .road-line-v { width: 6px; background: repeating-linear-gradient(180deg, hsl(var(--yellow)) 0 40px, transparent 40px 68px); }
@@ -189,7 +216,7 @@
   .board[data-lit]::after { opacity: 1; }
 
   /* Long-form text for case studies and posts. */
-  .letter { max-width: var(--measure); line-height: 1.65; }
+  .letter { max-width: var(--measure); overflow-wrap: break-word; line-height: 1.65; }
   .letter > * + * { margin-top: 1em; }
   .letter h2 { font-size: 1.625rem; margin-top: 2.2em; }
   .letter h3 { font-size: var(--step-1); margin-top: 1.8em; }
@@ -202,7 +229,8 @@
   .letter :not(pre) > code { background: hsl(var(--muted)); padding: 0.1em 0.35em 0; border-radius: 4px; }
   .letter pre code { overflow-wrap: normal; }
   .letter blockquote { font-size: var(--step-1); font-weight: 700; line-height: 1.35; padding-block: 0.25em; }
-  .letter pre { background: hsl(var(--muted)); border-radius: 10px; padding: 1rem; overflow-x: auto; }
+  .letter pre { background: #f6f8fa; border-radius: 10px; padding: 1rem; overflow-x: auto; }
+  .dark .letter pre { background: hsl(var(--muted)); }
   .letter table { display: block; overflow-x: auto; border-collapse: collapse; font-size: var(--step--1); }
   .letter th, .letter td { text-align: left; padding: 0.5rem 1rem 0.5rem 0; border-bottom: 1px solid hsl(var(--border)); vertical-align: top; }
 }
@@ -215,9 +243,9 @@ pre > code { counter-reset: line; }
 code[data-theme*=" "], code[data-theme*=" "] span { color: var(--shiki-light); background-color: var(--shiki-light-bg); }
 .dark code[data-theme*=" "], .dark code[data-theme*=" "] span { color: var(--shiki-dark); background-color: var(--shiki-dark-bg); }
 code[data-line-numbers] { counter-reset: line; }
-code[data-line-numbers] > [data-line]::before { counter-increment: line; content: counter(line); @apply inline-block w-4 mr-4 text-right text-gray-500; }
+code[data-line-numbers] > [data-line]::before { counter-increment: line; content: counter(line); @apply inline-block w-4 mr-4 text-right; }
 code { counter-reset: line; }
-code > [data-line]::before { counter-increment: line; content: counter(line); display: inline-block; width: 1rem; margin-right: 2rem; text-align: right; color: gray; }
+code > [data-line]::before { counter-increment: line; content: counter(line); display: inline-block; width: 1rem; margin-right: 2rem; text-align: right; color: hsl(var(--muted-foreground)); }
 code[data-line-numbers-max-digits="2"] > [data-line]::before { width: 2rem; }
 code[data-line-numbers-max-digits="3"] > [data-line]::before { width: 3rem; }
 

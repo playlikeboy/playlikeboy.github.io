@@ -1,0 +1,47 @@
+---
+title: "The bus day that starts at 11 pm"
+publishedAt: "2026-12-29"
+mergedAt: "2026-11-26"
+summary: "Transit schedules count time from noon minus twelve hours. On the night the clocks change, that isn't midnight, and OneBusAway's watchdog was looking at the wrong day."
+topics: ["Open source"]
+diagram: "service-day"
+pr: "https://github.com/OneBusAway/watchdog/pull/423"
+---
+
+Ask a transit feed when a bus leaves and it may answer `25:30:00`. That is not a mistake. In GTFS, the format most agencies publish, a trip that runs past midnight still belongs to the service day it started on, so its clock keeps counting.
+
+The clock also has an odd starting point. A service day `D` doesn't begin at midnight. It begins at noon on `D`, minus twelve hours. On almost every day of the year those are the same instant. On the days the clocks change, they aren't, and two bugs in [OneBusAway's watchdog](https://github.com/OneBusAway/watchdog) lived in that gap.
+
+Watchdog has a function that answers a simple question about a trip: at this moment, should it have been running? To answer, it lists the service days the trip could belong to, then checks each one.
+
+## Bug one: midnight that doesn't exist
+
+The list was built from local midnights. That's a problem in Havana, Santiago, Cairo and Beirut, where the clock change happens at midnight. In Havana on 8 March 2026, the clock goes from 23:59 straight to 01:00. There is no 00:00.
+
+Ask Go for that time anyway and it returns a valid instant on one side of the gap, without promising which. Here it landed on 23:00 the evening before. The date was now 7 March, so the trip was checked against Saturday's calendar when it was Sunday.
+
+Clocks change at night, so noon always exists. I built the candidates there instead:
+
+```go
+func serviceDayNoon(value int, location *time.Location) time.Time {
+	return dateAtHour(value, 12, location)
+}
+```
+
+## Bug two: a day that starts the evening before
+
+New York changes its clocks at 02:00, so midnight is safe there. The other half of the rule isn't.
+
+On 8 March 2026, noon in New York is 16:00 UTC. Go back twelve real hours and you are at 04:00 UTC, which on a New York clock is **23:00 on 7 March**. A trip scheduled for `00:15:00` on Sunday's calendar therefore starts at 23:15 on Saturday night.
+
+Watchdog considered today and the days before it. It never considered tomorrow, so at 23:15 that Saturday it said the trip wasn't running.
+
+The fix adds the next local date to the list when its starting instant, noon minus twelve hours, has already passed. That is true for one hour a year in New York, and it's the hour that was wrong.
+
+## Testing something that happens once a year
+
+The tests pin both cases to real dates: `America/Havana` and `America/New_York` on 2026-03-08, with a schedule that runs daily and one that runs only on Sundays. The Sunday-only schedule matters. With a daily one, picking the wrong day can still give the right answer.
+
+The change was merged on 26 November 2026 as [#423](https://github.com/OneBusAway/watchdog/pull/423), along with some memory and API clean-up in the same package, and the project's schema document now states the rule about the next day.
+
+What I took from it: when a spec defines a day as "noon minus twelve hours", the strange wording is the warning. Somebody already met this bug.

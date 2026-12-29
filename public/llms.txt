@@ -15,7 +15,7 @@ CS undergrad at BIT Mesra, India (B.Tech CSE, graduating 2028). 153 merged PRs i
 
 ## Current ventures
 
-- CampusLoop (https://campusloop.space): verified student social app across 1,442 Indian colleges (feed, confessions, events, free courses & PYQs, batch chat; Web + three Android beta builds). Case study: https://playlikeboy.github.io/projects/campusloop
+- CampusLoop (https://campusloop.space): free social app for college students; anyone can join, students verify for a tick; directory of 35,352 colleges in 199 countries (feed, confessions, events, free courses & PYQs, batch chat; Web + three Android beta builds). Case study: https://playlikeboy.github.io/projects/campusloop
 - RUXs (https://ruxs.in): operating layer for everyday household services (tiffins, 20L water cans, milk, local services) with integer-paise append-only ledgers, IST cutoffs, four surfaces and Hyperdrive Postgres. Case study: https://playlikeboy.github.io/projects/ruxs
 
 ## Products & side projects
@@ -24,18 +24,51 @@ CS undergrad at BIT Mesra, India (B.Tech CSE, graduating 2028). 153 merged PRs i
 - Daksha (formerly Debo, https://daksha.life): a friendly assistant that remembers your life (journal by text/voice/video, source-linked answers, LiveKit voice calls, Android build): https://playlikeboy.github.io/projects/daksha
 - RAJ — Calcutta 1940 (https://raj.campusloop.space): open-world 3D browser game (36 missions, 7 chapters, 15 Calcutta districts) built from scratch in Three.js on Cloudflare Workers: https://playlikeboy.github.io/projects/raj
 - IndexFast, agent-native search indexing (MCP server, API, CLI): https://playlikeboy.github.io/projects/indexfast
+- Tomato Player, an open-source video player in 25 npm packages: https://playlikeboy.github.io/tomato-player/
 - ScriptlyStore, a code marketplace: https://playlikeboy.github.io/projects/scriptly
 
-## Engineering deep dives (Blog)
+## Write-ups first published here
 
-- Cutting 426 database round-trips per transit stop down to 176 in OneBusAway Maglev: https://playlikeboy.github.io/blog/block-lookup-memoization-in-maglev
-- Stopping unbounded DNS refresh amplification in Kmesh with client-go workqueues: https://playlikeboy.github.io/blog/deduplicating-dns-workqueues-in-kmesh
-- Isolating OCI referrers across repositories sharing identical digests in ORAS: https://playlikeboy.github.io/blog/isolating-oci-referrers-in-oras-backup
-- Building SketchFlow: local-first canvas state, runtime stroke contrast, and atomic Git Tree commits: https://playlikeboy.github.io/blog/local-first-excalidraw-git-tree-sync
-- Append-only integer ledgers, IST cutoffs, and Hyperdrive Postgres in RUXs: https://playlikeboy.github.io/blog/append-only-paise-ledgers-in-ruxs
-- A nil pointer in Kmesh's CNI plugin, and the fallback that never ran: https://playlikeboy.github.io/blog/kmesh-cni-nil-crash
-- Ctrl+C in gemini-cli didn't cancel chat compression: https://playlikeboy.github.io/blog/cancelling-a-turn-in-gemini-cli
-- Designing IndexFast's MCP server for agents, not people: https://playlikeboy.github.io/blog/an-mcp-server-agents-can-use
+- 2026-12-29 Zero is a time: bus stops that arrived at midnight: https://playlikeboy.github.io/blog/zero-is-a-time
+- 2026-12-29 The mirror was fine. We asked it for the wrong path.: https://playlikeboy.github.io/blog/registry-mirrors-asked-for-the-wrong-path
+- 2026-12-29 a-w: the three letters missing from a charset pattern: https://playlikeboy.github.io/blog/one-letter-range-in-a-charset-regex
+- 2026-12-29 Convert to: and your bold text is gone: https://playlikeboy.github.io/blog/converting-a-block-lost-its-bold
+- 2026-12-29 The bus day that starts at 11 pm: https://playlikeboy.github.io/blog/service-days-and-daylight-saving
+- 2026-12-29 The road on this site is one division and some SVG: https://playlikeboy.github.io/blog/a-road-in-svg
+- 2026-12-06 Isolating OCI referrers across repositories sharing identical digests in ORAS: https://playlikeboy.github.io/blog/isolating-oci-referrers-in-oras-backup
+- 2026-12-06 Building SketchFlow: local-first canvas state, runtime stroke contrast, and atomic Git Tree commits: https://playlikeboy.github.io/blog/local-first-excalidraw-git-tree-sync
+- 2026-12-06 Append-only integer ledgers, IST cutoffs, and Hyperdrive Postgres in RUXs: https://playlikeboy.github.io/blog/append-only-paise-ledgers-in-ruxs
+- 2026-12-05 Stopping unbounded DNS refresh amplification in Kmesh with client-go workqueues: https://playlikeboy.github.io/blog/deduplicating-dns-workqueues-in-kmesh
+- 2026-12-05 Cutting 426 database round-trips per transit stop down to 176 in OneBusAway Maglev: https://playlikeboy.github.io/blog/block-lookup-memoization-in-maglev
+- 2026-11-19 Designing IndexFast's MCP server for agents, not people: https://playlikeboy.github.io/blog/an-mcp-server-agents-can-use
+- 2026-11-19 Ctrl+C in gemini-cli didn't cancel chat compression: https://playlikeboy.github.io/blog/cancelling-a-turn-in-gemini-cli
+- 2026-11-19 A nil pointer in Kmesh's CNI plugin, and the fallback that never ran: https://playlikeboy.github.io/blog/kmesh-cni-nil-crash
+
+## Posts first published on Dev.to (original dates)
+
+- 2026-12-12 I built an open-source video player as 25 npm packages: https://playlikeboy.github.io/blog/tomato-player-25-packages
+- 2026-12-10 We launched CampusLoop on Peerlist: what shipped to get there: https://playlikeboy.github.io/blog/launching-campusloop-on-peerlist
+- 2026-11-14 Six merged patches later: getting your first PR accepted in a big repo: https://playlikeboy.github.io/blog/your-first-merged-pr
+- 2026-11-14 One stack, ten problems: the monotonic stack pattern: https://playlikeboy.github.io/blog/monotonic-stack
+- 2026-11-14 Checking in 5,000 people with no network: offline entry with signed QR codes: https://playlikeboy.github.io/blog/offline-entry-with-signed-qr
+- 2026-11-14 605 tools, zero backend: what the browser can do for free: https://playlikeboy.github.io/blog/605-tools-zero-backend
+- 2026-10-10 MCP vs API: what's the difference?: https://playlikeboy.github.io/blog/mcp-vs-api
+- 2026-09-13 Vibe coding isn't the problem. Calling it engineering is.: https://playlikeboy.github.io/blog/vibe-coding-and-engineering
+- 2026-06-19 Can you beat Alan Turing? A solstice deduction game: https://playlikeboy.github.io/blog/can-you-beat-alan-turing
+- 2026-05-24 I revived SketchFlow: from an abandoned canvas app to a GitHub-native workspace: https://playlikeboy.github.io/blog/reviving-sketchflow
+- 2026-05-24 I almost gave up on IndexFast, then rebuilt it around MCP: https://playlikeboy.github.io/blog/reviving-indexfast
+- 2026-04-29 Beyond binary search: a deterministic multi-pivot search: https://playlikeboy.github.io/blog/multi-pivot-search
+- 2025-08-22 Remove unused imports in JavaScript and TypeScript projects: https://playlikeboy.github.io/blog/remove-unused-imports
+- 2024-07-30 How to Dockerize a React application: https://playlikeboy.github.io/blog/dockerize-a-react-app
+- 2024-06-28 Deploying a Next.js App Router site to GitHub Pages: https://playlikeboy.github.io/blog/nextjs-app-router-on-github-pages
+- 2024-04-13 Upload a file in Next.js without any library: https://playlikeboy.github.io/blog/upload-files-in-nextjs
+- 2024-04-05 How to make your website work offline: https://playlikeboy.github.io/blog/make-your-website-work-offline
+- 2023-08-04 Styling the HTML5 `<audio>` Tag with CSS and WebKit Properties: https://playlikeboy.github.io/blog/styling-the-audio-element
+
+## Other pages
+
+- Timeline, every merge, post and launch by day: https://playlikeboy.github.io/timeline
+- Ride, a small browser game on the site's own SVG road: https://playlikeboy.github.io/ride
 
 ## Support & Contact
 

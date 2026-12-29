@@ -1,0 +1,50 @@
+---
+title: "Convert to: and your bold text is gone"
+publishedAt: "2026-12-29"
+mergedAt: "2026-11-30"
+summary: "Editor.js cleaned converted text with a list of field names as if they were HTML tags, so every bold, italic and link was stripped."
+topics: ["Open source", "Web"]
+diagram: "convert"
+pr: "https://github.com/codex-team/editor.js/pull/3049"
+---
+
+[Editor.js](https://github.com/codex-team/editor.js) builds a page out of blocks: a paragraph, a quote, a list. Each kind of block is a Tool, and you can turn one into another with "Convert to". For some Tools, doing that removed every bold word, italic and link in the text. Merging two different blocks with Backspace did the same.
+
+## Two shapes of the same setting
+
+A Tool says which HTML it allows in a `sanitize` config. That config can take two shapes. One is flat, a list of tags:
+
+```js
+{ b: true, i: true, a: { href: true } }
+```
+
+The other goes field by field, because a quote has text and a caption and they may follow different rules:
+
+```js
+{ text: { b: true }, caption: false }
+```
+
+The save code understands both. The conversion code passed whatever it got straight to the HTML cleaner, which knows only the first shape. Given the second one, it read `text` and `caption` as tag names and found no rule for `<b>`. So it removed the `<b>`.
+
+It did exactly what it was told. A Tool without its own `sanitize` config gets the flat list, so nothing was lost there.
+
+## Changing the order
+
+The old order was: clean the string, then turn it into the new block's data. At the moment of cleaning there are no fields yet, so per-field rules can't be applied, however you write it.
+
+The fix turns that round. First import the string into the new block's data. Now there is a `text` field, and `sanitizeBlocks()`, the function that already runs on save, can apply the rule for `text` to `text`:
+
+```ts
+const data = convertStringToBlockData(exportedString, tool.conversionConfig, toolConfig);
+const [ sanitized ] = sanitizeBlocks([ { tool: tool.name, data } ], tool.sanitizeConfig);
+```
+
+Converting and merging both go through one helper now, so they can't drift apart.
+
+There was one trap. If a Tool has no rules at all, `sanitizeBlocks()` leaves the data alone. On save that's fine. On conversion it would let any markup from the old block through, so in that case the helper strips every tag before importing.
+
+## Proving it both ways
+
+The first test converts `Some <b>bold</b> and <u>underlined</u> text` into a Tool that allows only bold. The bold has to survive and the underline has to go. Checking only the bold would also pass if I had turned the cleaner off.
+
+It was merged on 30 November 2026 as [#3049](https://github.com/codex-team/editor.js/pull/3049), in 2.32.0-rc.6.

@@ -14,7 +14,7 @@ interface Item {
 }
 
 const PROJECTS = [
-  ["campusloop", "CampusLoop", "student network gated by college email"],
+  ["campusloop", "CampusLoop", "social app for college students"],
   ["ruxs", "RUXs", "one app for a neighbourhood"],
   ["sopkit", "SopKit", "browser tools for files, text and code"],
   ["indexfast", "IndexFast", "gets new pages into search engines"],
@@ -74,6 +74,8 @@ export function CommandPalette({ posts }: { posts: { slug: string; title: string
       { id: "resume", label: "Resume", hint: "one page", run: go("/resume") },
       { id: "pdf", label: "Download resume PDF", hint: "/resume.pdf", run: go("/resume.pdf") },
       { id: "story", label: "Story", hint: "how I got here", run: go("/story") },
+      { id: "timeline", label: "Timeline", hint: "merges, posts and launches by day", run: go("/timeline") },
+      { id: "ride", label: "Ride the road", hint: "a small game: dodge the bugs", run: go("/ride") },
       { id: "blog", label: "Blog", hint: "writing", run: go("/blog") },
       ...posts.map((p) => ({ id: `post-${p.slug}`, label: p.title, hint: "post", run: go(`/blog/${p.slug}`) })),
       { id: "github", label: "GitHub", hint: "github.com/playlikeboy", run: go("https://github.com/playlikeboy") },

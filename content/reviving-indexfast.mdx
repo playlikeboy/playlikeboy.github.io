@@ -1,0 +1,800 @@
+---
+title: "I almost gave up on IndexFast, then rebuilt it around MCP"
+publishedAt: "2026-05-24"
+summary: "The Product Hunt launch barely moved. A hundred conversations with builders told me what to build instead."
+topics: ["Products"]
+source: "https://dev.to/sh20raj/i-almost-gave-up-on-indexfast-then-i-revived-it-into-an-mcp-native-seo-indexing-platform-79e"
+---
+
+*This is a submission for the [GitHub Finish-Up-A-Thon Challenge](https://dev.to/challenges/github-2026-05-21).*
+
+I almost gave up on IndexFast.
+
+Not in the dramatic “I hate this project” way.
+
+More in the quiet founder way.
+
+The kind where you launch something, refresh the page too many times, watch almost nothing happen, close the laptop, and start wondering if the idea was only exciting inside your own head.
+
+That was IndexFast after my Product Hunt launch.
+
+The product was live.
+
+The landing page looked decent.
+
+The promise was simple:
+
+> Get new pages crawled faster, ranked sooner, and seen in AI.
+
+But the launch barely moved.
+
+A couple of followers.
+
+Almost no signal.
+
+No wave.
+
+No momentum.
+
+Just silence.
+
+And honestly, that silence hit harder than an error message.
+
+When code breaks, you can debug it.
+
+When a launch breaks, you have to debug yourself.
+
+Was the product unclear?
+
+Was the market wrong?
+
+Was the positioning weak?
+
+Was I solving a real pain or just packaging an SEO feature as a product?
+
+For a few days, I thought IndexFast was probably done.
+
+Another unfinished indie SaaS idea.
+
+Another repo that would sit on GitHub with a good domain name, a decent UI, and no real reason to continue.
+
+But then something interesting happened.
+
+Peerlist gave me the first real signal.
+
+I launched IndexFast there twice with earlier positioning:
+
+* **IndexFast - Get Indexed in Minutes**
+* **IndexFast - Automated SEO & URL Submission**
+
+One launch reached around **37 upvotes and 11 comments**.
+
+Another reached around **27 upvotes and 3 comments**.
+
+That was not massive, but it was enough to tell me something important:
+
+> The problem was not dead. The framing was weak.
+
+So I did the thing I should have done earlier.
+
+I stopped overengineering.
+
+I talked to users.
+
+I spoke with around **100 builders, developers, indie hackers, and SEO-aware founders**.
+
+And I found the real pattern.
+
+Most people did not want a giant SEO suite.
+
+They did not want another dashboard full of graphs they would check once and forget.
+
+They wanted one painful thing to become simple:
+
+> “I published a page. Help me make sure search engines know it exists.”
+
+That sentence changed IndexFast.
+
+And then the market changed around it too.
+
+Developers were no longer just building in code editors.
+
+They were building inside **AI IDEs**.
+
+Cursor.
+
+VS Code with agents.
+
+Claude-style coding workflows.
+
+MCP servers.
+
+AI copilots that can inspect a codebase, deploy changes, write docs, and manage workflows.
+
+So I pivoted IndexFast from a generic SEO indexing tool into something sharper:
+
+> **Index your website directly from your AI IDE.**
+
+That is the version I am launching on Peerlist on **May 25, 2026**:
+
+**IndexFast — Index your website from AI IDE**
+
+This is the story of how I revived the project I almost abandoned.
+
+## What I Built
+
+**IndexFast** is an AI-IDE-native indexing workflow platform for builders who ship fast.
+
+It helps developers and website owners discover, submit, monitor, and automate URL indexing workflows from the tools they already use.
+
+The new version is built around one focused product loop:
+
+1. Add a website.
+2. Scan the sitemap.
+3. Detect new or updated URLs.
+4. Normalize and canonicalize the URL queue.
+5. Submit eligible URLs through supported indexing pathways.
+6. Track every submission event.
+7. Surface failures, retry states, and indexability warnings.
+8. Let an AI IDE or MCP client trigger the same workflow from inside the developer environment.
+
+The old IndexFast was trying to say:
+
+> “Submit URLs faster.”
+
+The revived IndexFast says:
+
+> “Your AI agent can ship a page, detect its URLs, and trigger indexing workflows without leaving the IDE.”
+
+That difference matters.
+
+Because developers are not only shipping faster now.
+
+They are shipping with agents.
+
+IndexFast is designed for that new workflow.
+
+## Demo
+
+- Live: [indexfast.co](https://indexfast.co/)
+- Code: [playlikeboy/indexfast](https://github.com/playlikeboy/indexfast)
+- [Product Hunt launches](https://www.producthunt.com/products/indexfast/launches)
+- [Peerlist launch](https://peerlist.io/sh20raj/project/indexfast--index-your-website-from-ai-ide)
+
+The landing page:
+
+![IndexFast landing page - AI IDE indexing](/blog/reviving-indexfast-2.webp)
+
+The workflow:
+
+![IndexFast product workflow](/blog/reviving-indexfast-3.webp)
+
+The dashboard:
+
+![IndexFast dashboard overview](/blog/reviving-indexfast-4.webp)
+
+Connected sites:
+
+![IndexFast websites dashboard](/blog/reviving-indexfast-5.webp)
+
+## The Comeback Story
+
+The first version of IndexFast was honest, but generic.
+
+It was a tool for SEO indexing.
+
+You could submit URLs.
+
+You could talk about Google, Bing, and IndexNow.
+
+You could mention sitemap monitoring.
+
+You could explain that new pages should be crawled faster.
+
+But it still sounded like a feature, not a movement.
+
+And when I launched it on Product Hunt, the market basically told me that.
+
+No real support.
+
+No strong reaction.
+
+No “I need this right now.”
+
+That hurt, but it also helped.
+
+Because weak launches are not always failure.
+
+Sometimes they are feedback with bad UI.
+
+The Product Hunt launch told me:
+
+> “This is not positioned strongly enough.”
+
+The Peerlist launches told me:
+
+> “There is a real pain here, but you need to speak to the right builders.”
+
+And the 100 user conversations told me:
+
+> “Stop building an SEO suite. Build the indexing workflow people actually need.”
+
+That is when I removed the overengineering.
+
+I stopped trying to make IndexFast everything:
+
+* keyword tracker
+* ranking dashboard
+* analytics suite
+* SEO content generator
+* backlink tracker
+* competitor research tool
+* enterprise reporting platform
+* complicated automation monster
+
+Those features sound impressive.
+
+But users did not ask for them first.
+
+They asked for clarity.
+
+They wanted to know:
+
+* Which URLs did my site publish?
+* Which URLs are missing from the sitemap?
+* Which URLs should be submitted?
+* Which URLs were already submitted?
+* Which submissions failed?
+* Can this happen automatically?
+* Can my AI coding assistant do this after I deploy?
+
+That became the new IndexFast.
+
+Not bigger.
+
+Sharper.
+
+## Before
+
+Before the revival, IndexFast had multiple problems.
+
+### 1. The positioning was too generic
+
+“Automated SEO & URL Submission” was clear, but not emotionally strong.
+
+It described a function.
+
+It did not describe a new workflow.
+
+There are many SEO tools.
+
+There are many dashboards.
+
+There are many “submit URL” utilities.
+
+So I needed to stop competing as another SEO tool and start owning a more specific category:
+
+> indexing automation for AI-assisted builders.
+
+### 2. The product was over-scoped
+
+I was thinking too much like a builder and not enough like a user.
+
+My brain wanted architecture.
+
+Users wanted relief.
+
+I wanted to add advanced SEO modules.
+
+Users wanted the first workflow to just work.
+
+That was the main psychological shift.
+
+Users do not adopt complexity.
+
+They adopt a reduction in anxiety.
+
+IndexFast needed to reduce the anxiety that comes after publishing:
+
+> “Is my new page discoverable yet?”
+
+### 3. The backend wanted to become too clever too early
+
+The original product direction was drifting toward a large system before the core loop was validated.
+
+That is dangerous for an MVP.
+
+A complex backend can be impressive, but if users do not understand the product, the architecture does not matter.
+
+So I separated the product into two layers:
+
+* **MVP reality:** simple, fast, usable, focused on users.
+* **System architecture:** scalable enough to support future indexing automation.
+
+That let me ship without lying to myself.
+
+### 4. The AI angle was missing
+
+The old product was built for a browser dashboard.
+
+The new product is built for a developer workflow.
+
+That matters because the center of gravity for builders is shifting.
+
+If an AI agent can update a page, generate a changelog, write docs, and deploy a site, then indexing should also become an agent-callable workflow.
+
+That is where MCP became important.
+
+## After
+
+The revived IndexFast is built around a cleaner idea:
+
+> **IndexFast turns indexing into an agentic developer workflow.**
+
+Instead of asking users to manually remember indexing tasks, the product is designed so a developer or AI agent can trigger actions like:
+
+```txt
+Scan my sitemap and find newly published URLs.
+```
+
+```txt
+Submit these URLs through the supported indexing pipeline.
+```
+
+```txt
+Show me URLs that failed submission in the last 24 hours.
+```
+
+```txt
+Run an indexability check before I publish this landing page.
+```
+
+```txt
+Schedule indexing automation for this site every day.
+```
+
+The product became more compelling when I stopped thinking of it as an SEO dashboard and started thinking of it as an **indexing control plane**.
+
+## The New Product Loop
+
+The finished loop now looks like this:
+
+### Step 1: Add a site
+
+A user connects or adds a website.
+
+IndexFast stores site configuration, sitemap URL, verified domain metadata, protocol preferences, and crawl settings.
+
+### Step 2: Scan the sitemap
+
+IndexFast fetches the sitemap, parses URL entries, extracts `lastmod` signals where available, and builds a normalized URL inventory.
+
+### Step 3: Canonicalize the URL graph
+
+Every URL goes through normalization:
+
+* protocol cleanup
+* trailing slash handling
+* duplicate removal
+* query parameter filtering
+* canonical URL preference
+* sitemap source attribution
+* freshness scoring
+
+This prevents accidental duplicate submissions and keeps the queue clean.
+
+### Step 4: Build the submission queue
+
+The system decides which URLs need attention.
+
+Possible states include:
+
+* discovered
+* queued
+* submitted
+* skipped
+* retryable_failed
+* permanently_failed
+* stale
+* blocked_by_policy
+
+### Step 5: Submit through protocol adapters
+
+IndexFast routes submissions through engine-specific adapters.
+
+The architecture is designed around protocol abstraction:
+
+```txt
+URL Queue
+   ↓
+Policy Engine
+   ↓
+Submission Orchestrator
+   ↓
+Protocol Adapters
+   → IndexNow Adapter
+   → Bing Adapter
+   → Google-aware Workflow Checks
+   → Future Search/Discovery Integrations
+```
+
+The important part is that different search systems have different rules.
+
+IndexFast should not pretend indexing is magic.
+
+It should use supported pathways responsibly and make the workflow visible.
+
+### Step 6: Store an event-sourced submission log
+
+Every action becomes an event:
+
+* URL discovered
+* URL queued
+* URL submitted
+* API response received
+* retry scheduled
+* retry exhausted
+* user triggered manual submit
+* AI agent triggered submit
+* automation triggered submit
+
+This makes the system auditable.
+
+It also makes the product feel trustworthy.
+
+Users should never have to guess what happened.
+
+### Step 7: Expose the workflow to AI IDEs through MCP
+
+This is the new layer.
+
+IndexFast can become an MCP-compatible tool surface where agents can call indexing actions from the developer environment.
+
+A simplified tool map could look like:
+
+```txt
+indexfast.scanSite
+indexfast.diffSitemap
+indexfast.queueUrls
+indexfast.submitUrls
+indexfast.getSubmissionLog
+indexfast.auditIndexability
+indexfast.scheduleAutomation
+```
+
+This is where the product becomes more than a dashboard.
+
+It becomes infrastructure for AI-assisted publishing.
+
+## The Architecture I Rebuilt Toward
+
+For the MVP, I intentionally simplified the product.
+
+But the revived architecture has a serious direction.
+
+Here is the system design I moved toward:
+
+```txt
+Next.js App Router
+   ↓
+Dashboard UI / AI IDE Client / API Client
+   ↓
+Auth + Site Ownership Layer
+   ↓
+Indexing Control Plane
+   ├─ Sitemap Fetcher
+   ├─ URL Normalizer
+   ├─ Canonicalization Engine
+   ├─ Diff Detector
+   ├─ Submission Queue
+   ├─ Policy Engine
+   ├─ Protocol Adapter Layer
+   ├─ Retry + Backoff Scheduler
+   ├─ Event Log
+   └─ Observability Layer
+   ↓
+Database
+   ├─ sites
+   ├─ sitemaps
+   ├─ urls
+   ├─ submission_events
+   ├─ indexing_jobs
+   ├─ api_keys
+   └─ automation_rules
+   ↓
+External Protocols / APIs
+   ├─ IndexNow
+   ├─ Bing-compatible flows
+   ├─ Search Console-aware checks
+   └─ future discovery surfaces
+```
+
+Important architectural decisions:
+
+* **Idempotency keys** prevent duplicate submissions.
+* **Canonical URL hashing** keeps queue entries stable.
+* **Backoff policies** prevent noisy retries.
+* **Protocol adapters** isolate engine-specific logic.
+* **Event-sourced logs** make submissions explainable.
+* **MCP tools** expose workflows to AI agents.
+* **Rate-limit governance** keeps automation safe.
+* **Sitemap diffing** turns passive XML into active workflow intelligence.
+* **Observability hooks** make failures visible instead of silent.
+
+That may sound complex, but the user-facing product is intentionally simple.
+
+The complexity stays in the infrastructure.
+
+The user sees:
+
+> Add site → scan URLs → submit → track → automate.
+
+That is the right balance.
+
+## What I Removed for the MVP
+
+This was the most important part.
+
+I removed anything that did not directly support the first user priority.
+
+I removed or delayed:
+
+* full keyword rank tracking
+* complex competitor analysis
+* backlink reports
+* enterprise team dashboards
+* bloated analytics views
+* AI content writing tools
+* unnecessary onboarding steps
+* too many pricing gates
+* overdesigned SEO reports
+* features that sounded good but did not help users index faster
+
+This was hard because builders love adding things.
+
+But the 100 user conversations made it obvious:
+
+> A focused product that solves one painful workflow is better than a huge product nobody understands.
+
+So IndexFast became smaller on the surface and stronger underneath.
+
+## My Experience with GitHub Copilot
+
+GitHub Copilot helped me most when I was stuck between product uncertainty and technical execution.
+
+The hardest part was not writing one function.
+
+The hardest part was turning a messy product into a coherent system.
+
+Copilot helped me:
+
+* convert user feedback into implementation tasks
+* restructure the sitemap parsing flow
+* design cleaner TypeScript types for URL states
+* scaffold API routes for site scanning and submissions
+* reason about idempotency and deduplication
+* generate UI components for logs, queues, and status cards
+* draft MCP tool definitions
+* write safer error handling around external API calls
+* refactor repeated dashboard logic
+* simplify product copy from generic SEO language into developer workflow language
+
+The biggest Copilot win was momentum.
+
+When a product launch disappoints you, the codebase starts to feel heavier.
+
+Every unfinished file feels like proof that the product is not worth continuing.
+
+Copilot helped me get back into motion.
+
+Not by replacing my judgment.
+
+By reducing the friction between “I know what I need to change” and “I can actually make progress today.”
+
+## What I Pushed Back On
+
+I also pushed back on a lot.
+
+AI-generated product copy often wants to overpromise.
+
+For SEO tools, that is risky.
+
+It is easy to write:
+
+> “Instantly rank on Google.”
+
+But that is not honest.
+
+Indexing is not ranking.
+
+Submission is not guaranteed indexing.
+
+Different search engines and discovery systems support different workflows.
+
+So I changed the language.
+
+IndexFast is not a magic ranking button.
+
+It is an indexing workflow platform.
+
+It helps users discover URLs, submit through supported pathways, monitor responses, detect obvious issues, and automate the process.
+
+That honesty matters.
+
+I also pushed back on unnecessary complexity.
+
+At one point, the architecture looked powerful but too heavy for the stage of the product.
+
+So I made a rule:
+
+> If a feature does not help the user get from published page to indexing workflow faster, it does not belong in the MVP.
+
+That rule saved the project.
+
+## What Changed After Talking to 100 Users
+
+The conversations changed my assumptions.
+
+### Assumption 1: Users want a full SEO suite
+
+Wrong.
+
+Most early users wanted one thing solved well.
+
+They already had analytics tools.
+
+They already had SEO checkers.
+
+They already had dashboards.
+
+They did not have a clean indexing workflow.
+
+### Assumption 2: The browser dashboard is enough
+
+Not anymore.
+
+Developers increasingly live inside AI-assisted environments.
+
+If the page is created, edited, committed, and deployed from an AI IDE, then post-publish actions should also be callable from there.
+
+That is why MCP matters.
+
+### Assumption 3: More features create more trust
+
+Wrong again.
+
+More clarity creates more trust.
+
+Users trusted IndexFast more when the product became easier to explain.
+
+### Assumption 4: The launch failure meant the product was bad
+
+Not exactly.
+
+The Product Hunt launch showed that the product did not have strong enough positioning yet.
+
+The Peerlist launches showed that builders did care.
+
+The user conversations showed what to remove.
+
+That sequence became the real validation loop.
+
+## The Traction Shift
+
+The best part is that after simplifying the MVP and repositioning around AI IDE indexing, the product finally started getting real usage.
+
+IndexFast now has **2,000+ users and growing**.
+
+People are using it because the value is immediate:
+
+* publish a website
+* discover the URLs
+* submit them
+* track what happened
+* repeat without manual chaos
+
+That does not mean the product is finished forever.
+
+But it does mean the comeback is real.
+
+For me, this is the psychological difference between a side project and a product:
+
+A side project is something you hope people understand.
+
+A product is something users pull into their own workflow.
+
+IndexFast finally started becoming the second one.
+
+## What I Learned
+
+I learned that failed launches are not always the end.
+
+Sometimes they are the first honest signal.
+
+Product Hunt gave me silence.
+
+Peerlist gave me early validation.
+
+User conversations gave me direction.
+
+MCP and AI IDE workflows gave me timing.
+
+GitHub Copilot gave me execution speed.
+
+The combination brought IndexFast back.
+
+I also learned that overengineering is often fear wearing an architecture costume.
+
+I was adding complexity partly because I wanted the product to feel serious.
+
+But users do not care how impressive the internal system sounds if the first workflow is confusing.
+
+So I made the MVP simpler.
+
+Then I made the architecture support that simplicity.
+
+That is the real comeback.
+
+## What Comes Next
+
+The next version of IndexFast will focus on the workflows users are already asking for:
+
+* better MCP documentation
+* AI IDE quick-start templates
+* sitemap diff reports
+* failed URL diagnostics
+* automatic retries with backoff
+* robots.txt and noindex detection
+* canonical mismatch warnings
+* webhook notifications
+* public API keys
+* team workspaces
+* scheduled scans
+* transparent submission history
+* simple user-first onboarding
+
+I am also going to keep talking to users before adding big features.
+
+That is the rule now.
+
+No more building giant systems in isolation.
+
+No more adding features just because they sound impressive.
+
+The priority is:
+
+> Get users. Watch their workflow. Remove friction. Then build.
+
+## Final Thoughts
+
+IndexFast almost died because I judged it too early.
+
+The first launch was quiet.
+
+The first positioning was generic.
+
+The first architecture was too ambitious for the MVP.
+
+But the underlying pain was real.
+
+Builders are publishing faster than ever.
+
+AI tools are making shipping easier than ever.
+
+But discovery still lags behind.
+
+IndexFast exists to close that gap.
+
+Not with magic.
+
+Not with fake ranking promises.
+
+But with a focused indexing workflow that fits the way modern builders actually work.
+
+I almost gave up after the first launch.
+
+I am glad I did not.
+
+Because now IndexFast is not just an SEO tool.
+
+It is becoming an indexing layer for the AI-assisted web.

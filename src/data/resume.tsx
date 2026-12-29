@@ -30,7 +30,7 @@ export const DATA = {
   description:
     "Software engineer and open-source builder.",
   summary:
-    "I'm Shaswat Raj, a CS undergrad at BIT Mesra. In the last year I've had 153 pull requests merged in open-source projects I don't maintain: 67 across six OneBusAway repos (GTFS parsing, realtime vehicle feeds and alerting, mostly in Go), 10 in ORAS, and others in Preact, Editor.js, Radix UI, Openverse, T3 Code and Kiwix/openZIM. More are in review at Kmesh, Svelte, Prometheus and Lexical.\n\nI also build and run my own ventures and side projects end to end, from CampusLoop (1,442 Indian colleges) and RUXs to SketchFlow, Daksha and RAJ.",
+    "I'm Shaswat Raj, a CS undergrad at BIT Mesra. In the last year I've had 153 pull requests merged in open-source projects I don't maintain: 67 across six OneBusAway repos (GTFS parsing, realtime vehicle feeds and alerting, mostly in Go), 10 in ORAS, and others in Preact, Editor.js, Radix UI, Openverse, T3 Code and Kiwix/openZIM. More are in review at Kmesh, Svelte, Prometheus and Lexical.\n\nI also build and run my own ventures and side projects end to end, from CampusLoop and RUXs to SketchFlow, Daksha and RAJ.",
   avatarUrl: "https://gitlab.com/uploads/-/system/user/avatar/7770239/avatar.png",
   skills: [
     "Go",
@@ -298,7 +298,7 @@ export const DATA = {
       dates: "2026 – Present",
       active: true,
       description:
-        "Verified student social network for 1,442 Indian colleges gated by college email. Five core surfaces: campus feed/confessions/polls, events, free courses & PYQs, batch chat, and streaks/Loop Points. Next.js 16, Neon Postgres, Drizzle, Upstash Redis, Cloudflare Workers (OpenNext) and three Android beta builds (Expo, Capacitor, TWA).",
+        "Social network for college students: anyone can join, and a college email or GitHub Student Pack earns a verified tick. The directory lists 35,352 colleges in 199 countries. Five core surfaces: campus feed/confessions/polls, events, free courses & PYQs, batch chat, and streaks/Loop Points. Next.js 16, Neon Postgres, Drizzle, Upstash Redis, Cloudflare Workers (OpenNext) and three Android beta builds (Expo, Capacitor, TWA).",
       technologies: ["Next.js", "TypeScript", "Neon Postgres", "Drizzle ORM", "Upstash Redis", "Cloudflare Workers", "Expo", "Capacitor"],
       links: [
         {
@@ -504,6 +504,22 @@ export const DATA = {
         },
       ],
       image: "https://mcppure.shraj.workers.dev/og-image.png",
+      video: "",
+    },
+    {
+      title: "Tomato Player",
+      href: "https://playlikeboy.github.io/tomato-player/",
+      dates: "Nov 2026 – Present",
+      active: true,
+      description:
+        "Open-source HTML5 video player published as 25 small npm packages: a core, 9 skins, 8 plugins, HLS and DASH providers, and React, Vue and Svelte bindings.",
+      technologies: ["TypeScript", "HTML5 Video", "npm", "React", "Vue", "Svelte", "Open Source"],
+      links: [
+        { type: "Website", href: "https://playlikeboy.github.io/tomato-player/", icon: "globe" },
+        { type: "Source", href: "https://github.com/playlikeboy/tomato-player", icon: "github" },
+        { type: "npm", href: "https://www.npmjs.com/package/tomato-player", icon: "globe" },
+      ],
+      image: "",
       video: "",
     },
     {

@@ -2,7 +2,7 @@ import { caseStudyOg } from "../../og";
 
 export const dynamic = "force-static";
 
-// CampusLoop: a student network gated by college email
+// CampusLoop: a social app that knows who is really a student
 export function GET() {
-  return caseStudyOg("CampusLoop: a student network gated by college email", "LIVE", "campusloop.space");
+  return caseStudyOg("CampusLoop: a social app that knows who is really a student", "LIVE", "campusloop.space");
 }

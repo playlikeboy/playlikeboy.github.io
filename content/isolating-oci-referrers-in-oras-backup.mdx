@@ -2,6 +2,7 @@
 title: "Isolating OCI referrers across repositories sharing identical digests in ORAS"
 publishedAt: "2026-12-06"
 summary: "Why content-addressable OCI Image Layouts conflate signatures and SBOMs across repositories during multi-repo backup and restore, graph filtering with dropIndexChildren, and the layout trade-off surfaced in ORAS #2484."
+topics: ["Open source","DevOps"]
 ---
 
 Container registries store manifests by content digest (`sha256:...`). If `localhost:5000/app-a:v1` and `localhost:5000/app-b:v1` point to the exact same base manifest digest, signing only `app-a:v1` attaches an OCI referrer manifest (via `subject` digest) inside repository `app-a`, while `app-b` has zero referrers.

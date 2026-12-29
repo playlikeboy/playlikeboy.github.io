@@ -1,3 +1,4 @@
+import type { DiagramName } from "@/components/fix-diagram";
 import { shots, type Shot } from "@/data/shots";
 
 // Products shown on the home page. Every number here must have a row in
@@ -15,8 +16,8 @@ export interface Venture {
 
 export const campusloop: Venture = {
   name: "CampusLoop",
-  line: "A social network you can only join with a college email.",
-  body: "Campus feed, anonymous confessions, events, free courses with past papers, and chat. Sign-up accepts the email domains of 1,442 Indian colleges. On the web, with Android in beta.",
+  line: "The social app for college students, with a tick for the real ones.",
+  body: "Campus feed, confessions, events, free courses with past papers, and chat. Anyone can join; a college email or GitHub Student Pack earns the verified tick. The directory lists 35,352 colleges in 199 countries.",
   shot: shots.campusloop,
   study: "/projects/campusloop",
   live: "https://campusloop.space",
@@ -92,7 +93,7 @@ export const raj: Venture = {
 };
 
 // Fixes picked for the home page: what was wrong and what changed, in plain words.
-export const fixes: { project: string; lang: string; state: "merged" | "in review"; title: string; body: string; pr: string; prLabel: string; post?: string }[] = [
+export const fixes: { project: string; lang: string; state: "merged" | "in review"; title: string; body: string; pr: string; prLabel: string; diagram: DiagramName; post?: string }[] = [
   {
     project: "OneBusAway Maglev",
     lang: "Go",
@@ -101,6 +102,7 @@ export const fixes: { project: string; lang: string; state: "merged" | "in revie
     body: "The server repeated the same schedule lookups for every sibling trip. I cached them for the length of a request and lowered the query budget that CI enforces.",
     pr: "https://github.com/OneBusAway/maglev/pull/2237",
     prLabel: "#2237",
+    diagram: "queries",
     post: "/blog/block-lookup-memoization-in-maglev",
   },
   {
@@ -111,6 +113,7 @@ export const fixes: { project: string; lang: string; state: "merged" | "in revie
     body: "The cancel signal stopped just before the chat-compression call. I passed it the rest of the way, so Ctrl+C now stops both.",
     pr: "https://github.com/google-gemini/gemini-cli/commit/f11bd3d0797f1626929b9d095efcb5816c18900c",
     prLabel: "commit f11bd3d",
+    diagram: "cancel",
     post: "/blog/cancelling-a-turn-in-gemini-cli",
   },
   {
@@ -121,6 +124,8 @@ export const fixes: { project: string; lang: string; state: "merged" | "in revie
     body: "Mirror locations were paired with the rewritten repository name, so pulls hit a 404 and fell back. They now resolve against the prefix that matched.",
     pr: "https://github.com/oras-project/oras-go/pull/1861",
     prLabel: "#1861",
+    diagram: "mirror",
+    post: "/blog/registry-mirrors-asked-for-the-wrong-path",
   },
   {
     project: "Editor.js",
@@ -130,15 +135,18 @@ export const fixes: { project: string; lang: string; state: "merged" | "in revie
     body: "The new block's field rules were read as a list of allowed tags, so every inline tag was stripped. Formatting now survives the conversion.",
     pr: "https://github.com/codex-team/editor.js/pull/3049",
     prLabel: "#3049",
+    diagram: "convert",
+    post: "/blog/converting-a-block-lost-its-bold",
   },
   {
     project: "MoFA",
     lang: "Rust",
     state: "merged",
-    title: "A bad cron schedule crashed the process.",
-    body: "Parsing used unwrap(), which panics on invalid input. It now returns an error the caller can handle.",
+    title: "A bad cron schedule could panic the scheduler.",
+    body: "The background task parsed the expression with unwrap(). A bad one is now logged with the reason, and only that schedule stops.",
     pr: "https://github.com/mofa-org/mofa/pull/1577",
     prLabel: "#1577",
+    diagram: "cron",
   },
   {
     project: "Kmesh",
@@ -148,6 +156,7 @@ export const fixes: { project: string; lang: string; state: "merged" | "in revie
     body: "The plugin dereferenced a nil result instead of passing the previous one through, which its own comment said it would do.",
     pr: "https://github.com/kmesh-net/kmesh/pull/1989",
     prLabel: "#1989",
+    diagram: "nil",
     post: "/blog/kmesh-cni-nil-crash",
   },
 ];

@@ -1,0 +1,113 @@
+---
+title: "Styling the HTML5 `<audio>` Tag with CSS and WebKit Properties"
+publishedAt: "2023-08-04"
+summary: "The selectors that restyle Chrome and Safari's built-in audio player, from the control panel to the timeline and volume slider."
+topics: ["Web"]
+source: "https://dev.to/sh20raj/styling-the-html5-tag-with-css-and-webkit-properties-nf3"
+---
+
+The HTML5 `<audio>` tag provides a powerful and easy-to-use way to embed audio content directly within web pages. While the `<audio>` tag itself doesn't offer specific WebKit properties for styling, you can leverage standard CSS along with WebKit-specific properties to customize the appearance of the audio player to match your design aesthetics.
+
+## Basic Styling of the Audio Player
+
+To start styling the `<audio>` tag, you can apply general CSS properties to control its size, position, and alignment. For instance:
+
+```css
+audio {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+```
+
+In this example, the audio player will be responsive, spanning the entire width of its container and having a maximum width of 400 pixels.
+
+## Styling the Audio Controls
+
+The default audio controls can be restyled using standard CSS selectors. However, if you want to target the WebKit-specific part of the controls, you can use the `-webkit-media-controls-panel` selector:
+
+```css
+audio::-webkit-media-controls-panel {
+  background-color: #333;
+  color: #fff;
+  border-radius: 5px;
+  /* Add more styles as needed */
+}
+```
+
+This code will give the audio controls a dark background, white text, and rounded corners.
+
+## Styling the Progress Bar
+
+To style the progress bar of the audio player, you can target the `-webkit-media-controls-timeline` selector:
+
+```css
+audio::-webkit-media-controls-timeline {
+  background-color: #666;
+  /* Add more styles as needed */
+}
+```
+
+Adjust the background color and other styles to achieve the desired look.
+
+## Styling the Volume Control
+
+You can also style the volume control using the `-webkit-media-controls-volume-slider` selector:
+
+```css
+audio::-webkit-media-controls-volume-slider {
+  background-color: #999;
+  /* Add more styles as needed */
+}
+```
+
+This code will change the background color of the volume control slider.
+
+## Other WebKit-Specific Properties
+
+While the aforementioned WebKit properties provide significant control over the appearance of the audio player, you can experiment with other WebKit-specific properties to further enhance your design. Some of these properties include:
+
+- `-webkit-appearance`: This property affects the overall appearance of certain elements in the audio player. Be cautious when using this property, as it might have unintended consequences.
+
+- `-webkit-media-controls-play-button`: Style the play button within the controls.
+
+- `-webkit-media-controls-volume-slider-container`: Style the container of the volume slider.
+
+- `-webkit-media-controls-mute-button`: Style the mute button.
+
+```css
+
+audio::-webkit-media-controls-panel
+
+audio::-webkit-media-controls-mute-button
+
+audio::-webkit-media-controls-play-button
+
+audio::-webkit-media-controls-timeline-container
+
+audio::-webkit-media-controls-current-time-display
+
+audio::-webkit-media-controls-time-remaining-display
+
+audio::-webkit-media-controls-timeline
+
+audio::-webkit-media-controls-volume-slider-container
+
+audio::-webkit-media-controls-volume-slider
+
+audio::-webkit-media-controls-seek-back-button
+
+audio::-webkit-media-controls-seek-forward-button
+
+audio::-webkit-media-controls-fullscreen-button
+
+audio::-webkit-media-controls-rewind-button
+
+audio::-webkit-media-controls-return-to-realtime-button
+
+audio::-webkit-media-controls-toggle-closed-captions-button
+```
+
+Remember that the availability and behavior of these properties might vary across different browsers and versions. It's recommended to test your styles across various browsers to ensure a consistent and visually appealing experience for your users.
+
+In conclusion, while the HTML5 `<audio>` tag doesn't offer dedicated WebKit properties for styling, you can achieve a customized and polished look for your audio player using standard CSS along with various WebKit-specific selectors. Experiment with different styles and properties to create an audio player that seamlessly integrates with your website's design.

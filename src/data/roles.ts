@@ -280,9 +280,9 @@ export const roles: Role[] = [
       "Full-stack, product and frontend engineering internships or new-grad roles, from early-stage startups to large product teams.",
     evidence: [
       {
-        title: "CampusLoop — verified student network across 1,442 Indian colleges",
+        title: "CampusLoop — social network for college students",
         detail:
-          "College-email gated feeds, confessions, events, free courses & PYQs, batch chat, and Android beta builds on Next.js 16, Neon Postgres, Upstash Redis and Cloudflare Workers.",
+          "Verified student badges, a directory of 35,352 colleges in 199 countries, campus feeds, confessions, events, free courses & PYQs, batch chat, and Android beta builds on Next.js 16, Neon Postgres, Upstash Redis and Cloudflare Workers.",
         href: "/projects/campusloop",
         status: "live",
       },
@@ -362,7 +362,7 @@ export const roles: Role[] = [
       {
         title: "CampusLoop, RUXs, SketchFlow, Daksha (formerly Debo) & RAJ",
         detail:
-          "Current ventures (campusloop.space across 1,442 colleges, ruxs.in household operating layer) and side projects (sketchflow.space, daksha.life, raj.campusloop.space Three.js open-world game).",
+          "Current ventures (campusloop.space for college students, ruxs.in household operating layer) and side projects (sketchflow.space, daksha.life, raj.campusloop.space Three.js open-world game).",
         href: "/projects",
         status: "live",
       },

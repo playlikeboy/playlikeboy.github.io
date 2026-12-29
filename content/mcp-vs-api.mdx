@@ -1,0 +1,589 @@
+---
+title: "MCP vs API: what's the difference?"
+publishedAt: "2026-10-10"
+summary: "MCP doesn't replace APIs. It gives AI apps one standard way to find and call them. With diagrams, a small server and when to use which."
+topics: ["AI"]
+source: "https://dev.to/sh20raj/mcp-vs-api-whats-the-difference-a-visual-guide-for-developers-447m"
+---
+
+Imagine building an AI assistant that can search GitHub issues, query databases, read documentation, create tasks, and send Slack messages.
+
+All these services already have APIs.
+
+So, why do we need MCP?
+
+Is MCP replacing APIs? Is it just another type of API? And what actually happens when an AI agent calls a tool?
+
+Let's break it down, from the fundamentals to production architecture.
+
+## 1. First, what is an API?
+
+An **API (Application Programming Interface)** defines how one piece of software can interact with another.
+
+For example, imagine a task management application that exposes this endpoint:
+
+```http
+GET /api/tasks/42
+Authorization: Bearer YOUR_TOKEN
+```
+
+It returns:
+
+```json
+{
+  "id": 42,
+  "title": "Fix login bug",
+  "status": "in_progress",
+  "assignee": "Sh"
+}
+```
+
+Your application knows which endpoint to call, what authentication to provide, and how to interpret the response.
+
+APIs aren't limited to REST or HTTP. They can also be library interfaces, GraphQL APIs, RPC interfaces, and more.
+
+### How does a typical API request work?
+
+```mermaid
+flowchart TD
+    A[Frontend or Backend Client] -->|HTTP Request| B[API Server]
+    B --> C[Authentication and Validation]
+    C --> D[Business Logic]
+    D --> E[(Database)]
+    E --> D
+    D --> B
+    B -->|HTTP Response| A
+```
+
+The client constructs the request. The server validates it, executes the operation, and returns a result.
+
+Simple enough!
+
+But now imagine letting an AI model use hundreds of these APIs.
+
+That's where things get interesting.
+
+## 2. The problem: APIs weren't designed specifically for AI tool interoperability
+
+Suppose you're building an AI coding assistant.
+
+You want it to:
+
+- Read files from GitHub.
+- Search GitHub issues.
+- Query a PostgreSQL database.
+- Create tasks in Linear.
+- Read external documentation.
+- Send messages to Slack.
+
+Each service may already provide an API.
+
+However, your AI application still needs to understand:
+
+- Which operations are available.
+- What arguments each operation expects.
+- How to invoke an operation.
+- How to handle its output and errors.
+- How to manage credentials and permissions.
+- How to expose the capability to the AI model.
+
+Traditionally, developers build custom integration code for these tasks.
+
+```mermaid
+flowchart TD
+    A[AI Application] --> B[GitHub Adapter]
+    A --> C[Database Adapter]
+    A --> D[Slack Adapter]
+    A --> E[Linear Adapter]
+
+    B --> F[GitHub API]
+    C --> G[(PostgreSQL)]
+    D --> H[Slack API]
+    E --> I[Linear API]
+```
+
+This works, but each integration can require its own implementation and maintenance.
+
+Now imagine building another AI application that needs access to the same services.
+
+You may end up repeating much of the integration work.
+
+**The problem isn't that APIs don't work with AI. The problem is that every AI application shouldn't have to reinvent the integration contract for every tool.**
+
+## 3. What is MCP?
+
+MCP stands for **Model Context Protocol**.
+
+It's an open protocol that standardizes how AI applications connect to external systems that provide tools, data, and reusable prompts.
+
+Think of MCP as a common language for AI applications and the services that expose capabilities to them.
+
+Instead of creating a completely different integration mechanism for every AI client, developers can expose capabilities through an MCP server.
+
+Compatible clients can then discover and invoke those capabilities through a shared protocol.
+
+### The MCP architecture
+
+```mermaid
+flowchart TD
+    A[User] --> B[AI Host]
+    B --> C[AI Model]
+    B --> D[MCP Client]
+
+    D <-->|MCP Protocol| E[MCP Server]
+
+    E --> F[Tools]
+    E --> G[Resources]
+    E --> H[Prompts]
+
+    F --> I[APIs and Business Logic]
+    G --> J[Files and Data Sources]
+    H --> K[Reusable Templates]
+```
+
+There are three important components:
+
+**1. Host:** The AI-enabled application coordinating the model and integrations.
+
+**2. Client:** The component that communicates with an MCP server.
+
+**3. Server:** The program that exposes capabilities through MCP.
+
+An MCP server doesn't necessarily run on a remote machine. It can be a local process communicating through standard input/output (stdio), or a remote service using Streamable HTTP.
+
+### MCP's three core primitives
+
+| Primitive | Purpose | Example |
+|---|---|---|
+| Tools | Execute operations | `create_issue` |
+| Resources | Provide contextual data | Database schema |
+| Prompts | Provide reusable templates | Code review instructions |
+
+Tools can read data or modify state. Resources provide information that an application can use as context. Prompts define reusable interaction templates.
+
+Not every MCP server needs to implement all three.
+
+## 4. MCP vs API: the fundamental difference
+
+Here's the simplest way to understand it:
+
+> An API defines how to interact with a service. MCP standardizes how AI applications discover and interact with capabilities exposed by a server.
+
+These concepts are related, but they're not interchangeable.
+
+### Side-by-side comparison
+
+| Feature | API | MCP |
+|---|---|---|
+| Primary purpose | Expose functionality or data | Standardize AI-to-tool/context integration |
+| Interface | Endpoints, functions, queries, RPC methods, etc. | Protocol messages and capability schemas |
+| Discovery | Documentation, SDKs, schemas, or custom mechanisms | Protocol-defined capability discovery |
+| AI-specific design | Not inherently | Designed for AI application integrations |
+| Actions | Depends on the API | Tools expose callable operations |
+| Context | Depends on the API | Resources can provide contextual information |
+| Reusable prompts | Not a defining feature | A defined primitive |
+| Transport | Depends on the API | Commonly stdio or Streamable HTTP |
+| Can coexist with the other? | Yes | Yes |
+
+MCP uses JSON-RPC 2.0 for protocol messages. It can use HTTP for remote communication, but it isn't simply another name for a REST API.
+
+### An analogy
+
+Imagine a restaurant.
+
+**API = the restaurant's ordering interface.**
+
+The menu describes what you can order, the available options, and how to submit an order.
+
+**MCP = a standardized ordering interface for compatible AI applications.**
+
+Different AI applications can discover available operations and invoke them through a common protocol.
+
+The analogy isn't perfect, but it captures the central idea: standardizing how you interact with a service doesn't eliminate the service itself.
+
+## 5. A real example: building a GitHub issue assistant
+
+Let's say you ask an AI assistant:
+
+"Find the open authentication bugs in my repository and summarize the most urgent ones."
+
+Your assistant needs to search GitHub issues and retrieve their details.
+
+### Option A: Direct GitHub API integration
+
+A developer could call GitHub's REST API:
+
+```http
+GET /repos/OWNER/REPO/issues?state=open&labels=bug
+Authorization: Bearer GITHUB_TOKEN
+Accept: application/vnd.github+json
+```
+
+The application must then:
+
+1. Authenticate with GitHub.
+2. Make the HTTP request.
+3. Handle pagination and rate limits.
+4. Parse the response.
+5. Define a tool the AI model can invoke.
+6. Execute that tool when requested.
+7. Return the results to the model.
+
+A simplified model-facing tool definition might look like this:
+
+```javascript
+const tools = [
+  {
+    type: "function",
+    name: "search_github_issues",
+    description: "Search open issues in a repository",
+    parameters: {
+      type: "object",
+      properties: {
+        owner: { type: "string" },
+        repo: { type: "string" },
+        label: { type: "string" }
+      },
+      required: ["owner", "repo", "label"],
+      additionalProperties: false
+    },
+    strict: true
+  }
+];
+```
+
+This describes the tool the model can request. Your application still needs to implement the function that calls GitHub.
+
+The API defines how to access GitHub. The tool definition tells the model how to request that access.
+
+### Option B: Expose the capability through MCP
+
+An MCP server could expose a tool called `search_issues`.
+
+A compatible client can discover the tool and its input schema, then request its execution.
+
+An illustrative schema might look like this:
+
+```json
+{
+  "name": "search_issues",
+  "description": "Search issues in a repository",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "owner": { "type": "string" },
+      "repo": { "type": "string" },
+      "state": {
+        "type": "string",
+        "enum": ["open", "closed", "all"]
+      }
+    },
+    "required": ["owner", "repo", "state"]
+  }
+}
+```
+
+This is a simplified example of a tool definition, not a complete MCP protocol exchange.
+
+The MCP server might internally call GitHub's REST API. The client doesn't need to know the underlying endpoint URL or HTTP headers if the server handles those details.
+
+### The complete flow
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant A as AI Host
+    participant M as MCP Client
+    participant S as MCP Server
+    participant G as GitHub API
+
+    U->>A: Find authentication bugs
+    A->>M: Discover available tools
+    M->>S: tools/list
+    S-->>M: Tool definitions
+    A->>M: Call search_issues
+    M->>S: tools/call
+    S->>G: HTTP API request
+    G-->>S: Issue data
+    S-->>M: Tool result
+    M-->>A: Return results
+    A-->>U: Summarize urgent bugs
+```
+
+The host coordinates the model and tool execution. The MCP client handles protocol communication. The MCP server executes the operation, potentially using an existing API.
+
+**MCP doesn't replace GitHub's API. It provides a standardized AI-facing interface to the capability.**
+
+## 6. Build a simple MCP server with TypeScript
+
+Let's make the example more concrete.
+
+Imagine you already have a backend endpoint:
+
+```http
+GET /api/tasks/:id
+```
+
+You want compatible AI applications to retrieve tasks through MCP without rewriting the backend.
+
+### Step 1: Install the SDK
+
+```bash
+npm install @modelcontextprotocol/sdk zod
+```
+
+### Step 2: Create the server
+
+The following example demonstrates the MCP server pattern using TypeScript:
+
+```typescript
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from
+  "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+
+const server = new McpServer({
+  name: "task-server",
+  version: "1.0.0"
+});
+
+server.registerTool(
+  "get_task",
+  {
+    description: "Get a task by its numeric ID",
+    inputSchema: {
+      id: z.number().int().positive()
+    }
+  },
+  async ({ id }) => {
+    const response = await fetch(
+      `https://your-api.example.com/api/tasks/${id}`
+    );
+
+    if (!response.ok) {
+      throw new Error(`Task API returned ${response.status}`);
+    }
+
+    const task = await response.json();
+
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(task)
+        }
+      ]
+    };
+  }
+);
+
+const transport = new StdioServerTransport();
+
+await server.connect(transport);
+```
+
+This example assumes an SDK version that supports the shown registration pattern. Check the official TypeScript SDK documentation for the exact version-specific API.
+
+Replace the placeholder URL with your actual backend and implement appropriate authentication, timeouts, authorization, and error handling.
+
+### What happens when the AI calls `get_task`?
+
+1. The MCP client discovers `get_task`.
+2. The model decides that the tool is relevant.
+3. The host orchestrates the tool call.
+4. The client sends the request through MCP.
+5. The server validates the input and calls the existing API.
+6. The server returns the task information.
+7. The model uses the result to answer the user.
+
+The MCP server acts as an adapter between the protocol and your existing service.
+
+It doesn't eliminate your backend's business logic or security requirements.
+
+## 7. When should you use MCP instead of a direct API integration?
+
+Neither approach is universally better.
+
+### Use a direct API integration when:
+
+- You have one application you control.
+- You need a small number of fixed operations.
+- You want explicit control over requests and orchestration.
+- A separate protocol adapter would add unnecessary complexity.
+
+### Consider MCP when:
+
+- Multiple compatible AI clients need the same capabilities.
+- You want standardized tool discovery.
+- You want to expose reusable contextual resources.
+- You want to separate AI-facing integrations from backend implementations.
+- You are building an ecosystem of tools for AI agents.
+
+### The best production architecture may use both
+
+```mermaid
+flowchart TD
+    A[Existing Backend] --> B[REST API]
+    A --> C[Internal Service Layer]
+
+    B --> D[Web and Mobile Apps]
+    C --> E[MCP Server]
+
+    E --> F[AI Client 1]
+    E --> G[AI Client 2]
+    E --> H[AI Client 3]
+```
+
+Your web and mobile applications can continue using the existing API, while compatible AI clients use MCP to access selected capabilities.
+
+You don't need to rebuild your entire backend to support MCP.
+
+## 8. Advanced considerations
+
+### 8.1 Integration complexity
+
+Suppose you have `N` AI applications and `M` external services.
+
+With fully custom integrations, the potential number of application-to-service adapters can approach:
+
+`N × M`
+
+With compatible clients and servers using a shared protocol, the integration structure can often move toward:
+
+`N + M`
+
+This is a simplified architectural model, not a guaranteed reduction in engineering effort. Custom authentication, unsupported features, configuration, and service-specific logic can still require substantial work.
+
+The advantage becomes more significant as the number of integrations grows.
+
+### 8.2 Latency and performance
+
+MCP does not automatically make requests faster.
+
+A direct integration might look like:
+
+```text
+Application → API → Application
+```
+
+An MCP integration might look like:
+
+```text
+AI host → MCP client → MCP server → API
+```
+
+The second approach may add serialization, protocol handling, or network overhead.
+
+However, an MCP server can also expose higher-level operations that reduce unnecessary round trips.
+
+For example, a single `summarize_project_health` tool might internally retrieve issues, pull requests, and project metadata, then return a consolidated result.
+
+Any performance improvement comes from the implementation and tool design, not from MCP alone.
+
+### 8.3 Security is still your responsibility
+
+MCP is not a security guarantee.
+
+An MCP server may expose powerful capabilities such as reading files, querying databases, or modifying business records.
+
+Production systems should implement:
+
+- Least-privilege credentials.
+- Server-side authorization.
+- Strict input validation.
+- Explicit confirmation for sensitive or destructive actions when appropriate.
+- Protection against prompt injection and untrusted tool output.
+- Secure secret management.
+- Audit logging and appropriate monitoring.
+- Duplicate-action safeguards for operations that need idempotency.
+
+A tool description saying "read-only" is not a substitute for enforcing read-only access in the server.
+
+The system must enforce permissions independently of what the model requests.
+
+## 9. Common misconceptions
+
+**Myth 1: MCP replaces APIs.**
+
+No. MCP servers frequently call existing APIs. Both can coexist.
+
+**Myth 2: MCP is just another REST API.**
+
+No. MCP uses JSON-RPC 2.0 messages and defines an AI-oriented client-server protocol. Remote MCP can use HTTP as its transport.
+
+**Myth 3: Every API needs an MCP server.**
+
+No. Direct API calls remain perfectly reasonable for simple, fixed integrations.
+
+**Myth 4: MCP makes AI models smarter.**
+
+No. MCP provides standardized access to capabilities and context. The model, orchestration logic, available information, and tool design still determine the quality of its work.
+
+**Myth 5: MCP automatically makes applications secure.**
+
+No. Authentication, authorization, isolation, and approval workflows remain essential.
+
+**Myth 6: MCP servers must be remote.**
+
+No. MCP supports local stdio communication as well as remote Streamable HTTP.
+
+## 10. Frequently asked questions
+
+### Is MCP an API?
+
+MCP is a protocol that defines how compatible applications communicate with servers. It can expose capabilities backed by APIs, but the two are different interfaces.
+
+### Can I use MCP with a REST API?
+
+Yes. An MCP server can translate tool calls into REST requests without requiring the underlying REST API to implement MCP.
+
+### Can I use APIs without MCP?
+
+Absolutely. Traditional applications and AI applications can call APIs directly.
+
+### Is MCP the same as function calling?
+
+No. Function calling lets a model request that an application execute a function. MCP standardizes communication with servers that expose tools and other capabilities. An MCP client can connect these capabilities to a model's tool-calling mechanism.
+
+### Does MCP work with any AI model?
+
+MCP is model-independent at the protocol level. However, the host application must implement MCP support and integrate the discovered capabilities with its model.
+
+### Is MCP useful for agentic AI?
+
+Yes. MCP can provide tools and contextual information for agents. Planning, reasoning, execution loops, and decision-making are separate concerns.
+
+## 11. Further reading
+
+If you want to go deeper, start with these resources:
+
+- [Model Context Protocol — Official Documentation](https://modelcontextprotocol.io/)
+- [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk)
+- [OpenAI — MCP Servers](https://developers.openai.com/api/docs/guides/tools-connectors-mcp)
+- [OpenAI Docs MCP](https://developers.openai.com/learn/docs-mcp)
+
+These resources cover protocol concepts, implementation details, and practical integrations.
+
+## 12. The final mental model
+
+Remember these three layers:
+
+**Layer 1 — Reasoning:** The AI model interprets the request and selects a capability.
+
+**Layer 2 — Integration:** MCP or application-specific tool integration makes the capability discoverable and callable.
+
+**Layer 3 — Execution:** APIs, databases, and business logic perform the actual work.
+
+For example, the AI model decides to create a GitHub issue. The integration layer exposes `create_issue`. The underlying service checks permissions and creates the issue.
+
+That separation is the core idea.
+
+> **An API exposes functionality. MCP standardizes how AI applications can discover and access functionality.**
+
+They are complementary technologies, and many strong architectures use both.
+
+---
+
+*Written for developers exploring AI integrations, MCP servers, and modern software architecture.*
+
+**What do you think?** Are you already using MCP in your projects, or are you still integrating AI tools directly through APIs? Share your experience in the comments!

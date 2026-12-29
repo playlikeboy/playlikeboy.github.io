@@ -1,0 +1,524 @@
+---
+title: "Remove unused imports in JavaScript and TypeScript projects"
+publishedAt: "2025-08-22"
+summary: "How to find and delete unused imports with ESLint, the TypeScript compiler, your editor and a pre-commit hook."
+topics: ["Web"]
+source: "https://dev.to/sh20raj/remove-unused-imports-in-javascripttypescript-projects-41mg"
+---
+
+## Why Remove Unused Imports?
+
+Unused imports in your codebase can lead to several issues:
+
+### Problems with Unused Imports
+- **Bundle Size**: Increases your final bundle size with unnecessary code
+- **Performance**: Slower build times and runtime performance
+- **Maintenance**: Creates confusion about actual dependencies
+- **Code Quality**: Makes code harder to read and understand
+- **Tree Shaking**: Prevents proper dead code elimination
+
+### Benefits of Clean Imports
+- **Smaller Bundles**: Faster loading times for users
+- **Better Performance**: Optimized build and runtime performance
+- **Cleaner Code**: Easier to understand what's actually being used
+- **Improved Maintainability**: Clear dependency relationships
+
+---
+
+## Manual vs Automated Approaches
+
+### Manual Removal
+**Cons:**
+- Time-consuming for large codebases
+- Error-prone
+- Hard to maintain consistency
+- Requires constant vigilance
+
+### Automated Removal
+**Pros:**
+- Fast and efficient
+- Consistent across the entire codebase
+- Can be integrated into development workflow
+- Catches issues automatically
+
+---
+
+## Method 1: ESLint with unused-imports Plugin (Recommended)
+
+This is the most popular and effective method for JavaScript/TypeScript projects.
+
+### Installation
+
+For **npm**:
+```bash
+npm install --save-dev eslint-plugin-unused-imports
+```
+
+For **yarn**:
+```bash
+yarn add --dev eslint-plugin-unused-imports
+```
+
+For **pnpm**:
+```bash
+pnpm add --save-dev eslint-plugin-unused-imports
+```
+
+For **bun**:
+```bash
+bun add --dev eslint-plugin-unused-imports
+```
+
+### Configuration
+
+#### ESLint Flat Config (ESLint 9+)
+Create or update your `eslint.config.mjs`:
+
+```javascript
+import { dirname } from "path";
+import { fileURLToPath } from "url";
+import { FlatCompat } from "@eslint/eslintrc";
+import unusedImports from "eslint-plugin-unused-imports";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+const compat = new FlatCompat({
+  baseDirectory: __dirname,
+});
+
+const eslintConfig = [
+  {
+    ignores: [
+      ".next/**",
+      ".wrangler/**", 
+      "node_modules/**",
+      "dist/**",
+      "build/**",
+      "*.config.js",
+      "*.config.mjs",
+      "**/*.d.ts"
+    ]
+  },
+  ...compat.extends("next/core-web-vitals", "next/typescript"),
+  {
+    plugins: {
+      "unused-imports": unusedImports,
+    },
+    rules: {
+      // Disable the base rule as it can report incorrect errors
+      "@typescript-eslint/no-unused-vars": "off",
+      
+      // Enable unused imports detection
+      "unused-imports/no-unused-imports": "error",
+      
+      // Enable unused variables detection with customization
+      "unused-imports/no-unused-vars": [
+        "warn",
+        {
+          "vars": "all",
+          "varsIgnorePattern": "^_",
+          "args": "after-used", 
+          "argsIgnorePattern": "^_"
+        }
+      ],
+    }
+  }
+];
+
+export default eslintConfig;
+```
+
+#### Legacy ESLint Config (.eslintrc.json)
+```json
+{
+  "extends": ["next/core-web-vitals"],
+  "plugins": ["unused-imports"],
+  "rules": {
+    "@typescript-eslint/no-unused-vars": "off",
+    "unused-imports/no-unused-imports": "error",
+    "unused-imports/no-unused-vars": [
+      "warn",
+      {
+        "vars": "all",
+        "varsIgnorePattern": "^_",
+        "args": "after-used",
+        "argsIgnorePattern": "^_"
+      }
+    ]
+  }
+}
+```
+
+### Package.json Scripts
+
+Add these convenient scripts to your `package.json`:
+
+```json
+{
+  "scripts": {
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    "lint:fix": "eslint . --ext .js,.jsx,.ts,.tsx --fix",
+    "lint:unused": "eslint src --ext .js,.jsx,.ts,.tsx --fix",
+    "lint:src": "eslint src --ext .js,.jsx,.ts,.tsx"
+  }
+}
+```
+
+### Usage
+
+```bash
+# Check for unused imports (don't fix)
+npm run lint:src
+# or with bun
+bun run lint:src
+
+# Automatically remove unused imports
+npm run lint:unused  
+# or with bun
+bun run lint:unused
+
+# Fix entire project
+npm run lint:fix
+# or with bun  
+bun run lint:fix
+```
+
+### What Gets Detected
+
+**Unused Imports (Errors - Auto-fixable):**
+```typescript
+import { React } from 'react'; // ❌ Unused
+import { Button, Card } from '@/components/ui'; // ❌ Card unused
+// Will become:
+// import { Button } from '@/components/ui'; // ✅ Fixed
+
+const MyComponent = () => {
+  return <Button>Click me</Button>;
+};
+```
+
+**Unused Variables (Warnings):**
+```typescript
+function handleSubmit(data: FormData, _metadata: unknown) {
+  const result = processData(data); // ❌ Warning: 'result' unused
+  const _temp = calculate(); // ✅ OK: prefixed with '_'
+  
+  // Do something...
+}
+```
+
+---
+
+## Method 2: TypeScript Compiler
+
+TypeScript compiler can help detect unused imports with proper configuration.
+
+### tsconfig.json Configuration
+
+```json
+{
+  "compilerOptions": {
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": true,
+    "strict": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", ".next", "dist"]
+}
+```
+
+### Usage
+
+```bash
+# Check for unused imports/variables
+npx tsc --noEmit
+
+# With specific config
+npx tsc --noEmit --noUnusedLocals --noUnusedParameters
+```
+
+**Limitations:**
+- Only detects issues, doesn't auto-fix
+- May not catch all unused import cases
+- Requires manual removal
+
+---
+
+## Method 3: IDE/Editor Built-in Features
+
+### VS Code
+- **Built-in**: TypeScript extension shows gray text for unused imports
+- **Auto-fix**: `Ctrl/Cmd + Shift + O` to organize imports  
+- **Settings**: Enable "typescript.preferences.organizeImports.enabled"
+- **Extensions**: 
+  - ESLint extension (works with unused-imports plugin)
+  - TypeScript Importer
+  - Auto Import - ES6, TS, JSX, TSX
+
+### WebStorm/IntelliJ IDEA
+- **Built-in**: Highlights unused imports in gray
+- **Auto-fix**: `Ctrl/Cmd + Alt + O` to optimize imports
+- **Settings**: Enable "Optimize imports on the fly"
+
+### Vim/Neovim
+- **Plugins**: 
+  - coc-eslint
+  - ALE (Asynchronous Lint Engine)
+  - nvim-lspconfig with ESLint
+
+---
+
+## Method 4: Other Third-party Tools
+
+### unimported
+A specialized tool for finding unused dependencies and files.
+
+```bash
+# Install
+npm install -g unimported
+
+# Usage  
+unimported
+```
+
+### depcheck
+Checks for unused dependencies in package.json.
+
+```bash
+# Install
+npm install -g depcheck
+
+# Usage
+depcheck
+```
+
+### ts-unused-exports
+Finds unused exports in TypeScript projects.
+
+```bash
+# Install
+npm install -g ts-unused-exports
+
+# Usage
+ts-unused-exports
+```
+
+---
+
+## Best Practices
+
+### Development Workflow
+
+1. **Pre-commit Hooks**: Use husky + lint-staged
+```json
+{
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "eslint --fix",
+      "git add"
+    ]
+  }
+}
+```
+
+2. **IDE Configuration**: Set up auto-fix on save
+```json
+// VS Code settings.json
+{
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": true,
+    "source.organizeImports": true
+  }
+}
+```
+
+3. **Regular Cleanup**: Run cleanup weekly
+```bash
+# Add to package.json
+"scripts": {
+  "cleanup": "eslint . --ext .js,.jsx,.ts,.tsx --fix && prettier --write ."
+}
+```
+
+### Code Conventions
+
+**Use Underscore Prefix for Intentionally Unused:**
+```typescript
+function handleClick(_event: MouseEvent, data: FormData) {
+  // _event is intentionally unused but required by API
+  processFormData(data);
+}
+```
+
+**Import Organization:**
+```typescript
+// ✅ Good: Organized imports
+import React from 'react';
+import { NextPage } from 'next';
+
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+
+import { useAuth } from '@/hooks/use-auth';
+import { formatDate } from '@/lib/utils';
+```
+
+**Avoid Barrel Export Issues:**
+```typescript
+// ❌ Can cause unused import issues
+import * as Icons from 'lucide-react';
+
+// ✅ Better: Import only what you need
+import { Heart, MessageCircle, Share } from 'lucide-react';
+```
+
+---
+
+## Troubleshooting
+
+### Common Issues
+
+**1. False Positives with Dynamic Imports**
+```typescript
+// This might be flagged as unused
+import { ComponentType } from './dynamic-component';
+
+// Solution: Use ESLint disable comment
+import { ComponentType } from './dynamic-component'; // eslint-disable-line unused-imports/no-unused-imports
+
+const DynamicComponent = dynamic(() => import('./dynamic-component'));
+```
+
+**2. Type-only Imports**
+```typescript
+// ✅ Correct way for TypeScript
+import type { User } from './types';
+import { type APIResponse, fetchUser } from './api';
+```
+
+**3. Plugin Not Working**
+- Ensure ESLint is properly configured
+- Check if plugin is correctly installed
+- Verify file extensions in scripts
+- Make sure TypeScript parser is configured
+
+**4. Performance Issues with Large Codebases**
+```javascript
+// Use ignore patterns in ESLint config
+{
+  ignores: [
+    "node_modules/**",
+    "dist/**", 
+    ".next/**",
+    "coverage/**"
+  ]
+}
+```
+
+### Debugging Steps
+
+1. **Check ESLint is running:**
+```bash
+npx eslint --version
+npx eslint . --ext .ts,.tsx --dry-run
+```
+
+2. **Verify plugin installation:**
+```bash
+npm list eslint-plugin-unused-imports
+```
+
+3. **Test with single file:**
+```bash
+npx eslint src/components/example.tsx --fix
+```
+
+---
+
+## Integration with CI/CD
+
+### GitHub Actions
+
+```yaml
+name: Code Quality
+
+on: [push, pull_request]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        
+    - name: Install dependencies
+      run: npm ci
+      
+    - name: Check for unused imports
+      run: npm run lint:src
+      
+    - name: Auto-fix and check diff
+      run: |
+        npm run lint:fix
+        if [[ `git status --porcelain` ]]; then
+          echo "❌ Found unused imports. Please run 'npm run lint:fix'"
+          exit 1
+        fi
+```
+
+### Pre-commit Hook (Husky)
+
+```bash
+# Install husky
+npm install --save-dev husky lint-staged
+
+# Setup
+npx husky install
+npx husky add .husky/pre-commit "npx lint-staged"
+```
+
+```json
+// package.json
+{
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ]
+  }
+}
+```
+
+---
+
+## Conclusion
+
+Removing unused imports is essential for maintaining a clean, performant codebase. The **ESLint with unused-imports plugin** approach is the most effective solution because it:
+
+- **Automatically detects and fixes** unused imports
+- **Integrates seamlessly** with existing development workflows  
+- **Customizable rules** for different project needs
+- **IDE integration** for real-time feedback
+- **CI/CD integration** for automated checks
+
+### Quick Start Commands
+
+```bash
+# Install the plugin
+bun add --dev eslint-plugin-unused-imports
+
+# Clean up your codebase  
+bun run lint:unused
+
+# Set up automated workflow
+# Add pre-commit hooks and CI/CD integration
+```
+
+By implementing these practices, you'll maintain a cleaner codebase, improve performance, and enhance developer experience. Start with the ESLint plugin approach—it's the most comprehensive and developer-friendly solution available.

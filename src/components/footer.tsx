@@ -14,6 +14,15 @@ const GROUPS: { title: string; links: [string, string][] }[] = [
     ],
   },
   {
+    title: "Look around",
+    links: [
+      ["Projects", "/projects"],
+      ["Writing", "/blog"],
+      ["Timeline", "/timeline"],
+      ["Ride the road", "/ride"],
+    ],
+  },
+  {
     title: "Check my work",
     links: [
       ["Proof for every claim", "/proof"],
@@ -34,7 +43,7 @@ const GROUPS: { title: string; links: [string, string][] }[] = [
 export default function Footer() {
   return (
     <footer className="sign-yellow mt-24 print:hidden">
-      <div className="shell grid gap-12 pb-12 pt-16 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-16">
+      <div className="shell grid gap-12 pb-12 pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
         <div>
           <p className="max-w-[16ch] text-[length:var(--step-3)] font-extrabold leading-[1.05] tracking-tight">Hiring? Write to me.</p>
           <a
@@ -48,7 +57,7 @@ export default function Footer() {
             India.
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
           {GROUPS.map((g) => (
             <nav key={g.title} aria-label={g.title}>
               <p className="font-extrabold">{g.title}</p>

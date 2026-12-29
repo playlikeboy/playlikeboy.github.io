@@ -5,15 +5,15 @@ import { State } from "@/components/sign";
 
 export const metadata: Metadata = caseStudyMetadata(
   "campusloop",
-  "CampusLoop: a student network gated by college email",
-  "The social app for Indian college students across 1,442 colleges: campus feed, confessions, events, free courses and PYQs, batch chat, and Android beta builds on Next.js 16, Neon Postgres, and Cloudflare Workers.",
+  "CampusLoop: a social app that knows who is really a student",
+  "A free social app for college students: anyone can join, and a college email or GitHub Student Pack earns a verified tick. Built on Next.js 16, Neon Postgres and Cloudflare Workers.",
 );
 
 export default function CampusLoopCaseStudy() {
   return (
     <CaseStudy
       shot={shots.campusloop}
-      title="CampusLoop: a student network gated by college email"
+      title="CampusLoop: a social app that knows who is really a student"
       fields={[
         ["Date", "2026 – present"],
         ["Status", <span key="s"><State state="live" /> campusloop.space (Web + Android beta)</span>],
@@ -21,8 +21,9 @@ export default function CampusLoopCaseStudy() {
       ]}
       lede={
         <p>
-          The social app for Indian college students where only verified students get in: sign-up accepts the institutional
-          email domains of 1,442 Indian colleges. Inside are five surfaces — Home feed/confessions/polls/stories, Events,
+          A free social app for college students. Anyone can join with any email; a college email or the GitHub Student Pack
+          earns a verified tick, and some features stay behind it. The directory lists 35,352 colleges in 199 countries.
+          Inside are five surfaces — Home feed/confessions/polls/stories, Events,
           Learn (free courses &amp; previous-year papers), Chat, and You (streaks, Loop Points, Secret Crush) — plus three
           Android beta channels.
         </p>
@@ -42,9 +43,9 @@ export default function CampusLoopCaseStudy() {
       <h2>What I built</h2>
       <ul>
         <li>
-          Institutional email verification across a seeded directory of 1,442 Indian college domains (<code>.ac.in</code>,{" "}
-          <code>.edu.in</code>, and institute-specific domains) via Hexclave + Google and a custom OAuth/OIDC server for
-          mobile clients, scoping every campus space privately.
+          Student verification by college email (<code>.ac.in</code>, <code>.edu.in</code> and institute-specific domains) or
+          GitHub Student Pack, through Hexclave + Google and a custom OAuth/OIDC server for mobile clients. Verified students
+          can post anonymously and use Campus Match; everyone else can join, post under their name and read.
         </li>
         <li>
           Dual-identity separation: verified student accounts back anonymous confessions and sensitive topics through an
@@ -71,8 +72,8 @@ export default function CampusLoopCaseStudy() {
 
       <h2>Where it stands</h2>
       <p>
-        Live at campusloop.space alongside Android beta builds, in active development. 1,442 is the number of college
-        domains supported in the seeded directory, not a user count.
+        Live at campusloop.space alongside Android beta builds, in active development. It launched on Peerlist in December 2026,
+        the month sign-up opened to any email. 35,352 colleges in 199 countries is the size of the directory, not a user count.
       </p>
     </CaseStudy>
   );

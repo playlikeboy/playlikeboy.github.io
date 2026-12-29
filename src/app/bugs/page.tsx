@@ -25,6 +25,7 @@ export default function BugsPage() {
   return (
     <Page>
       <PageHead
+        sign="beetle"
         title="Bugs I found in code I don't maintain"
         fields={[
           ["Found", `${bugs.length} bugs in ${projects} projects`],

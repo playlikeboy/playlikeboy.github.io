@@ -45,6 +45,7 @@ export default function OpenSourcePage() {
   return (
     <Page>
       <PageHead
+        sign="merge"
         title={`${seriesStats.merged} pull requests merged in projects I don't maintain`}
         fields={[
           ["In review", `${seriesStats.inReview} open pull requests`],

@@ -1,0 +1,80 @@
+---
+title: "I built an open-source video player as 25 npm packages"
+publishedAt: "2026-12-12"
+summary: "A tiny core that owns playback, with every skin, plugin and streaming provider split into a package you can leave out."
+topics: ["Products","Open source"]
+source: "https://dev.to/sh20raj/i-built-an-open-source-video-player-as-25-npm-packages-tomato-player-v010-29f0"
+---
+
+I just shipped **Tomato Player v0.1.0** — an open-source HTML5 video player published as 25 small npm packages instead of one big bundle. This post is about why it's split that way, and the design decisions that fell out of it.
+
+[Website](https://playlikeboy.github.io/tomato-player/) · 💻 [GitHub](https://github.com/playlikeboy/tomato-player) · 📦 [npm](https://www.npmjs.com/package/tomato-player)
+
+## The problem with picking a video player
+
+Every time I've needed a web video player, the options were:
+
+1. **A heavy all-in-one** — big bundle, and restyling it means fighting its CSS.
+2. **A pretty but abandoned project** — great demo, no maintenance.
+3. **A headless toolkit** — total control, but you build every button, slider and menu yourself.
+
+Tomato Player is my attempt at a fourth option: a tiny core that owns playback state, with everything visual and optional split into packages you opt into.
+
+## The package split
+
+- **`@tomato-player/core`** — framework-agnostic engine. State, events, lifecycle. No UI opinions.
+- **`@tomato-player/ui`** — accessible control primitives (buttons, sliders, menus) for building skins.
+- **9 skins** (`skin-minimal`, `skin-cinema`, `skin-studio`, …) — each its own package, themeable with CSS design tokens, and swappable at runtime with `player.setSkin()`. State lives in `data-*` attributes, so a skin is mostly CSS reacting to state.
+- **8 plugins** — hotkeys, gestures, chapters, seek thumbnails, playlist, analytics, Media Session, persisted settings. Each one attaches and detaches cleanly.
+- **2 streaming providers** — `provider-hls` and `provider-dash` lazy-load hls.js/dash.js with `import()` only when a stream actually needs them. On Safari, HLS plays natively, so hls.js is never downloaded there.
+- **React, Vue and Svelte bindings**, a `<tomato-player>` web component for everything else, and a batteries-included `tomato-player` bundle if you want it all.
+
+Install only what you use:
+
+```sh
+npm install @tomato-player/core @tomato-player/skin-minimal
+```
+
+```ts
+import { createPlayer } from '@tomato-player/core';
+import { minimal } from '@tomato-player/skin-minimal';
+
+const player = createPlayer('#player', {
+  src: 'https://example.com/movie.mp4',
+  poster: 'https://example.com/poster.jpg',
+  title: 'My movie',
+  skin: minimal(),
+});
+
+player.on('ended', () => console.log('🍅 done'));
+```
+
+Or skip the build step entirely:
+
+```html
+<tomato-player src="movie.mp4" poster="poster.jpg" title="My movie" skin="cinema">
+  <track kind="captions" src="en.vtt" srclang="en" label="English" />
+</tomato-player>
+```
+
+## Decisions I'd defend
+
+**Zero work at import time.** No package touches `window` or `document` until `createPlayer()` runs. That makes the whole thing SSR-safe by construction — the React binding is tested with `renderToString` and Strict Mode, because "works in Next.js without dynamic-import hacks" was a hard requirement.
+
+**Cleanup via `AbortSignal`.** Every listener the player registers is bound to an `AbortSignal`. `destroy()` aborts them all, is idempotent, and restores the DOM exactly as it found it. SPA memory leaks from half-destroyed players are a classic bug; this makes them structurally hard.
+
+**Accessibility as a test, not a promise.** Controls are real buttons, sliders carry `aria-valuetext`, menus are keyboard-navigable, and the test suite asserts every control has an accessible name. Reduced-motion and forced-colors modes are supported.
+
+**Skins are packages, not themes-in-a-folder.** Because a skin is just a package composing `@tomato-player/ui` primitives, anyone can publish one to npm. There's a scaffold command (`pnpm new skin my-skin`) and a guide for building your own.
+
+## Try it
+
+```sh
+npm install tomato-player
+```
+
+- [Live demos](https://playlikeboy.github.io/tomato-player/demos/) and a [playground](https://playlikeboy.github.io/tomato-player/playground/)
+- [Skin gallery](https://playlikeboy.github.io/tomato-player/skins/)
+- [Docs](https://playlikeboy.github.io/tomato-player/docs/)
+
+It's MIT licensed and it's a v0.1.0, so I'm especially interested in: which skin or plugin you'd want next, migration pain if you're coming from Plyr or Vidstack, and any SSR/framework edge cases you hit. Issues and PRs welcome on [GitHub](https://github.com/playlikeboy/tomato-player).

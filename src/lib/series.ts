@@ -1,5 +1,6 @@
 import { bugs, type Bug } from "@/data/bugs";
 import {
+  CONTRIBUTIONS_REFRESHED,
   communityContributions,
   mergedContributions,
   openContributions,
@@ -98,3 +99,16 @@ export const board = {
 export const mergedByOrg = [...new Set(mergedPatches.map((p) => org(p.repo)))]
   .map((name) => ({ name, patches: mergedPatches.filter((p) => org(p.repo) === name).sort((a, b) => b.date.localeCompare(a.date)) }))
   .sort((a, b) => b.patches.length - a.patches.length);
+
+// Merged pull requests per calendar month, first month with a merge to the
+// last refresh, empty months included.
+const month = (iso: string) => iso.slice(0, 7);
+const firstMonth = mergedPatches.map((p) => month(p.date)).sort()[0];
+const lastMonth = month(CONTRIBUTIONS_REFRESHED);
+export const mergesByMonth: { month: string; short: string; long: string; count: number }[] = [];
+for (let [y, m] = firstMonth.split("-").map(Number); ; m === 12 ? (y++, (m = 1)) : m++) {
+  const key = `${y}-${String(m).padStart(2, "0")}`;
+  const name = (style: "short" | "long") => new Date(Date.UTC(y, m - 1)).toLocaleDateString("en-GB", { month: style, timeZone: "UTC" }).replace("Sept", "Sep");
+  mergesByMonth.push({ month: key, short: name("short"), long: `${name("long")} ${y}`, count: mergedPatches.filter((p) => month(p.date) === key).length });
+  if (key === lastMonth) break;
+}

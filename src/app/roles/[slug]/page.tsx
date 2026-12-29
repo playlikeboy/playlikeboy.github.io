@@ -57,6 +57,7 @@ export default async function RolePage({
   return (
     <Page>
       <PageHead
+        sign="fork"
         title={role.title}
         fields={[
           ["Looking for", role.lookingFor],

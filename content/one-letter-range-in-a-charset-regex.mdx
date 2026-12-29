@@ -1,0 +1,50 @@
+---
+title: "a-w: the three letters missing from a charset pattern"
+publishedAt: "2026-12-29"
+mergedAt: "2026-12-07"
+summary: "warc2zim read the encoding mac-cyrillic as mac-c. The pattern that found charset names stopped at the letter w."
+topics: ["Open source"]
+diagram: "charset"
+pr: "https://github.com/openzim/warc2zim/pull/520"
+---
+
+[warc2zim](https://github.com/openzim/warc2zim) turns web archives into ZIM files, the format Kiwix uses to carry websites to places without internet. Old websites come in old encodings, so before it can read a page it has to find out which one the page declares.
+
+It finds that with a regular expression. This was the part that matches the name:
+
+```python
+rf"(?P<encoding>(?:[a-wA-Z0-9_\-{DASH_CHARS}]|{DASH_ENTITY_PATTERN})+)"
+```
+
+Read the first range again. It says `a-w`, not `a-z`. Capital letters go all the way to `Z`. Lowercase ones stop three letters early.
+
+## What that does to a name
+
+Most charset names never notice. `utf-8`, `iso-8859-1` and `shift_jis` have no lowercase x, y or z. The ones that do went wrong in different ways:
+
+| Declared | Read as | Result |
+|---|---|---|
+| `mac-cyrillic` | `mac-c` | `LookupError`: no such encoding |
+| `hz-gb-2312` | `h` | `LookupError` |
+| `x-sjis` | nothing | the declaration was ignored |
+
+The last row is the unpleasant one. A crash tells you something is wrong. Ignoring the declaration means falling back to another encoding, and the page can come out as unreadable text in an archive that otherwise built fine.
+
+The tool also lets you map odd names to known ones with `--encoding-aliases`. That couldn't help here, because the name was already cut short when the alias was looked up.
+
+## The fix
+
+One character:
+
+```diff
+- [a-wA-Z0-9_\-...]
++ [a-zA-Z0-9_\-...]
+```
+
+The pull request is 69 added lines and one removed, and nearly all of it is tests. They cover the pattern itself, a `<meta charset>` tag, the older `<meta http-equiv>` form, and an HTTP `Content-Type` header inside an archived record. Three of them decode real Cyrillic text and check that it survives. Seven of the eight failed before the change. The eighth uses `X-SJIS` in capitals, which always worked, and it's there to keep it that way.
+
+It was merged on 7 December 2026 as [#520](https://github.com/openzim/warc2zim/pull/520).
+
+## Why it lasted
+
+Nothing about this bug looks like a bug. The line is dense, the range is nearly right, and every common encoding passes. The way to find it is to stop reading the pattern and start feeding it names: take the list of encodings Python knows, run each one through, and see which come back changed.

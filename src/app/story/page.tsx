@@ -5,6 +5,7 @@ export default function StoryPage() {
   return (
     <Page>
       <PageHead
+        sign="winding"
         title="How I got here"
         fields={[
           ["Started", "Class 7"],
@@ -46,7 +47,7 @@ export default function StoryPage() {
         </p>
         <p>
           Outside college I found and build my own products, and I run each one alone in production:{" "}
-          <Link href="/projects/campusloop" className="a-link">CampusLoop</Link> (a verified student network),{" "}
+          <Link href="/projects/campusloop" className="a-link">CampusLoop</Link> (a social app for college students),{" "}
           <Link href="/projects/indexfast" className="a-link">IndexFast</Link> (indexing that an AI agent can run),{" "}
           <Link href="/projects/ruxs" className="a-link">RUXs</Link> (daily subscriptions for neighbourhood vendors),{" "}
           <Link href="/projects/scriptly" className="a-link">ScriptlyStore</Link> (a code marketplace) and{" "}

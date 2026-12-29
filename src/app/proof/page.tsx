@@ -19,6 +19,7 @@ export default function ProofPage() {
   return (
     <Page>
       <PageHead
+        sign="tick"
         title="Check every claim on my résumé"
         fields={[
           ["Claims", `${pub} public record, ${claims.length - pub} self-reported`],

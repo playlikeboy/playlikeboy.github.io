@@ -13,12 +13,12 @@ THESIS: A portfolio is read at speed by people passing through, so it is set lik
 
 OWN-WORLD: Highway signage. Sign yellow, sign green, asphalt, white lane markings. Overpass, the open highway typeface, at heavy weight. Grounds run edge to edge. Real screenshots and one real photo carry the colour between signs.
 
-STORY: Name and what he does; the products he founded, shown working; a game; a green distance board of merged pull requests by project; six fixes in plain words; the road from web team to tech lead; writing, roles, contact.
+STORY: Name and what he does, over a road you can steer; the products he founded, picked by logo and shown working; a green distance board of merged pull requests by project; six fixes in plain words, each with a drawing of before and after; the road from web team to tech lead; writing, roles, contact.
 
-FIRST VIEWPORT: Name at sign size on yellow, one sentence, three actions, and the photo of him on a motorbike at night filling the right half. On a phone the photo follows the actions.
+FIRST VIEWPORT: An overhead gantry on a night road. The left sign has his name, one sentence and three actions; the right one holds the photo of him on a motorbike at night. Under them an SVG road runs, with a rider who follows the pointer and boards that link to products. On a phone the photo follows the actions and the road runs below.
 
-SIGNATURE: The distance board. Projects are destinations and merged counts are the distances; it brightens under the pointer like a sign under headlights.
+SIGNATURE: The road. It runs in the hero, follows the scroll in the header and the career section, and is a small game at /ride. The distance board (merged counts as distances, on split-flap digits) is second.
 
-RISK: Yellow is loud. It is held to the page head and the footer, and long reading stays on a plain ground.
+RISK: Yellow is loud, so it is held to the page head and the footer. Movement can distract, so loops stop off screen, the hero has a pause button, and reading pages stay still.
 
 FORM: seed: none (unavailable)

@@ -1,0 +1,67 @@
+---
+title: "The road on this site is one division and some SVG"
+publishedAt: "2026-12-29"
+summary: "No canvas, no 3D library, about 300 lines. Dividing by distance gives you a road that runs to the horizon, and the same code runs a small game."
+topics: ["Web", "Products"]
+diagram: "projection"
+---
+
+The [home page](/) of this site opens on a road at night. Lane markings come towards you, signs for my products pass on both sides, and the rider leans when you move the mouse. It looks like 3D. It's a handful of SVG paths and one division.
+
+## The division
+
+Things look smaller in proportion to how far away they are. If something is `z` units ahead, its size on screen is:
+
+```ts
+const scale = F / z;
+```
+
+`F` is a constant that sets how wide the view is. Everything else follows. For a point `X` units to the right of the centre line, sitting on the road:
+
+```ts
+const x = centre + (X - rider) * scale;
+const y = horizon + eyeHeight * scale;
+```
+
+When `z` is large, `scale` is close to zero and every point lands on the horizon. When `z` is 1, the road fills the bottom of the picture. A lane marking is four of these points joined up. So is the white edge line.
+
+Subtracting `rider` is the steering. Move the rider right, and near things slide left a lot while far things hardly move, because their scale is small. Nothing in the code handles that. It falls out of the formula.
+
+## Signs are easier than the road
+
+A sign faces you, so it never needs its shape changed. I draw each one once at a fixed size and give the group a new `transform`:
+
+```ts
+el.setAttribute("transform", `translate(${x} ${y}) scale(${scale / 100})`);
+```
+
+There are eight signs and eight lamps. When one passes the rider it goes back to the far end of the road, 72 units ahead. It also moves to the front of its parent in the document, because SVG paints in order and the farthest thing has to be painted first.
+
+## The bend
+
+The road curves gently, and that is a cheat. A true curve needs more geometry. Here each point is pushed sideways by an amount that grows with distance and changes slowly as you ride:
+
+```ts
+const bend = 260 * (z / FAR) ** 1.6 * Math.sin(distance / 47);
+```
+
+Near the wheels the push is zero, so the road is always straight under you. In the distance it swings. Old arcade racing games used the same idea, one screen row at a time.
+
+## Being a good guest
+
+A page that moves all the time costs battery and attention, so the road stops when:
+
+- it scrolls off screen, using an `IntersectionObserver`
+- the tab is hidden
+- your system asks for reduced motion
+- you press the pause button in the corner
+
+The first frame is drawn on the server by the same function, so the road is there before any JavaScript runs, and without JavaScript it's a picture of a road.
+
+React draws the elements once and then stays out of the way. The animation sets attributes directly. Sending sixty updates a second through component state would do far more work to reach the same eight or nine attributes.
+
+## Then it became a game
+
+Once there is a road, a rider and a way to place things at a distance, a game is mostly rules. [/ride](/ride) uses the same file. Bugs and merge signs sit in three lanes, and each frame checks whether one has just passed the rider's distance while being close to them sideways. One lane is always clear, so every row can be survived.
+
+The code is in [`src/lib/road.ts`](https://github.com/playlikeboy/playlikeboy.github.io/blob/main/src/lib/road.ts), about 90 lines, and [`hero-road.tsx`](https://github.com/playlikeboy/playlikeboy.github.io/blob/main/src/components/road/hero-road.tsx) beside it.

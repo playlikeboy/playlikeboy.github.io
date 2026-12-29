@@ -2,6 +2,7 @@
 title: "Stopping unbounded DNS refresh amplification in Kmesh with client-go workqueues"
 publishedAt: "2026-12-05"
 summary: "How keying a delaying workqueue by struct pointer instead of domain name forked permanent concurrent refresh loops per xDS update in Kmesh, and why multi-cluster rate conflicts require min-rate monotonicity."
+topics: ["Open source","DevOps"]
 ---
 
 [Kmesh](https://github.com/kmesh-net/kmesh) is a CNCF kernel-native service mesh powered by eBPF. Its DNS resolver watches cluster and workload hostnames added by control-plane xDS pushes and refreshes them periodically so kernel socket maps track updated upstream IPs.

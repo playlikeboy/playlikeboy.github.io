@@ -2,6 +2,8 @@
 title: "A nil pointer in Kmesh's CNI plugin, and the fallback that never ran"
 publishedAt: "2026-11-19"
 summary: "kmesh-cni crashed on CNI_ARGS it couldn't parse, instead of falling back the way its own comment said it would. The fix and its tests are in review."
+topics: ["Open source","DevOps"]
+diagram: "nil"
 ---
 
 [Kmesh](https://github.com/kmesh-net/kmesh) is a CNCF service mesh that moves traffic handling into the kernel with eBPF. On every Kubernetes node it installs `kmesh-cni`, a CNI plugin that the container runtime calls whenever a pod's network is set up.

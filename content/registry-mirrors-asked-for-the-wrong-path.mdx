@@ -1,0 +1,66 @@
+---
+title: "The mirror was fine. We asked it for the wrong path."
+publishedAt: "2026-12-29"
+mergedAt: "2026-12-08"
+summary: "In oras-go, a registry mirror's address was joined to a repository name that had already been rewritten for somewhere else. Pulls missed the mirror and quietly went to the primary."
+topics: ["Open source", "DevOps"]
+diagram: "mirror"
+pr: "https://github.com/oras-project/oras-go/pull/1861"
+---
+
+A registry mirror is a nearby copy of a container registry. You list it in `registries.conf`, and tools try it first. If it doesn't have the image, they fall back to the original, so a broken mirror doesn't break anything. It only makes everything slower, and slow is easy to miss.
+
+That is how this one stayed quiet in [oras-go](https://github.com/oras-project/oras-go), the Go library behind the ORAS registry tools.
+
+## What the file means
+
+Here is a configuration with a primary location and one mirror:
+
+```toml
+[[registry]]
+prefix = "docker.io"
+location = "registry.internal/dockerhub"
+
+[[registry.mirror]]
+location = "mirror.internal/cache"
+```
+
+The rule is that a location replaces the matched prefix. Ask for `docker.io/library/alpine` and you get two addresses:
+
+- Primary: `registry.internal/dockerhub/library/alpine`
+- Mirror: `mirror.internal/cache/library/alpine`
+
+Both start from the name you typed. That's the whole rule, and it's where the code went wrong.
+
+## What the code did
+
+The library rewrote the reference for the primary first. Then it built the mirror's address from the result. By that point the repository was no longer `library/alpine`. It was `dockerhub/library/alpine`, a name that only means something on the primary.
+
+The mirror's `/cache` ended up in the wrong place as well. My test records the path the mirror is asked for, and on the old code it was this:
+
+```text
+got   /cache/v2/dockerhub/library/alpine/manifests/latest
+want  /v2/cache/library/alpine/manifests/latest
+```
+
+The mirror says 404, the client falls back to the primary, and the pull works. If neither location has a path in it, the two names are the same and nothing goes wrong.
+
+## The fix
+
+I moved the replacement into one small function and used it for both:
+
+```go
+func replacePrefix(ref, prefix, location string) (string, bool)
+```
+
+The primary and each mirror now start from the reference as you typed it. The mirror's own repository name is stored beside its host, and the client uses that when it builds the request.
+
+Two cases had to stay as they were. A wildcard prefix such as `*.example.com` is not rewritten. And a mirror that is only a host name, under a prefix that already names a repository, has no path of its own, so it keeps the primary's repository.
+
+The end-to-end test starts two TLS servers. The primary always answers 404, and the mirror answers only on the right path. If the client asks for anything else, the pull fails and the test prints what it asked for.
+
+It was merged on 8 December 2026 as [#1861](https://github.com/oras-project/oras-go/pull/1861), 227 lines added and 19 removed.
+
+## The lesson I keep
+
+A fallback hides the failure it covers. When you add one, make it say so, even if it's one line in a debug log. Otherwise the first sign of trouble is somebody wondering why the cache never fills.
