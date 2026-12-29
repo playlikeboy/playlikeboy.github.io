@@ -1067,29 +1067,6 @@ export const DATA = {
       video: "",
     },
     {
-      title: "OpenDictionaryAPI",
-      href: "https://api.dictionaryapi.dev/",
-      dates: "2022",
-      active: true,
-      description:
-        "A free, open-source dictionary API that aggregates data from multiple reputable sources, providing comprehensive word definitions, examples, etymology, synonyms, and translations in a clean, consistent format.",
-      technologies: ["JavaScript", "Node.js", "Web Scraping", "API Development", "Data Aggregation"],
-      links: [
-        {
-          type: "Website",
-          href: "https://api.dictionaryapi.dev/",
-          icon: "globe",
-        },
-        {
-          type: "Source",
-          href: "https://gitlab.com/SH20RAJ/OpenDictionaryAPI",
-          icon: "gitlab",
-        },
-      ],
-      image: "https://socialify.git.ci/SH20RAJ/OpenDictionaryAPI/image?description=1&font=Inter&language=1&name=1&owner=1&pattern=Solid&theme=Auto",
-      video: "",
-    },
-    {
       title: "SafeStore",
       href: "https://www.npmjs.com/package/@sh20raj/safestore",
       dates: "2023",
