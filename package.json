@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "resume:pdf": "node scripts/resume-pdf.mjs"
+    "resume:pdf": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/resume-pdf.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

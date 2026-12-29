@@ -1,0 +1,77 @@
+% Written by scripts/resume-pdf.mjs from src/data/resume-variants.ts. Edit that file, not this one.
+% To use it by itself (Overleaf, for example), take this file and resume.cls and build with LuaLaTeX.
+\DocumentMetadata{lang=en-GB, pdfversion=1.7, pdfstandard=ua-1, tagging=on}
+\documentclass{resume}
+\hypersetup{
+  pdftitle={Shaswat Raj, AI Engineer: résumé},
+  pdfauthor={Shaswat Raj},
+  pdfsubject={AI Engineer, open to internships and new-grad roles},
+  pdfkeywords={OpenAI, Claude and Gemini APIs, large language models (LLM), AI agents, retrieval-augmented generation (RAG), embeddings, vector search, Model Context Protocol (MCP), Python, TypeScript, Go, Rust, SQL, FastAPI, Node.js, Hono, PostgreSQL, Redis, REST APIs, WebSockets, Git, Docker, Linux, CI/CD, GitHub Actions, Cloudflare Workers},
+}
+\begin{document}
+
+\heading{Shaswat Raj}{AI Engineer, open to internships and new-grad roles}{Ranchi, India}{%
+  \link{mailto:sh20raj@gmail.com}{sh20raj@gmail.com}\sep
+  \link{https://playlikeboy.github.io}{playlikeboy.github.io}\sep
+  \link{https://github.com/playlikeboy}{github.com/playlikeboy}\sep
+  \link{https://linkedin.com/in/sh20raj}{linkedin.com/in/sh20raj}}
+
+\section{Education}
+\job{Birla Institute of Technology, Mesra}{Ranchi, India}{Expected May 2028}{Bachelor of Technology (B.Tech) in Computer Science and Engineering}{}{}
+
+\section{Experience}
+\job{Google Gemini CLI, T3 Code, MoFA}{and other projects}{Mar 2026 – Present}{Software Developer (Open Source Contributor)}{TypeScript, Rust}{Remote}
+\begin{points}
+  \item Fixed cancellation in Google's Gemini CLI: stopping a turn now also stops its background request (\link{https://github.com/google-gemini/gemini-cli/commit/f11bd3d0797f1626929b9d095efcb5816c18900c}{gemini-cli~\#20778}).
+  \item Stopped false “keybindings updated” messages on Windows in T3 Code (\link{https://github.com/pingdotgg/t3code/pull/23775}{t3code~\#23775}).
+  \item Made a bad cron schedule log an error instead of crashing the scheduler in MoFA, a Rust agent framework (\link{https://github.com/mofa-org/mofa/pull/1577}{mofa~\#1577}).
+  \item Total for 2026: \textbf{\link{https://playlikeboy.github.io/open-source}{153~merged~pull~requests}} in other people's projects.
+\end{points}
+\job{OneBusAway}{real-time public transit software}{Nov 2026 – Present}{Software Developer (Open Source Contributor)}{Go, SvelteKit, SQL}{Remote}
+\begin{points}
+  \item Cut one arrivals request from \textbf{426 SQL queries to 176} in the Go API server by caching repeated schedule lookups for the length of a request, and lowered the query limit that CI enforces (\link{https://github.com/OneBusAway/maglev/pull/2237}{maglev~\#2237}).
+  \item Fixed trips matched to the wrong day on nights when the clocks change, with unit tests pinned to real dates in New York and Havana (\link{https://github.com/OneBusAway/watchdog/pull/423}{watchdog~\#423}).
+  \item Stopped false midnight arrivals at stops with no scheduled time, and the wrong delays that followed (\link{https://github.com/OneBusAway/go-gtfs/pull/464}{go-gtfs~\#464}).
+  \item Landed \textbf{\link{https://github.com/pulls?q=is\%3Apr+is\%3Amerged+author\%3Aplaylikeboy+org\%3AOneBusAway}{67~merged~pull~requests}} across six repositories: schedule parsing, live vehicle feeds, alerts and the rider app.
+\end{points}
+\job{Bitotsav}{annual festival of BIT Mesra}{2025 – 2026}{Tech Lead (previously Web Team)}{Next.js, PostgreSQL, Redis}{Ranchi, India}
+\begin{points}
+  \item Led and built the web platform for a festival of about \textbf{5,000 participants}: site, registration, teams, points and admin.
+  \item Kept the entry gates working without mobile data: passes carry a signed QR code that the scanner checks by itself.
+  \item Ran it live through the festival, on call for organisers and gate volunteers.
+\end{points}
+
+\section{Projects}
+\project{Daksha}{TypeScript, React Native, Hono, LiveKit, RAG}{daksha.life}
+\begin{points}
+  \item Built an assistant that answers questions about your own journal, voice notes and videos, and links to the entries it used. Web and Android, with voice calls.
+\end{points}
+\project{IndexFast}{TypeScript, Cloudflare Workers, Model Context Protocol (MCP)}{indexfast.co}
+\begin{points}
+  \item Built a service that watches a sitemap and submits new pages to search engines. One core serves an MCP server for AI agents, a REST API and an npm CLI.
+\end{points}
+\project{OmniAudit-GEO}{Python, FastAPI, Streamlit}{github.com/playlikeboy/omniaudit}
+\begin{points}
+  \item Built a tool that scores how visible a brand is to AI search engines and agents. Reached \textbf{Round 3} of the Adobe University Hackathon 2026, in a team of two.
+\end{points}
+\project{Kishan AI}{Python, computer vision, Telegram Bot API}{github.com/playlikeboy/KishanAI}
+\begin{points}
+  \item Built a Telegram bot that turns a farmer's crop photo into a diagnosis, with weather and market prices. \textbf{National Top 500} shortlist, AICTE Productization Fellowship 2025.
+\end{points}
+\project{MCP Pure}{TypeScript, Hono, Bun, Cloudflare Workers}{mcppure.shraj.workers.dev}
+\begin{points}
+  \item Built, deployed and operate an open-source registry of Model Context Protocol (MCP) servers.
+\end{points}
+
+\section{Technical Skills}
+\skill{AI}{OpenAI, Claude and Gemini APIs, large language models (LLM), AI agents, retrieval-augmented generation (RAG), embeddings, vector search, Model Context Protocol (MCP)}
+\skill{Languages}{Python, TypeScript, Go, Rust, SQL}
+\skill{Backend}{FastAPI, Node.js, Hono, PostgreSQL, Redis, REST APIs, WebSockets}
+\skill{Tools}{Git, Docker, Linux, CI/CD, GitHub Actions, Cloudflare Workers}
+
+\section{Leadership and Awards}
+\begin{points}
+  \item Joint Secretary, ACM Student Chapter, BIT Mesra (2026–27). Built its member platform (\link{https://github.com/acm-bitmesra/acm-bitmesra.github.io/pull/3}{acm-bitmesra~\#3}).
+\end{points}
+
+\end{document}

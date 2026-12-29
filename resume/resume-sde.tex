@@ -1,0 +1,76 @@
+% Written by scripts/resume-pdf.mjs from src/data/resume-variants.ts. Edit that file, not this one.
+% To use it by itself (Overleaf, for example), take this file and resume.cls and build with LuaLaTeX.
+\DocumentMetadata{lang=en-GB, pdfversion=1.7, pdfstandard=ua-1, tagging=on}
+\documentclass{resume}
+\hypersetup{
+  pdftitle={Shaswat Raj, Software Development Engineer: résumé},
+  pdfauthor={Shaswat Raj},
+  pdfsubject={Software Development Engineer, open to internships and new-grad roles},
+  pdfkeywords={C++, Go, TypeScript, JavaScript, Python, Rust, SQL, Data structures and algorithms (codolio.com/profile/sh20raj), operating systems, databases, computer networks, object-oriented programming (OOP), Node.js, Hono, FastAPI, PostgreSQL, Redis, REST APIs, WebSockets, Git, Docker, Linux, CI/CD, GitHub Actions, React, Next.js},
+}
+\begin{document}
+
+\heading{Shaswat Raj}{Software Development Engineer, open to internships and new-grad roles}{Ranchi, India}{%
+  \link{mailto:sh20raj@gmail.com}{sh20raj@gmail.com}\sep
+  \link{https://playlikeboy.github.io}{playlikeboy.github.io}\sep
+  \link{https://github.com/playlikeboy}{github.com/playlikeboy}\sep
+  \link{https://linkedin.com/in/sh20raj}{linkedin.com/in/sh20raj}}
+
+\section{Education}
+\job{Birla Institute of Technology, Mesra}{Ranchi, India}{Expected May 2028}{Bachelor of Technology (B.Tech) in Computer Science and Engineering}{}{}
+
+\section{Experience}
+\job{OneBusAway}{real-time public transit software}{Nov 2026 – Present}{Software Developer (Open Source Contributor)}{Go, SvelteKit, SQL}{Remote}
+\begin{points}
+  \item Cut one arrivals request from \textbf{426 SQL queries to 176} in the Go API server by caching repeated schedule lookups for the length of a request, and lowered the query limit that CI enforces (\link{https://github.com/OneBusAway/maglev/pull/2237}{maglev~\#2237}).
+  \item Fixed trips matched to the wrong day on nights when the clocks change, with unit tests pinned to real dates in New York and Havana (\link{https://github.com/OneBusAway/watchdog/pull/423}{watchdog~\#423}).
+  \item Stopped false midnight arrivals at stops with no scheduled time, and the wrong delays that followed (\link{https://github.com/OneBusAway/go-gtfs/pull/464}{go-gtfs~\#464}).
+  \item Landed \textbf{\link{https://github.com/pulls?q=is\%3Apr+is\%3Amerged+author\%3Aplaylikeboy+org\%3AOneBusAway}{67~merged~pull~requests}} across six repositories: schedule parsing, live vehicle feeds, alerts and the rider app.
+\end{points}
+\job{ORAS}{container (OCI) registry library, a CNCF project}{Dec 2026 – Present}{Software Developer (Open Source Contributor)}{Go}{Remote}
+\begin{points}
+  \item Fixed registry mirrors being asked for the wrong path, which made pulls miss the mirror and fall back to the primary registry (\link{https://github.com/oras-project/oras-go/pull/1861}{oras-go~\#1861}).
+  \item Landed \textbf{\link{https://github.com/pulls?q=is\%3Apr+is\%3Amerged+author\%3Aplaylikeboy+org\%3Aoras-project}{10~merged~pull~requests}}, backports included: mirror certificates, credential matching, symlink checks.
+\end{points}
+\job{Google Gemini CLI, MoFA}{and other projects}{Mar 2026 – Present}{Software Developer (Open Source Contributor)}{TypeScript, Rust}{Remote}
+\begin{points}
+  \item Fixed cancellation in Google's Gemini CLI: stopping a turn now also stops its background request (\link{https://github.com/google-gemini/gemini-cli/commit/f11bd3d0797f1626929b9d095efcb5816c18900c}{gemini-cli~\#20778}).
+  \item Made a bad cron schedule log an error instead of crashing the scheduler in MoFA, a Rust agent framework (\link{https://github.com/mofa-org/mofa/pull/1577}{mofa~\#1577}).
+  \item Total for 2026: \textbf{\link{https://playlikeboy.github.io/open-source}{153~merged~pull~requests}} in other people's projects.
+\end{points}
+\job{Bitotsav}{annual festival of BIT Mesra}{2025 – 2026}{Tech Lead (previously Web Team)}{Next.js, PostgreSQL, Redis}{Ranchi, India}
+\begin{points}
+  \item Led and built the web platform for a festival of about \textbf{5,000 participants}: site, registration, teams, points and admin.
+  \item Kept the entry gates working without mobile data: passes carry a signed QR code that the scanner checks by itself.
+  \item Put a Redis cache in front of PostgreSQL for the busiest reads, such as registration and the leaderboard.
+  \item Ran it live through the festival, on call for organisers and gate volunteers.
+\end{points}
+
+\section{Projects}
+\project{CampusLoop}{Next.js, TypeScript, PostgreSQL, Redis, Cloudflare Workers}{campusloop.space}
+\begin{points}
+  \item Built a social app for college students, live on web with an Android beta. A college email or GitHub Student Pack earns a verified tick; the directory covers \textbf{35,352 colleges} in 199 countries.
+\end{points}
+\project{SopKit}{Next.js, TypeScript, WebAssembly}{sopkit.github.io}
+\begin{points}
+  \item Built 605+ file and text tools that run on the visitor's own device. \textbf{4.3M requests} and 213K visits in one 30-day window, with no application server to run.
+\end{points}
+\project{IndexFast}{TypeScript, Cloudflare Workers, Model Context Protocol (MCP)}{indexfast.co}
+\begin{points}
+  \item Built a service that watches a sitemap and submits new pages to search engines. One core serves an MCP server for AI agents, a REST API and an npm CLI.
+\end{points}
+
+\section{Technical Skills}
+\skill{Languages}{C++, Go, TypeScript, JavaScript, Python, Rust, SQL}
+\skill{Fundamentals}{Data structures and algorithms (\link{https://codolio.com/profile/sh20raj}{codolio.com/profile/sh20raj}), operating systems, databases, computer networks, object-oriented programming (OOP)}
+\skill{Backend}{Node.js, Hono, FastAPI, PostgreSQL, Redis, REST APIs, WebSockets}
+\skill{Tools}{Git, Docker, Linux, CI/CD, GitHub Actions, React, Next.js}
+
+\section{Leadership and Awards}
+\begin{points}
+  \item Joint Secretary, ACM Student Chapter, BIT Mesra (2026–27). Built its member platform (\link{https://github.com/acm-bitmesra/acm-bitmesra.github.io/pull/3}{acm-bitmesra~\#3}).
+  \item Adobe University Hackathon 2026: reached Round 3 in a team of two (\link{https://github.com/playlikeboy/omniaudit}{OmniAudit-GEO}).
+  \item AICTE Productization Fellowship 2025: national Top 500 shortlist (\link{https://github.com/playlikeboy/KishanAI}{Kishan~AI}).
+\end{points}
+
+\end{document}

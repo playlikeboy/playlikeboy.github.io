@@ -86,7 +86,7 @@ The road is 3D (three.js, `src/lib/road3d.ts`), in the hero and on `/ride` only.
 
 ## Résumé
 
-`/resume` and `/resume/<role>` render `src/components/resume-document.tsx` on a white sheet in Carlito, with no road styling, because it prints to a one-page A4 PDF that applicant tracking systems can read (`bun run resume:pdf`).
+`/resume` and `/resume/<role>` render `src/components/resume-document.tsx` on a white sheet with no road styling. The PDFs in `public/` are typeset from the same text with LaTeX (`resume/resume.cls`, `npm run resume:pdf`): one A4 page, one column, Source Sans 3, black text with links in sign green, capital section titles with standard names, and who/what/where/when on two lines, so applicant tracking systems can read every field.
 
 ## Don't
 

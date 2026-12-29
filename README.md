@@ -39,7 +39,8 @@ Where to edit:
 - `src/lib/road3d.ts` — the 3D scene behind the hero road and the `/ride` game
 - `models/*.sculta` — the motorcycle, rider and roadside props as text; `node scripts/models.mjs` turns them into `public/models/*.glb`
 - `scripts/boards.mjs`, `scripts/road-poster.mjs` — redraw the roadside boards and the still picture shown before the scene loads (both need a build first)
-- `src/components/resume-document.tsx` — the one-page résumé (the PDFs in `public/` are printed from it)
+- `src/data/resume-variants.ts` — the text of the seven résumés; the `/resume` pages and the PDFs are both made from it
+- `resume/` — the LaTeX: `resume.cls` is the design, the `.tex` files are written by `scripts/resume-pdf.mjs`
 
 ### Writing a post
 
@@ -61,10 +62,10 @@ bun install
 bun run dev
 ```
 
-Regenerate the résumé PDF after editing the résumé page (needs `playwright` installed):
+Rebuild the résumé PDFs after editing `src/data/resume-variants.ts`. This needs LuaLaTeX; [TinyTeX](https://yihui.org/tinytex/) is enough, with `tlmgr install sourcesans latex-lab tagpdf pdfmanagement luamml colorprofiles`. The script stops with an error if a résumé is not exactly one page or if its text can't be read back in order:
 
 ```bash
-bun run build && bun run resume:pdf
+npm run resume:pdf
 ```
 
 For a copy with a phone number or CGPA, set `RESUME_PHONE` and `RESUME_CGPA` on that command. Those copies go to `private-resumes/`, which git ignores.
