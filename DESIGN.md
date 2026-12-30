@@ -53,6 +53,7 @@ Product colours (`bg`, `glow`, `ink`) are in `src/data/stage.ts` and are used th
 | `/bugs` | A road with one hole per bug: ticked, coned off or open |
 | `/proof` | A traffic light per claim, and a button that checks it |
 | `/story` | Chapters with giant dates |
+| `/exploring` | One line of code meets a barrier in each new language, then a road with an exit per project |
 | `/roles/*` | Evidence for one job, each piece with a picture, a drawing or a link |
 | `/ride` | A small game on the same road |
 | `/timeline`, `/blog`, `/status` | A page sign over a road, then a quiet list |
@@ -106,4 +107,4 @@ One 3D moment per page at most. Reading pages have none.
 - Don't light a window, a lamp or a sign that doesn't stand for something real.
 - Don't set more than a sentence in Pavement.
 - Don't backdate a post. `publishedAt` is the day it first went up, here or on Dev.to; `mergedAt` is the day the fix landed.
-- Don't add a number without a row in `src/data/claims.ts`.
+- Don't add a number without a row in `src/data/claims.ts`. The star counts on `/exploring` are the exception: they are other people's, and the page gives their date and links to each one.

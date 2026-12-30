@@ -1,0 +1,16 @@
+error[E0369]: cannot add `u32` to `Option<u32>`
+ --> mistake.rs:6:17
+  |
+6 |     s.scheduled + delay
+  |     ----------- ^ ----- u32
+  |     |
+  |     Option<u32>
+  |
+note: `Option<u32>` does not implement `Add<u32>`
+ --> /rustc/4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25/library/core/src/option.rs:598:0
+  |
+  = note: `Option<u32>` is defined in another crate
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0369`.

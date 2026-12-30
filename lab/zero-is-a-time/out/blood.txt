@@ -1,0 +1,5 @@
+[check] rejected type_mismatch: expected `std.Option<u32>`, found `u32` (script.predict) at mistake.blood:4:5 (expr 0)
+ --> mistake.blood:4:5
+  |
+4 |     s.scheduled + delay
+error: 1 definition(s) refused

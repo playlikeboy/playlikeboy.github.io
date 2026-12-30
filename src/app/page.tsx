@@ -6,6 +6,7 @@ import { roles } from "@/data/roles";
 import { getPostIndex } from "@/data/blog";
 import { fixes } from "@/data/ventures";
 import { stage } from "@/data/stage";
+import { exits } from "@/data/exploring";
 import { CONTRIBUTIONS_REFRESHED } from "@/data/contributions";
 import { Ext, Shot } from "@/components/sign";
 import { Hero } from "@/components/home/hero";
@@ -172,6 +173,31 @@ export default function Home() {
             ))}
           </ol>
           <p className="mt-12"><Link href="/story" className="btn">Read the whole story</Link></p>
+        </div>
+      </section>
+
+      <section id="exploring" className="night pt-24 sm:pt-36" aria-labelledby="ahead-h">
+        <div className="shell">
+          <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
+            <h2 id="ahead-h" className="pave text-[length:clamp(2.8rem,0.6rem+11.5vw,12.5rem)] !leading-[1.12]">Exploring</h2>
+            <p className="max-w-[34ch] pb-4 text-[length:var(--step-1)] leading-snug text-muted-foreground">
+              New technology I&apos;m learning right now. Both languages refuse to compile a bug I fixed in a Go library.
+            </p>
+          </div>
+          <div className="ahead">
+            <Link href="/exploring#blood" style={{ "--panel": "#6d0c1a", "--glow": "#c01a34" } as CSSProperties}>
+              <span className="pave">Blood</span>
+              <span className="mt-2 block max-w-[30ch] text-lg font-semibold leading-snug">A brand new language, published in December 2026</span>
+            </Link>
+            <Link href="/exploring#rust" style={{ "--panel": "#8f310d", "--glow": "#d2561c" } as CSSProperties}>
+              <span className="pave">Rust</span>
+              <span className="mt-2 block max-w-[30ch] text-lg font-semibold leading-snug">Memory safety, checked before the program runs</span>
+            </Link>
+          </div>
+          <p className="mt-8 max-w-[62ch] text-[length:var(--step-1)] leading-snug">
+            <b>Next on the list:</b> {exits.map((e) => e.name).join(", ")}.
+          </p>
+          <p className="mt-8"><Link href="/exploring" className="btn">See what I&apos;m exploring</Link></p>
         </div>
       </section>
 

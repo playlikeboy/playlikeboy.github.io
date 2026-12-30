@@ -1,0 +1,24 @@
+namespace stop
+
+@derive(Copy)
+pub struct Stop { scheduled: Option<u32> }
+
+pub fn predict(s: Stop, delay: u32) -> Option<u32> {
+    s.scheduled.map { move t => t + delay }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    if predict(Stop { scheduled: .None }, 180) is .Some(t) {
+        std.sys.Stdio.write_out("bus at $t seconds\n")?
+    } else {
+        std.sys.Stdio.write_out("no prediction\n")?
+    }
+}
+
+test "an untimed stop has no prediction" {
+    assert predict(Stop { scheduled: .None }, 180).is_none()
+}
+
+test "midnight is a time" {
+    assert predict(Stop { scheduled: .Some(0) }, 180) == .Some(180)
+}

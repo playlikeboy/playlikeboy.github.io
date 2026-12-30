@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-30",
+  "stars": {
+    "anomalyco/blood": 27171,
+    "rust-lang/rust": 122528,
+    "wrong-nebula/sculta": 42369,
+    "libracoder/kiri": 19798,
+    "jonathanmuller/NoModem": 12414,
+    "AlexsJones/llmfit": 42162,
+    "openai/math": 22383,
+    "storytold/photocraft": 86932,
+    "vercel-labs/agent-browser": 57091,
+    "amosblomqvist/learnharness": 19873
+  }
+}

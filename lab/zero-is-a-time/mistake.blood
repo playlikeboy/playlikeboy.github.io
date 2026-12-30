@@ -1,0 +1,9 @@
+pub struct Stop { scheduled: Option<u32> }
+
+pub fn predict(s: Stop, delay: u32) -> u32 {
+    s.scheduled + delay
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${predict(Stop { scheduled: .None }, 180)}\n")?
+}

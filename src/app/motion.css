@@ -559,3 +559,75 @@ main > .city:first-child .city-words { padding-top: calc(var(--bar-h) + 2.5rem);
 .smaller { display: grid; gap: 0 4rem; border-top: 1px solid hsl(var(--border)); }
 .smaller li { padding-block: 1.75rem; border-bottom: 1px solid hsl(var(--border)); }
 @media (min-width: 768px) { .others, .smaller { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- /exploring: new languages at a barrier, then the next exits ---------- */
+.first { display: grid; gap: 2.5rem 5rem; padding-block: clamp(3rem, 6vw, 6rem) clamp(4rem, 8vw, 7rem); }
+.first > *, .tongue-in > * { min-width: 0; }
+.lane { --edge: rgb(255 255 255 / 0.16); }
+.lane pre { overflow-x: auto; font-family: var(--font-mono), monospace; font-size: clamp(0.8125rem, 0.75rem + 0.3vw, 1rem); line-height: 1.7; }
+.lane pre:focus-visible { outline-offset: -3px; }
+.lane-code { overflow: hidden; border-radius: 10px 10px 0 0; background: #080b10; color: #e9edf2; }
+.lane-code figcaption { padding: 0.8rem 1.25rem 0.55rem; border-bottom: 1px solid var(--edge); font-weight: 700; }
+.lane-code pre { padding: 1rem 0 1.15rem; }
+.lane code { padding: 0; border: 0; background: none; color: inherit; }
+.lane-code code { display: block; width: max-content; min-width: 100%; font-size: inherit; }
+.lane-code span { display: block; padding-inline: 1.25rem; }
+.lane-code span[data-bad] { background: hsl(var(--yellow)); color: hsl(var(--ink)); font-weight: 700; }
+/* Go: the road stays open, and the bus stop shows a bus that isn't coming. */
+.lane-road { height: 3.25rem; background: repeating-linear-gradient(90deg, #ffc814 0 2.2rem, transparent 2.2rem 4rem) 0 50% / auto 5px repeat-x, #1b222a; }
+.stop-board { border-radius: 0 0 10px 10px; background: radial-gradient(circle, #1d1606 1.2px, transparent 1.6px) 0 0 / 5px 5px, #0b0903; color: #ffb52e; padding: 1.5rem 1.25rem 1.3rem; font-family: var(--font-mono), monospace; font-size: clamp(1.75rem, 1.1rem + 2.8vw, 3.25rem); font-weight: 700; line-height: 1.1; text-shadow: 0 0 22px rgb(255 170 30 / 0.6); }
+
+.tongue { position: relative; isolation: isolate; overflow: clip; color: #fff; background: radial-gradient(64rem 44rem at 84% 34%, color-mix(in oklab, var(--glow) 62%, var(--panel)), var(--panel) 74%); --link: 0 0% 100%; --ring: 0 0% 100%; --foreground: 0 0% 100%; }
+.tongue-in { display: grid; gap: 1.5rem 4rem; padding-block: clamp(3rem, 6vw, 6rem) clamp(3.5rem, 7vw, 7rem); }
+.tongue-name { font-size: calc((100vw - 2 * var(--gutter)) / 3.5); line-height: 1.2; white-space: nowrap; }
+.barrier { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; height: 3.25rem; margin-inline: -0.6rem; }
+.barrier b { height: 1.7rem; border-radius: 4px; background: repeating-linear-gradient(-55deg, #e3202f 0 1.6rem, #fff 1.6rem 3.2rem); box-shadow: 0 10px 22px rgb(0 0 0 / 0.4); transform-origin: 0 50%; }
+.barrier i { width: 1.5rem; height: 1.5rem; margin-inline: 0.2rem; border-radius: 50%; background: radial-gradient(circle at 42% 38%, #ffe9b0, #ff8a1e 55%, #b34a00); box-shadow: 0 0 20px 4px rgb(255 140 30 / 0.6); }
+.lane-says { background: #080b10; color: #e9edf2; padding: 1.1rem 1.25rem 1.25rem; }
+.lane-says pre { margin-top: 0.6rem; white-space: pre-wrap; overflow-wrap: anywhere; color: #ffb3a8; }
+.lane-fix { display: grid; gap: 0.6rem; border-radius: 0 0 10px 10px; background: hsl(var(--green)); color: #fff; padding: 1.1rem 1.25rem 1.15rem; }
+.lane-fix code { overflow-wrap: anywhere; font-family: var(--font-mono), monospace; font-size: clamp(0.9375rem, 0.85rem + 0.35vw, 1.1875rem); font-weight: 700; }
+@media (min-width: 1024px) {
+  .first { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  .tongue-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-content: center; min-height: 100svh; }
+  .tongue-name { grid-column: 1 / -1; font-size: min(15rem, 21vw); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lane[data-seen] .barrier b { animation: arm-down 900ms var(--ease-out-expo) both; }
+  .lane[data-on] .barrier i { animation: warn 1.4s steps(1, end) infinite; }
+  .lane[data-on] .barrier i:last-child { animation-delay: -0.7s; }
+}
+@keyframes arm-down { from { transform: rotate(-24deg); } }
+@keyframes warn { 50% { filter: brightness(0.35); box-shadow: none; } }
+
+.exits { --road: clamp(2.5rem, 6vw, 5.5rem); --gap: clamp(2rem, 7vw, 7.5rem); position: relative; padding-left: calc(var(--road) + var(--gap)); }
+.exits::before { content: ""; position: absolute; inset: -1.5rem auto -1.5rem 0; width: var(--road); mask: linear-gradient(transparent, #000 5rem, #000 calc(100% - 7rem), transparent);
+  background: linear-gradient(90deg, transparent 5px, #e9eef3 5px 8px, transparent 8px calc(100% - 8px), #e9eef3 calc(100% - 8px) calc(100% - 5px), transparent 0), repeating-linear-gradient(#ffc814 0 2rem, transparent 2rem 3.75rem) 50% 0 / 5px 100% no-repeat, #20272f; }
+.exits li { position: relative; display: grid; gap: 0.5rem 3rem; padding-block: 1.9rem 2.1rem; }
+.exits li + li { border-top: 1px solid hsl(var(--border)); }
+.exit-ramp { position: absolute; left: calc(-1 * var(--gap) - 7px); top: 1.2rem; width: calc(var(--gap) + 2px); overflow: hidden; fill: none; }
+.ramp-edge { stroke: #e9eef3; stroke-width: 38; }
+.ramp-road { stroke: #20272f; stroke-width: 31; }
+.ramp-dash { stroke: #5b6672; stroke-width: 3.5; stroke-dasharray: 13 11; }
+.exit-area { margin-bottom: 0.35rem; font-weight: 700; color: hsl(var(--link)); }
+.exit-name { display: inline-block; font-size: clamp(2.2rem, 1.2rem + 4.2vw, 5.4rem); line-height: 1.5; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.exit-name:hover { color: hsl(var(--link)); }
+.exit-what { max-width: 54ch; font-size: 1.125rem; line-height: 1.6; }
+.exit-stars { color: hsl(var(--muted-foreground)); white-space: nowrap; }
+.exit-stars b { color: hsl(var(--foreground)); font-variant-numeric: tabular-nums; }
+.exits li:hover .ramp-dash { stroke: #ffc814; }
+@media (min-width: 1024px) {
+  .exits li { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .exit-stars { font-size: 1.25rem; padding-bottom: 0.15rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .exits li:hover .ramp-dash { animation: ramp-roll 700ms linear infinite; } }
+@keyframes ramp-roll { to { stroke-dashoffset: -24; } }
+
+/* the same two languages on the home page */
+.ahead { display: grid; gap: 1.25rem; margin-top: 2rem; }
+.ahead a { container-type: inline-size; display: block; overflow: hidden; border-radius: 10px; color: #fff; padding: 2.25rem clamp(1.25rem, 3vw, 2.5rem) 2rem; background: radial-gradient(36rem 26rem at 90% 10%, color-mix(in oklab, var(--glow) 70%, var(--panel)), var(--panel) 76%); }
+.ahead .pave { display: block; font-size: 29cqw; line-height: 1.34; white-space: nowrap; transition: transform 700ms var(--ease-out-expo); }
+.ahead a:hover .pave { transform: translateX(1.5%); }
+@media (min-width: 768px) { .ahead { grid-template-columns: 5fr 4fr; } .ahead a:last-child .pave { font-size: 36.5cqw; } }
+@media (prefers-reduced-motion: no-preference) { .road-sign .pg-far { animation: none; } [data-on] .pg-far { animation: far 2.4s linear infinite; } [data-on] .pg-far-2 { animation-delay: 0.3s; } [data-on] .pg-far-3 { animation-delay: 0.6s; } }
+@keyframes far { 0%, 100% { opacity: 1; } 45% { opacity: 0.2; } }

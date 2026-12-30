@@ -70,6 +70,7 @@ export function CommandPalette({ posts }: { posts: { slug: string; title: string
       { id: "founding", label: "Role: Founding Engineer", hint: "evidence for startup roles", run: go("/roles/founding") },
       { id: "projects", label: "Projects", hint: "the eight products I run, and work with others", run: go("/projects") },
       ...PROJECTS.map(([slug, label, hint]) => ({ id: slug, label, hint: `case study: ${hint}`, run: go(`/projects/${slug}`) })),
+      { id: "exploring", label: "Exploring", hint: "Blood, Rust and projects I want to try", run: go("/exploring") },
       { id: "status", label: "Status", hint: "live uptime of my products", run: go("/status") },
       { id: "resume", label: "Resume", hint: "one page", run: go("/resume") },
       { id: "pdf", label: "Download resume PDF", hint: "/resume.pdf", run: go("/resume.pdf") },

@@ -6,7 +6,7 @@ Software engineer and founder, B.Tech CSE student at BIT Mesra (2028), Tech Lead
 
 - [Résumé](https://playlikeboy.github.io/resume) · [PDF](https://playlikeboy.github.io/resume.pdf)
 - Evidence by role (each with a tailored résumé PDF): [SDE](https://playlikeboy.github.io/roles/sde) · [AI Engineer](https://playlikeboy.github.io/roles/ai) · [Full-Stack / Product](https://playlikeboy.github.io/roles/fullstack) · [Founding Engineer](https://playlikeboy.github.io/roles/founding) · [Forward Deployed](https://playlikeboy.github.io/roles/fde) · [DevOps / Platform](https://playlikeboy.github.io/roles/devops)
-- [Projects](https://playlikeboy.github.io/projects) · [Open source](https://playlikeboy.github.io/open-source) · [Writing](https://playlikeboy.github.io/blog) · [Timeline](https://playlikeboy.github.io/timeline) · [Story](https://playlikeboy.github.io/story) · [Ride the road](https://playlikeboy.github.io/ride)
+- [Projects](https://playlikeboy.github.io/projects) · [Open source](https://playlikeboy.github.io/open-source) · [Writing](https://playlikeboy.github.io/blog) · [Timeline](https://playlikeboy.github.io/timeline) · [Story](https://playlikeboy.github.io/story) · [Exploring](https://playlikeboy.github.io/exploring) · [Ride the road](https://playlikeboy.github.io/ride)
 
 ## Highlights
 
@@ -16,6 +16,7 @@ Software engineer and founder, B.Tech CSE student at BIT Mesra (2028), Tech Lead
 - Tech lead for Bitotsav '26 — the platform behind a ~5,000-participant festival.
 - [SopKit](https://sopkit.space): 1,014 free browser tools. It served 4.3 million requests in one 30-day window.
 - Founder and only engineer of [IndexFast](https://playlikeboy.github.io/projects/indexfast), [RUXs](https://playlikeboy.github.io/projects/ruxs), [ScriptlyStore](https://playlikeboy.github.io/projects/scriptly), [CampusLoop](https://playlikeboy.github.io/projects/campusloop) and [Daksha](https://playlikeboy.github.io/projects/daksha).
+- [Exploring](https://playlikeboy.github.io/exploring) Blood and Rust, with a [small lab](lab/zero-is-a-time) that gives both a bug I fixed in Go.
 
 ## How this site is built
 
@@ -37,6 +38,8 @@ Where to edit:
 - `src/data/contributions.ts`: upstream pull requests. Run `npm run city:poster` after refreshing it
 - `src/data/roles.ts`: the six role pages
 - `src/data/launches.ts`: launch dates on the timeline
+- `src/data/exploring.ts`: the projects on `/exploring`. `node scripts/exploring.mjs` refreshes their star counts
+- `lab/zero-is-a-time/`: one bug in Go, Rust and Blood. `sh run.sh` runs all three and saves what the compilers say, which `/exploring` shows
 - `src/data/resume-variants.ts`: the text of the seven résumés. The `/resume` pages and the PDFs are both made from it
 - `src/data/resume.tsx`: name, address and site-wide details
 - `src/app/projects/*/page.tsx`: case studies, built with `case-study.tsx`; `og.tsx` draws their share cards

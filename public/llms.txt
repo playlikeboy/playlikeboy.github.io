@@ -29,6 +29,10 @@ Software engineer and founder. B.Tech CSE student at BIT Mesra, India, graduatin
 - Tech Lead for Bitotsav '26, BIT Mesra's festival: a platform for about 5,000 participants, with entry passes a scanner can check without a network. https://playlikeboy.github.io/projects/bitotsav-2026
 - Tomato Player, an open-source video player in 25 npm packages: https://playlikeboy.github.io/tomato-player/
 
+## Exploring
+
+- Right now: Blood (https://github.com/anomalyco/blood) and Rust. Both refuse to compile a bug Shaswat fixed in a Go library, and the page shows their messages. Next on the list are eight projects by other people: Sculta, Kiri, NoModem, llmfit, OpenAI Math, PhotoCraft, agent-browser and LearnHarness. https://playlikeboy.github.io/exploring
+
 ## Write-ups first published here
 
 - 2026-12-29 Zero is a time: bus stops that arrived at midnight: https://playlikeboy.github.io/blog/zero-is-a-time

@@ -2,7 +2,7 @@
 // and moves the way the thing on the sign would.
 import { ROAD_S } from "@/components/logos";
 
-export type SignName = "merge" | "beetle" | "winding" | "lights" | "lines" | "fork" | "deadend" | "miles" | "tick" | "works" | "bike";
+export type SignName = "merge" | "beetle" | "winding" | "lights" | "lines" | "fork" | "deadend" | "miles" | "tick" | "works" | "bike" | "unpaved";
 
 const line = { fill: "none", stroke: "currentColor", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
@@ -66,6 +66,15 @@ const art: Record<SignName, React.ReactNode> = {
     </>
   ),
   tick: <path className="lg-draw" pathLength={1} {...line} strokeWidth="7.5" d="M19 33L28.5 42.5L46 23" />,
+  unpaved: (
+    <>
+      <path fill="currentColor" d="M20 52 24.5 34h15L44 52Z" />
+      <path d="M32 50v-4.5M32 41.5v-4" stroke="var(--plate)" strokeWidth="2.2" />
+      <path className="pg-far pg-far-1" fill="currentColor" d="M25.3 30.5 26.3 26h11.4l1 4.5Z" />
+      <path className="pg-far pg-far-2" fill="currentColor" d="M27.1 22.5 27.9 19h8.2l.8 3.5Z" />
+      <path className="pg-far pg-far-3" fill="currentColor" d="M28.7 15.5 29.3 13h5.4l.6 2.5Z" />
+    </>
+  ),
   works: (
     <>
       <rect className="pg-block" x="18" y="37" width="13" height="11" rx="1.6" fill="currentColor" />

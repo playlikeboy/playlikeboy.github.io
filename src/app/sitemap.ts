@@ -25,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...roles.map((r) => page(`/roles/${r.slug}`, 0.9)),
     page("/projects", 0.8),
     ...PROJECTS.map((p) => page(`/projects/${p}`, 0.7)),
+    page("/exploring", 0.6, "weekly"),
     page("/status", 0.5, "weekly"),
     page("/story", 0.5),
     page("/timeline", 0.7, "weekly"),
