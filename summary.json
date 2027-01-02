@@ -1,0 +1,101 @@
+{
+ "updated": "2027-01-02T15:29:22.783Z",
+ "sites": [
+  {
+   "name": "Portfolio",
+   "url": "https://playlikeboy.github.io/",
+   "current": {
+    "status": 200,
+    "ok": true,
+    "ms": 299
+   },
+   "uptime30d": 100,
+   "checks": 154,
+   "avgMs": 279
+  },
+  {
+   "name": "SopKit",
+   "url": "https://sopkit.space/",
+   "current": {
+    "status": 200,
+    "ok": true,
+    "ms": 291
+   },
+   "uptime30d": 100,
+   "checks": 154,
+   "avgMs": 368
+  },
+  {
+   "name": "CampusLoop",
+   "url": "https://campusloop.space/",
+   "current": {
+    "status": 200,
+    "ok": true,
+    "ms": 187
+   },
+   "uptime30d": 100,
+   "checks": 154,
+   "avgMs": 149
+  },
+  {
+   "name": "IndexFast",
+   "url": "https://indexfast.co/",
+   "current": {
+    "status": 200,
+    "ok": true,
+    "ms": 1125
+   },
+   "uptime30d": 100,
+   "checks": 154,
+   "avgMs": 1149
+  },
+  {
+   "name": "Daksha",
+   "url": "https://www.daksha.life/",
+   "current": {
+    "status": 200,
+    "ok": true,
+    "ms": 846
+   },
+   "uptime30d": 100,
+   "checks": 127,
+   "avgMs": 719
+  },
+  {
+   "name": "RUXs",
+   "url": "https://ruxs.in/",
+   "current": {
+    "status": 200,
+    "ok": true,
+    "ms": 1156
+   },
+   "uptime30d": 100,
+   "checks": 128,
+   "avgMs": 1269
+  },
+  {
+   "name": "ScriptlyStore",
+   "url": "https://scriptly.store/",
+   "current": {
+    "status": 200,
+    "ok": true,
+    "ms": 2311
+   },
+   "uptime30d": 100,
+   "checks": 128,
+   "avgMs": 2686
+  },
+  {
+   "name": "MCP Pure",
+   "url": "https://mcppure.shraj.workers.dev/",
+   "current": {
+    "status": 200,
+    "ok": true,
+    "ms": 399
+   },
+   "uptime30d": 100,
+   "checks": 154,
+   "avgMs": 311
+  }
+ ]
+}
